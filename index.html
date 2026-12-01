@@ -142,6 +142,10 @@ h2{font-size:1.15rem;font-weight:800;letter-spacing:-.03em}
 .cta{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:20px 20px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
 .cta button{display:block;width:100%;max-width:440px;margin:0 auto;min-height:60px;padding:8px 14px;border-radius:18px;background:var(--brand);color:var(--on-brand);font-weight:800;font-size:1.05rem}
 .cta button:active{transform:scale(.98)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px;text-align:center}
+.stats div{background:var(--bg);border-radius:16px;padding:12px 4px;font-size:.8rem;font-weight:600;color:var(--sub)}
+.stats b{display:block;font-size:1.15rem;color:var(--ink);font-weight:800}
+a.route{color:inherit;text-decoration:none}
 .del{color:var(--full);font-weight:700;font-size:.9rem;min-height:48px;padding:0 8px}
 
 /* 로그인 창 (아래에서 올라오는 창) */
@@ -237,6 +241,32 @@ nav .add span{width:54px;height:54px;border-radius:20px;background:var(--brand);
     <div class="sec"><h2 id="listTitle"></h2><span class="cap" id="listCap"></span></div>
     <div class="chips" id="sorts" role="group" aria-label="정렬"></div>
     <section class="card routes" id="found"></section>
+  </main>
+
+  <!-- 루트 상세 -->
+  <main id="vDetail" hidden style="padding-bottom:20px">
+    <header class="sub">
+      <button class="icon-btn" aria-label="뒤로" onclick="history.back()">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+      </button>
+      <h1>루트 정보</h1>
+    </header>
+
+    <section class="card">
+      <h2 id="dName" style="font-size:1.4rem"></h2>
+      <p class="cap" id="dMeta"></p>
+      <div class="stats" id="dInfo"></div>
+    </section>
+
+    <div class="days" role="group" aria-label="날짜 선택"></div>
+
+    <div class="sec"><h2 id="dTitle"></h2><span class="cap" id="dCap"></span></div>
+    <section class="card routes" id="dTeams"></section>
+
+    <div class="sec"><h2>참고 글</h2></div>
+    <section class="card routes" id="dLinks"></section>
+
+    <div class="cta"><button id="dGo"></button></div>
   </main>
 
   <!-- 등반 등록 -->
@@ -369,9 +399,9 @@ const routeRow = (r, no, more) => `
 
 function render() {
   const view = location.hash.slice(1) || 'home';
-  if (view === 'reg' && !cur) return location.replace('#find'); // 루트 없이 등록 화면에 들어온 경우
-  for (const [id, v] of [['vHome', 'home'], ['vFind', 'find'], ['vReg', 'reg']]) $(id).hidden = view !== v;
-  $('nav').hidden = view === 'reg';
+  if ((view === 'reg' || view === 'detail') && !cur) return location.replace('#find'); // 루트 없이 상세·등록 화면에 들어온 경우
+  for (const [id, v] of [['vHome', 'home'], ['vFind', 'find'], ['vDetail', 'detail'], ['vReg', 'reg']]) $(id).hidden = view !== v;
+  $('nav').hidden = view === 'reg' || view === 'detail';
   $('tabHome').toggleAttribute('aria-current', view === 'home'); $('tabFind').toggleAttribute('aria-current', view === 'find');
   const dark = document.documentElement.classList.contains('dark');
   $('themeBtn').textContent = dark ? '밝게 보기' : '어둡게 보기';
@@ -383,6 +413,30 @@ function render() {
   document.querySelectorAll('.days').forEach(el => el.innerHTML = daysHtml);
   const ms = MOUNTAINS.map(m => ({...m, t: teams(m, sel), p: sample(m, sel) * 4 + countOn('people', sel, m.id)}));
   const rs = routesOn(sel);
+
+  if (view === 'detail') {
+    const r = rs.find(x => x.m === cur.m && x.name === cur.name);
+    $('dName').textContent = `${r.mt.name} ${r.name}`;
+    $('dMeta').textContent = `${r.mt.area} · 어프로치 ${r.mt.ap}분`;
+    $('dInfo').innerHTML = [['난이도', r.grade], ['길이', `${r.pitch}피치 ${r.len}m`], ['보통 소요', `${r.h}시간`]]
+      .map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('');
+    const list = regs.filter(x => x.date === dkey(sel) && x.m === r.m && x.route === r.name);
+    $('dTitle').textContent = `${day} 가는 팀`;
+    $('dCap').textContent = r.t ? `${r.t}팀 · 약 ${r.p}명` : '';
+    $('dTeams').innerHTML = list.map(x => `
+      <div class="route"><span class="info"><strong>${x.name ? esc(x.name) : '이름 없는 팀'}${x.mine ? ' (우리)' : ''}</strong>
+        <small>${x.level} · 약 ${x.h}시간 걸려요</small></span>
+        <span class="cnt">${x.people}명<small>${x.teams}팀</small></span></div>`).join('')
+      || `<p class="empty">${r.t ? '예시 숫자라 팀 목록은 없어요' : '아직 등록한 팀이 없어요.<br>첫 번째로 알려 주세요'}</p>`;
+    // 글은 퍼 오지 않고 검색 결과로 연결만 한다. 허락받은 글을 담으려면 서버에 표를 만든다.
+    const word = encodeURIComponent(`${r.mt.name} ${r.name} 등반`);
+    $('dLinks').innerHTML = [['네이버 카페 글', `https://search.naver.com/search.naver?ssc=tab.cafe.all&query=${word}`],
+      ['네이버 블로그 글', `https://search.naver.com/search.naver?ssc=tab.blog.all&query=${word}`],
+      ['유튜브 영상', `https://www.youtube.com/results?search_query=${word}`]]
+      .map(([k, u]) => `<a class="route" href="${u}" target="_blank" rel="noopener"><span class="info"><strong>${k}</strong><small>검색 결과 열기</small></span><span class="cnt">›</span></a>`).join('');
+    $('dGo').textContent = `${day}에 우리 팀 등록하기`;
+    return;
+  }
 
   if (view === 'reg') {
     $('regRoute').textContent = `${cur.mt.name} ${cur.name}`;
@@ -512,7 +566,8 @@ document.addEventListener('click', async e => {
   if (el = hit('.day')) { sel = +el.dataset.i; return render(); }
   if (el = hit('[data-sort]')) { sort = el.dataset.sort; return render(); }
   if (el = hit('[data-m]')) return pickMountain(el.dataset.m);
-  if (el = hit('[data-r]')) return openReg(...el.dataset.r.split('/'));
+  if (el = hit('[data-r]')) { const [m, name] = el.dataset.r.split('/'); cur = routesOn(sel).find(r => r.m === m && r.name === name); return location.hash = 'detail'; }
+  if (hit('#dGo')) return openReg(cur.m, cur.name);
   if (el = hit('[data-step]')) { const k = el.dataset.step, [lo, hi] = LIMIT[k]; f[k] = Math.min(hi, Math.max(lo, f[k] + +el.dataset.d)); return render(); }
   if (el = hit('[data-level]')) { f.level = el.dataset.level; return render(); }
   if (el = hit('[data-del]')) return delReg(el.dataset.del);
