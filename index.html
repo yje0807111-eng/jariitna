@@ -256,6 +256,7 @@ nav .add span{width:54px;height:54px;border-radius:20px;background:var(--brand);
       <h2 id="dName" style="font-size:1.4rem"></h2>
       <p class="cap" id="dMeta"></p>
       <div class="stats" id="dInfo"></div>
+      <p class="cap" style="margin-top:12px">공개 자료를 옮긴 값이라 다를 수 있어요. 등반 전에 꼭 확인하세요.</p>
     </section>
 
     <div class="days" role="group" aria-label="날짜 선택"></div>
@@ -330,20 +331,81 @@ nav .add span{width:54px;height:54px;border-radius:20px;background:var(--brand);
 // 예시 데이터 — 서버 붙이면 이 세 덩어리만 실제 값으로 바꾼다.
 // ponytail: km는 서울 도심 기준 고정값. 내 위치 기준으로 하려면 navigator.geolocation + 산 좌표로 바꾼다.
 const MOUNTAINS = [
-  {id:'insu',  name:'인수봉',  area:'북한산', base:14, ap:50, km:14, c:['#2B4A66','#89A9C2'], path:'M0 132 60 74 96 96 150 26 196 82 236 60 300 132Z'},
-  {id:'buram', name:'불암산',  area:'노원',   base:6,  ap:30, km:13, c:['#6B4A2E','#D9A871'], path:'M0 132 70 88 120 50 170 78 220 40 300 132Z'},
-  {id:'gwanak',name:'관악산',  area:'관악',   base:8,  ap:40, km:11, c:['#2F5A44','#9CC7A6'], path:'M0 132 40 92 100 58 140 84 200 34 250 90 300 70 300 132Z'},
-  {id:'samsung',name:'삼성산', area:'안양',   base:5,  ap:25, km:16, c:['#4A3F6B','#B3A6D9'], path:'M0 132 80 60 130 92 180 52 240 98 300 76 300 132Z'},
+  {id:'insu',  name:'인수봉',  area:'북한산', base:14, km:14, c:['#2B4A66','#89A9C2'], path:'M0 132 60 74 96 96 150 26 196 82 236 60 300 132Z'},
+  {id:'buram', name:'불암산',  area:'노원',   base:6, km:13, c:['#6B4A2E','#D9A871'], path:'M0 132 70 88 120 50 170 78 220 40 300 132Z'},
+  {id:'gwanak',name:'관악산',  area:'관악',   base:8, km:11, c:['#2F5A44','#9CC7A6'], path:'M0 132 40 92 100 58 140 84 200 34 250 90 300 70 300 132Z'},
+  {id:'samsung',name:'삼성산', area:'안양',   base:5, km:16, c:['#4A3F6B','#B3A6D9'], path:'M0 132 80 60 130 92 180 52 240 98 300 76 300 132Z'},
 ];
+// 루트 자료: links 의 글에서 확인한 값만 적는다. 모르는 값은 null → 화면에 '확인 중'. (2026-12-01 조사)
+// h = 소요시간(시간), len = 길이·높이(m), ap = 어프로치(분). 출처마다 다르고 오래된 글도 있다.
+// 글 본문은 옮기지 않고 링크와 짧은 설명만 둔다.
 const ROUTES = [
-  {m:'insu',   name:'취나드B',  grade:'5.8',   pitch:6, len:180, h:5,   share:.22},
-  {m:'insu',   name:'고독길',   grade:'5.6',   pitch:5, len:150, h:4,   share:.20},
-  {m:'insu',   name:'인수A',    grade:'5.7',   pitch:5, len:160, h:4,   share:.16},
-  {m:'insu',   name:'인수B',    grade:'5.8',   pitch:5, len:170, h:4.5, share:.14},
-  {m:'insu',   name:'의대길',   grade:'5.10a', pitch:6, len:190, h:6,   share:.12},
-  {m:'gwanak', name:'전암',     grade:'5.9',   pitch:1, len:25,  h:3,   share:.45},
-  {m:'samsung',name:'숨은암장', grade:'5.10a', pitch:1, len:20,  h:3,   share:.55},
-  {m:'buram',  name:'학도암장', grade:'5.9',   pitch:1, len:20,  h:2,   share:.40},
+  {m:'insu', name:'취나드B', grade:'5.8', pitch:5, len:177, h:2, ap:50, share:0.22, links:[
+    ['피치별 설명과 라인 사진', 'https://m.cafe.daum.net/hyedoji71/GqbR/159', '다음 카페 2014 · 장비·하강 포함'],
+    ['사람과산 취나드B', 'https://www.sansan.co.kr/news/articleView.html?idxno=21344', '잡지 2023 · 피치별 등급·길이·어프로치'],
+    ['1피치 체험기', 'https://www.sansan.co.kr/news/articleView.html?idxno=21438', '사람과산 2023 · 처음 가는 사람의 동선'],
+    ['취나드 방한 기사', 'https://v.daum.net/v/20260209075142497', '뉴스 2026 · 개척 역사와 루트 개요'],
+    ['인수봉 루트 일람표', 'https://m.cafe.daum.net/withclimbing5.14/PNtD/70', '다음 카페 2014 · 피치·길이·등급 표'],
+    ['SummitPost 인수봉 소개', 'https://summitpost.org/insubong-insu-peak/982233', '영문 · 루트별 등급과 피치 수'],
+  ]},
+  {m:'insu', name:'고독길', grade:'5.6', pitch:8, len:null, h:4.5, ap:50, share:0.2, links:[
+    ['1~5피치 설명', 'https://m.cafe.daum.net/hyedoji71/GqbR/111', '다음 카페 2014 · 장비·시간'],
+    ['고독길 이름의 뜻', 'http://www.routefinders.co.kr/news/articleView.html?idxno=3099', '산악뉴스 2023 · 3피치 동굴'],
+    ['귀바위와 고독길', 'https://m.cafe.daum.net/hikmc/602I/2444', '산악회 2016 · 동굴·침니 구간'],
+    ['교육 등반 사진', 'https://m.cafe.daum.net/icheonnlpurnmt/2L9c/1847', '산악회 2009 · 4피치 등반'],
+    ['에스콰이어 인터뷰', 'https://www.esquirekorea.co.kr/article/71724', '2022 · 정상까지 4시간 30분'],
+    ['SummitPost 인수봉 소개', 'https://summitpost.org/insubong-insu-peak/982233', '영문 · 루트별 등급과 피치 수'],
+  ]},
+  {m:'insu', name:'인수A', grade:'5.8', pitch:4, len:115, h:null, ap:50, share:0.16, links:[
+    ['인수봉 루트 일람표', 'https://m.cafe.daum.net/withclimbing5.14/PNtD/70', '다음 카페 2014 · 피치·길이·등급 표'],
+    ['SummitPost 인수봉 소개', 'https://summitpost.org/insubong-insu-peak/982233', '영문 · 루트별 등급과 피치 수'],
+  ]},
+  {m:'insu', name:'인수B', grade:'5.8', pitch:6, len:null, h:2.5, ap:50, share:0.14, links:[
+    ['피치별 설명과 사진', 'https://m.cafe.daum.net/hyedoji71/GqbR/109', '다음 카페 2014 · 장비·시간'],
+    ['인수봉 루트 일람표', 'https://m.cafe.daum.net/withclimbing5.14/PNtD/70', '다음 카페 2014 · 피치·길이·등급 표'],
+    ['SummitPost 인수봉 소개', 'https://summitpost.org/insubong-insu-peak/982233', '영문 · 루트별 등급과 피치 수'],
+  ]},
+  {m:'insu', name:'의대길', grade:'5.10b', pitch:6, len:136, h:1.5, ap:50, share:0.12, links:[
+    ['6피치 길이·등급', 'https://m.cafe.daum.net/hyedoji71/GqbR/158', '다음 카페 2014 · 장비·하강'],
+    ['의대길 개척 50주년', 'https://v.daum.net/v/F2rn9KMTuS?f=p', '월간산 2022 · 피치별 설명·개념도'],
+    ['마디별 길이와 하강', 'https://ic.kaf.or.kr/rescue_03/1837', '대한산악연맹 게시판 2012'],
+    ['인수봉 루트 일람표', 'https://m.cafe.daum.net/withclimbing5.14/PNtD/70', '다음 카페 2014 · 피치·길이·등급 표'],
+  ]},
+  {m:'gwanak', name:'둘이서 하나되어', grade:'5.9~5.10', pitch:null, len:null, h:null, ap:30, share:0.35, links:[
+    ['과천암장 가는 길', 'http://www.routefinders.co.kr/news/articleView.html?idxno=1817', '2023 · 과천청사역에서 30여 분'],
+    ['Mountain Project 관악산', 'https://mountainproject.com/area/108196590/kwanaksan', '영문 2013 · 루트 목록'],
+  ]},
+  {m:'gwanak', name:'산바우암장', grade:'5.10a~c', pitch:null, len:null, h:null, ap:45, share:0.2, links:[
+    ['여름 크랙 등반 후기', 'https://m.cafe.daum.net/gulsu/U3D/374', '다음 카페 2024 · 자운암능선으로 40~50분'],
+  ]},
+  {m:'gwanak', name:'자운암장', grade:'5.9~5.10b', pitch:null, len:null, h:null, ap:25, share:0.15, links:[
+    ['Mountain Project 자운암장', 'https://www.mountainproject.com/area/112177596/jah-un-crag', '영문 2016 · 루트 4개'],
+  ]},
+  {m:'samsung', name:'숨은암장', grade:'5.8~5.11b', pitch:null, len:30, h:null, ap:25, share:0.55, links:[
+    ['사람과산 숨은암장', 'http://www.sansan.co.kr/news/articleView.html?idxno=21653', '잡지 2024 · 루트 수·로프 길이·접근로'],
+    ['찾아가는 길', 'http://www.routefinders.co.kr/news/articleView.html?idxno=2037', '2023 · 대중교통과 계곡길'],
+    ['루트 이름·난이도 표', 'https://m.cafe.daum.net/inclimbingcenter/2gRY/1?listURI=/inclimbingcenter/2gRY', '다음 카페 2014'],
+    ['산악회 후기', 'https://m.cafe.daum.net/gulsu/U3D/352', '다음 카페 2024 · 표기보다 까다로웠다는 후기'],
+    ['입문자 등반기', 'https://www.hankyung.com/article/202604074543i', '한국경제 2026'],
+    ['추락 사고 보도', 'https://www.khan.co.kr/article/202412011700001', '경향신문 2024 · 안전 확인'],
+  ]},
+  {m:'samsung', name:'BAC암장', grade:null, pitch:null, len:15, h:null, ap:90, share:0.3, links:[
+    ['BAC암장 체험', 'http://www.ntoday.co.kr/news/articleView.html?idxno=21682', '투데이신문 2014 · 19개 라인, 높이 6~15m'],
+  ]},
+  {m:'buram', name:'천지암장', grade:'5.7~5.11a', pitch:null, len:null, h:null, ap:10, share:0.3, links:[
+    ['천지암장 취재', 'https://www.sansan.co.kr/news/articleView.html?idxno=21506', '사람과산 2024 · 12코스, 경수사에서 약 10분'],
+  ]},
+  {m:'buram', name:'청출어람길', grade:'5.8~5.10a', pitch:6, len:null, h:2, ap:30, share:0.25, links:[
+    ['피치별 등급·접근', 'https://m.cafe.daum.net/krcp/k9tV/2', '다음 카페 2016 · 2인 약 2시간'],
+    ['한국의 바윗길 청출어람길', 'https://v.daum.net/v/M0OP2tS1gD', '잡지 2013 · 마디별 등반기'],
+  ]},
+  {m:'buram', name:'영신암장', grade:null, pitch:null, len:null, h:null, ap:10, share:0.2, links:[
+    ['영신·티롤암장 가는 길', 'http://www.routefinders.co.kr/news/articleView.html?idxno=1645', '2023 · 아래쪽은 볼트가 적다는 안전 주의'],
+  ]},
+  {m:'buram', name:'학도암 일대 암장', grade:null, pitch:null, len:null, h:null, ap:null, share:0.15, links:[
+    ['학도암에서 한성대암장까지', 'https://ohiking.today/story/view/7930', '산행 기록 2026'],
+    ['불암산 대학암장 영상', 'https://www.youtube.com/watch?v=EHVSePTphTE', '등산학교 영상'],
+  ]},
 ];
 
 const WD = ['일','월','화','수','목','금','토'];
@@ -375,14 +437,18 @@ const teams = (m, i) => sample(m, i) + countOn('teams', i, m.id);
 const level = t => t >= 10 ? ['붐빔','b-full'] : t >= 5 ? ['보통','b-mid'] : ['여유','b-ok'];
 const label = i => i === 0 ? '오늘' : i === 1 ? '내일' : WD[dates[i].getDay()] + '요일';
 const byId = id => MOUNTAINS.find(m => m.id === id);
-const gradeNum = g => { const m = /5\.(\d+)([a-d])?/.exec(g); return +m[1] + (m[2] ? (m[2].charCodeAt(0) - 96) / 5 : 0); }; // 5.10a < 5.10b < 5.11a
+const known = (...a) => a.filter(Boolean).join(' · ') || '루트 정보 확인 중';
+const brief = r => known(r.grade, r.pitch && r.pitch + '피치', r.len && r.len + 'm', r.h && '약 ' + r.h + '시간');
+// 값이 없는 루트는 어느 정렬에서든 뒤로 보낸다.
+const by = (get, dir = 1) => (a, b) => (get(a) == null) - (get(b) == null) || (get(a) - get(b)) * dir || 0;
+const gradeNum = g => { if (!g) return null; const m = /5\.(\d+)([a-d])?/.exec(g); return +m[1] + (m[2] ? (m[2].charCodeAt(0) - 96) / 5 : 0); }; // 5.10a < 5.10b < 5.11a
 
 const SORTS = {
   pop:   ['인기',     '팀 많은 순',     (a, b) => b.t - a.t],
-  grade: ['난이도',   '쉬운 순',        (a, b) => gradeNum(a.grade) - gradeNum(b.grade)],
-  len:   ['길이',     '긴 순',          (a, b) => b.len - a.len],
-  h:     ['소요시간', '짧은 순',        (a, b) => a.h - b.h],
-  ap:    ['어프로치', '짧은 순',        (a, b) => a.mt.ap - b.mt.ap],
+  grade: ['난이도',   '쉬운 순',        by(r => gradeNum(r.grade))],
+  len:   ['길이',     '긴 순',          by(r => r.len, -1)],
+  h:     ['소요시간', '짧은 순',        by(r => r.h)],
+  ap:    ['어프로치', '짧은 순',        by(r => r.ap)],
   km:    ['위치',     '도심에서 가까운 순', (a, b) => a.mt.km - b.mt.km],
 };
 
@@ -392,8 +458,8 @@ const routeRow = (r, no, more) => `
   <button class="route" data-r="${r.m}/${r.name}">
     ${no ? `<span class="no">${no}</span>` : ''}
     <span class="info"><strong>${r.mt.name} ${r.name}</strong>
-      <small>${r.grade} · ${r.pitch}피치 · ${r.len}m · 약 ${r.h}시간</small>
-      ${more ? `<small>${r.mt.area} · 어프로치 ${r.mt.ap}분 · ${r.mt.km}km</small>` : ''}</span>
+      <small>${brief(r)}</small>
+      ${more ? `<small>${known(r.mt.area, r.ap && '어프로치 ' + r.ap + '분', '약 ' + r.mt.km + 'km')}</small>` : ''}</span>
     <span class="cnt">${r.t}팀<small>${r.t ? '약 ' + r.p + '명' : '자리 있음'}</small></span>
   </button>`;
 
@@ -417,9 +483,9 @@ function render() {
   if (view === 'detail') {
     const r = rs.find(x => x.m === cur.m && x.name === cur.name);
     $('dName').textContent = `${r.mt.name} ${r.name}`;
-    $('dMeta').textContent = `${r.mt.area} · 어프로치 ${r.mt.ap}분`;
-    $('dInfo').innerHTML = [['난이도', r.grade], ['길이', `${r.pitch}피치 ${r.len}m`], ['보통 소요', `${r.h}시간`]]
-      .map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('');
+    $('dMeta').textContent = known(r.mt.area, r.ap && `어프로치 ${r.ap}분`);
+    $('dInfo').innerHTML = [['난이도', r.grade], ['길이', [r.pitch && r.pitch + '피치', r.len && r.len + 'm'].filter(Boolean).join(' ')], ['소요 시간', r.h && `약 ${r.h}시간`]]
+      .map(([k, v]) => `<div>${k}<b>${v || '확인 중'}</b></div>`).join('');
     const list = regs.filter(x => x.date === dkey(sel) && x.m === r.m && x.route === r.name);
     $('dTitle').textContent = `${day} 가는 팀`;
     $('dCap').textContent = r.t ? `${r.t}팀 · 약 ${r.p}명` : '';
@@ -430,17 +496,17 @@ function render() {
       || `<p class="empty">${r.t ? '예시 숫자라 팀 목록은 없어요' : '아직 등록한 팀이 없어요.<br>첫 번째로 알려 주세요'}</p>`;
     // 글은 퍼 오지 않고 검색 결과로 연결만 한다. 허락받은 글을 담으려면 서버에 표를 만든다.
     const word = encodeURIComponent(`${r.mt.name} ${r.name} 등반`);
-    $('dLinks').innerHTML = [['네이버 카페 글', `https://search.naver.com/search.naver?ssc=tab.cafe.all&query=${word}`],
+    $('dLinks').innerHTML = r.links.concat([['네이버 카페 글', `https://search.naver.com/search.naver?ssc=tab.cafe.all&query=${word}`],
       ['네이버 블로그 글', `https://search.naver.com/search.naver?ssc=tab.blog.all&query=${word}`],
-      ['유튜브 영상', `https://www.youtube.com/results?search_query=${word}`]]
-      .map(([k, u]) => `<a class="route" href="${u}" target="_blank" rel="noopener"><span class="info"><strong>${k}</strong><small>검색 결과 열기</small></span><span class="cnt">›</span></a>`).join('');
+      ['유튜브 영상', `https://www.youtube.com/results?search_query=${word}`]])
+      .map(([k, u, note]) => `<a class="route" href="${u}" target="_blank" rel="noopener"><span class="info"><strong>${k}</strong><small>${note || '검색 결과 열기'}</small></span><span class="cnt">›</span></a>`).join('');
     $('dGo').textContent = `${day}에 우리 팀 등록하기`;
     return;
   }
 
   if (view === 'reg') {
     $('regRoute').textContent = `${cur.mt.name} ${cur.name}`;
-    $('regMeta').textContent = `${cur.grade} · ${cur.pitch}피치 · ${cur.len}m · 어프로치 ${cur.mt.ap}분`;
+    $('regMeta').textContent = brief(cur);
     $('oPeople').textContent = f.people + '명'; $('oTeams').textContent = f.teams + '팀'; $('oH').textContent = f.h + '시간';
     $('seg').innerHTML = ['초급','중급','상급'].map(l => `<button aria-pressed="${f.level === l}" data-level="${l}">${l}</button>`).join('');
     $('regGo').textContent = `${day} ${cur.mt.name} ${cur.name} 등록하기`;
@@ -476,7 +542,7 @@ function render() {
           <svg viewBox="0 0 300 132" preserveAspectRatio="none"><path d="${m.path}" fill="${m.c[0]}"/></svg>
           <span class="badge ${cls}">${txt}</span>
         </div>
-        <div class="body"><small>${m.area} · 어프로치 ${m.ap}분</small><strong>${m.name}</strong>
+        <div class="body"><small>${m.area}</small><strong>${m.name}</strong>
           <p>${day} <b>${m.t}팀</b> · 약 ${m.p}명</p></div>
       </button>`; }).join('');
 
@@ -531,7 +597,7 @@ function openReg(m, name) {
   if (needLogin()) return;
   cur = routesOn(sel).find(r => r.m === m && r.name === name);
   const same = quick && quick.m === m && quick.route === name;
-  f = {people: quick?.people || 4, teams: quick?.teams || 1, level: quick?.level || '중급', h: same ? quick.h : cur.h};
+  f = {people: quick?.people || 4, teams: quick?.teams || 1, level: quick?.level || '중급', h: same ? quick.h : cur.h || 4};
   $('teamName').value = quick?.name || '';
   location.hash = 'reg';
 }
