@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <title>자리있나</title>
 <style>
@@ -212,10 +215,12 @@ button.route:active,a.route:active{filter:brightness(.95)}
 .tbtn{display:flex;align-items:center;gap:10px;height:52px;padding:0 16px 0 18px;flex:none;white-space:nowrap;border-radius:16px;background:var(--bg);font-size:1.11rem;font-weight:800}
 .tbtn::after{content:"";width:7px;height:7px;border-right:2.2px solid currentColor;border-bottom:2.2px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.55}
 /* 고르는 창을 칸칸이 (출발 시각) */
-#sheetList.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.grid .opt{min-height:52px;justify-content:center;text-align:center;border:0;border-radius:14px;background:var(--bg);font-size:.89rem}
-.grid .opt::after,.grid .opt[aria-pressed=true]::after{display:none}
-.grid .opt[aria-pressed=true]{background:var(--inv-bg);color:var(--inv-fg)}
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tcap{font-size:.83rem;font-weight:700;color:var(--sub);margin:14px 2px 8px}
+.tcap:first-child{margin-top:4px}
+.tgrid .opt{min-height:54px;padding:0;justify-content:center;text-align:center;border:0;border-radius:14px;background:var(--bg);font-size:1.05rem;font-weight:800}
+.tgrid .opt::after,.tgrid .opt[aria-pressed=true]::after{display:none}
+.tgrid .opt[aria-pressed=true]{background:var(--inv-bg);color:var(--inv-fg)}
 .seg button{height:56px;border-radius:16px;background:var(--bg);font-weight:700}
 .seg button[aria-pressed=true]{background:var(--inv-bg);color:var(--inv-fg)}
 .field{width:100%;height:56px;border-radius:16px;background:var(--bg);padding:0 16px;font-weight:600;margin-top:14px;outline:0}
@@ -473,6 +478,18 @@ header.stick{padding-top:10px;padding-bottom:8px}
 .calf button{height:56px;border-radius:16px;font-weight:800;background:var(--bg)}
 .calf button:first-child{color:var(--brand);background:var(--brand-soft)}
 /* 고르는 창의 줄 */
+#sheet[open]{display:flex;flex-direction:column;max-height:82dvh}
+#sheetTitle small{margin-left:10px;font-size:.83rem;font-weight:600;color:var(--sub)}
+#sheetDone{flex:none;background:var(--brand);color:var(--on-brand)}
+#sheetList{min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-right:-14px;padding-right:14px}
+*{scrollbar-width:thin;scrollbar-color:var(--hair) transparent}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:var(--hair);border-radius:99px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-button{display:none}
+/* 짧은 선택지가 많으면(지역 등) 한 줄씩 늘어놓지 않고 세 칸 격자로 */
+.tgrid.g3{grid-template-columns:repeat(3,1fr)}
+.tgrid.g3 .opt{min-height:50px;font-size:.94rem;font-weight:700}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;font-weight:700;font-size:1rem;text-align:left;border-bottom:1px solid var(--line)}
 .opt:last-child{border:0}
 .opt small{display:block;color:var(--sub);font-size:.83rem;font-weight:600}
@@ -480,7 +497,8 @@ header.stick{padding-top:10px;padding-bottom:8px}
 .opt small{margin-top:2px;line-height:1.4}
 .opt::after{content:"";width:22px;height:22px;flex:none}
 .opt[aria-pressed=true]{color:var(--brand)}
-.opt[aria-pressed=true]::after{content:"✓";font-weight:800;font-size:1.22rem;display:grid;place-items:center}
+.opt[aria-pressed=true]{font-weight:800}
+.opt[aria-pressed=true]::after{background:var(--brand);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.6 4.6L19 7.6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.6 4.6L19 7.6'/%3E%3C/svg%3E") center/contain no-repeat}
 .opt:active{transform:none;background:var(--dim)}
 .morebtn{width:100%;min-height:56px;margin-top:8px;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-weight:800;font-size:.94rem;color:var(--brand)}
 .empty .chip{margin:14px auto 0;background:var(--bg)}
@@ -608,6 +626,11 @@ nav button[aria-current]{background:none}
     <section class="card set">
       <div class="srow"><span>글자 크기</span><div class="segc" role="group" aria-label="글자 크기"><button data-big="0">보통</button><button data-big="1">크게</button></div></div>
       <div class="srow"><span>화면 밝기</span><div class="segc" role="group" aria-label="화면 밝기"><button data-dark="1">어둡게</button><button data-dark="0">밝게</button></div></div>
+    </section>
+
+    <div class="sec"><h2>앱으로 쓰기</h2></div>
+    <section class="card set">
+      <div class="srow"><span><strong>홈 화면에 설치</strong><small style="text-align:left" id="instHint">휴대폰 홈 화면에 아이콘이 생겨요</small></span><button class="chip" id="instGo" style="background:var(--brand);color:var(--on-brand);min-height:44px">설치</button></div>
     </section>
 
     <div class="sec"><h2>정보</h2></div>
@@ -761,6 +784,7 @@ nav button[aria-current]{background:none}
   <span class="grab"></span>
   <h2 id="sheetTitle"></h2>
   <div id="sheetList" style="margin-top:10px"></div>
+  <button class="close" id="sheetDone" hidden></button>
 </dialog>
 <dialog id="cal" aria-label="날짜 고르기" tabindex="-1">
   <span class="grab"></span>
@@ -872,7 +896,9 @@ const ROUTES = [
 
 // routes-insu.js 의 인수봉 나머지 루트를 뒤에 붙인다.
 MOUNTAINS.push(...(window.MORE?.mountains || []));
-ROUTES.push(...(window.MORE?.routes || [])); Object.assign(window.DETAIL, window.MORE?.detail);
+{ const at = new Map(ROUTES.map(r => [r.m + '/' + r.name, r]));
+  for (const r of window.MORE?.routes || []) { const o = at.get(r.m + '/' + r.name); if (o) { if (r.n) o.n = r.n; } else { ROUTES.push(r); at.set(r.m + '/' + r.name, r); } } }
+Object.assign(window.DETAIL, window.MORE?.detail);
 
 // 사진: 조건 없이 쓸 수 있거나 출처 표시 조건인 것만 쓴다. 산 아이콘은 MOUNTAINS 의 img, 루트 정보 위 사진은 '산/구역'으로 찾는다.
 // PHOTO: 산 아이콘(img/산-icon.jpg)이 있는 산과 찍은 사람·이용 조건. 모두 위키미디어 공용에서 받아 잘라 썼다.
@@ -891,7 +917,9 @@ const RT = new Map(ROUTES.map(r => [r.m + '/' + r.name, r])), routeOf = (m, name
 const ZN = new Map(), RN = new Map(); for (const r of ROUTES) { if (!ZN.has(r.m)) ZN.set(r.m, new Set()); ZN.get(r.m).add(r.z); RN.set(r.m, (RN.get(r.m) || 0) + 1); }   // 산마다 구역들 · 길 수
 const zonesOf = m => [...(ZN.get(m) || [])];
 // 봉에 있는 길은 '인수봉 취나드B', 암장·릿지는 '관악산 자운암장'처럼 부른다.
-const full = r => ((r.z === '암장' || r.z === '릿지' ? MOUNTAINS.find(m => m.id === r.m)?.name : r.z) || '') + ' ' + r.name;
+const full = r => { const p = (r.z === '암장' || r.z === '릿지' ? byId(r.m)?.name : r.z) || '';
+  const name = r.name.endsWith(`(${r.z})`) ? r.name.slice(0, -r.z.length - 2).trim() : r.name, first = name.split(/[ (]/)[0];
+  return name.startsWith(p) || (first.length >= 2 && p.includes(first)) ? name : p + ' ' + name; };
 const fullOf = (m, name) => { const r = routeOf(m, name); return r ? full(r) : name; };
 
 const WD = ['일','월','화','수','목','금','토'];
@@ -904,9 +932,10 @@ function setBase(d) { base = new Date(d.getFullYear(), d.getMonth(), d.getDate()
 setBase(today0);
 let sel = Math.max(0, dates.findIndex(d => d.getDay() === 6)); // 처음엔 다가오는 토요일
 const fromToday = d => Math.round((d - today0) / DAY);          // 오늘에서 며칠 뒤인지 (지난 날은 음수)
-let fm = '', fz = '', sort = 'pop', q = '';
+let sort = 'pop', q = '';
 let fmax = 60, fsig = '';                                      // 산 찾기 길 목록: 지금 보여 주는 개수 · 조건이 바뀌었는지
-let fr = '', ft = '', gq = '', fq = '', fg = '', fl = '', fh = '', fv = 'r', fs = 'pop';   // 산 찾기: 지역·종류·찾는 말·난이도·보기 방식(길/산)·정렬                                // 산 찾기: 지역 · 종류, 등록: 찾는 말
+let gq = '', fq = '', fv = 'r', fs = 'pop';
+const F = {fr: [], fm: [], fz: [], ft: [], fg: [], fl: [], fh: []};   // 산 찾기 조건: 지역 · 산 · 구역 · 종류 · 난이도 · 길이 · 시간. 조건마다 여러 개를 고를 수 있다   // 산 찾기: 지역·종류·찾는 말·난이도·보기 방식(길/산)·정렬                                // 산 찾기: 지역 · 종류, 등록: 찾는 말
 let seen = JSON.parse(localStorage.getItem('seen') || '[]');      // 최근에 본 길 ('산/이름')                             // 산 찾기: 고른 산 · 정렬 · 검색어
 
 // config.js 에 주소와 공개 키가 있으면 서버(Supabase)를 쓰고, 없으면 이 휴대폰에만 저장한다.
@@ -996,7 +1025,8 @@ const label = i => { const d = dates[i], n = fromToday(d); return n === 0 ? '오
 const MT = new Map(MOUNTAINS.map(m => [m.id, m])), byId = id => MT.get(id);
 const known = (...a) => a.filter(Boolean).join(' · ') || '루트 정보 확인 중';
 const knownH = (...a) => a.filter(Boolean).map(x => `<span class="nb">${x}</span>`).join(' · ') || '루트 정보 확인 중';
-const brief = r => known(r.grade, r.pitch && r.pitch + '피치', r.len && r.len + 'm', r.h && '약 ' + r.h + '시간');
+const size = r => r.n ? [`길 ${r.n}개`, r.len && `최고 ${r.len}m`] : [r.pitch && r.pitch + '피치', r.len && r.len + 'm'];   // n = 그 벽에 묶인 단피치 길 수
+const brief = r => known(r.grade, ...size(r), r.h && '약 ' + r.h + '시간');
 // 값이 없는 루트는 어느 정렬에서든 뒤로 보낸다.
 const by = (get, dir = 1) => (a, b) => (get(a) == null) - (get(b) == null) || (get(a) - get(b)) * dir || 0;
 const gradeNum = g => { if (!g) return null; const m = /5\.(\d+)([a-d])?/.exec(g); if (!m) return null; return +m[1] + (m[2] ? (m[2].charCodeAt(0) - 96) / 5 : 0); }; // 5.10a < 5.10b < 5.11a
@@ -1017,7 +1047,7 @@ const routeRow = (r, no, more) => `
   <button class="route" data-r="${r.m}/${r.name}">
     ${no ? `<span class="no">${no}</span>` : ''}
     <span class="info"><strong>${full(r)}</strong>
-      <small>${knownH(r.grade, r.pitch && r.pitch + '피치', r.len && r.len + 'm', r.h && '약 ' + r.h + '시간')}</small>
+      <small>${knownH(r.grade, ...size(r), r.h && '약 ' + r.h + '시간')}</small>
       ${more ? `<small>${knownH(r.mt.name, r.z, r.ap && '어프로치 ' + r.ap + '분')}</small>` : ''}${tags(r)}</span>
     <span class="cnt">${r.t}팀<small>${r.t ? '약 ' + r.p + '명' : '자리 있음'}</small></span>
   </button>`;
@@ -1029,15 +1059,19 @@ const KIND = {'': '전체', '암벽': '암벽 · 암장', '릿지': '릿지'};
 // 길이 · 소요시간 범위. 자료가 없는 길은 범위를 고르면 빠진다 (난이도와 같은 방식).
 const GL = {'': ['전체', () => true], s: ['60m 이하', n => n <= 60], m: ['60 ~ 150m', n => n > 60 && n <= 150], l: ['150m 넘게', n => n > 150]};
 const GH = {'': ['전체', () => true], s: ['1시간 이하', n => n <= 1], m: ['1 ~ 2시간', n => n > 1 && n <= 2], l: ['2시간 넘게', n => n > 2]};
-const getF = k => ({fr, fm, fz, ft, fg, fl, fh, fs, st: String(f.start)})[k];
+const getF = k => ({fs, st: String(f.start)})[k];                 // 하나만 고르는 것: 정렬 · 출발 시각
+const inF = (k, v) => !F[k].length || F[k].includes(v), anyF = () => Object.values(F).some(a => a.length);
 const setF = (k, v) => {
-  if (k === 'fr') { fr = v; if (fm && v && regionOf(byId(fm)) !== v) fm = fz = ''; }          // 지역을 바꾸면 그 지역에 없는 산은 풀린다
-  else if (k === 'fm') { fm = v; fz = ''; if (v && fr && regionOf(byId(v)) !== fr) fr = ''; } // 산을 고르면 구역은 처음으로
-  else if (k === 'fz') fz = v; else if (k === 'ft') ft = v; else if (k === 'fg') fg = v; else if (k === 'fl') fl = v; else if (k === 'fh') fh = v; else if (k === 'st') f.start = +v; else fs = v;
+  if (k === 'st') return void (f.start = +v);
+  if (k === 'fs') return void (fs = v);
+  const a = F[k];                                                                        // 여러 개 고르기: 누르면 켜지고 다시 누르면 꺼진다. '전체'는 모두 끈다
+  if (v === '') a.length = 0; else { const n = a.indexOf(v); n < 0 ? a.push(v) : a.splice(n, 1); }
+  if (k === 'fr') F.fm = F.fm.filter(id => inF('fr', regionOf(byId(id))));               // 지역을 바꾸면 그 지역에 없는 산은 풀린다
+  if (k === 'fr' || k === 'fm') F.fz = [];                                               // 구역은 산을 하나만 골랐을 때 고른다
 };
 const OPTS = {
-  fm: () => ['산', [['', '전체'], ...MOUNTAINS.filter(m => !fr || regionOf(m) === fr).sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(m => [m.id, m.name, m.area])]],
-  fz: () => ['봉 · 암장 · 릿지', [['', '전체'], ...zonesOf(fm).map(z => [z, z])]],
+  fm: () => ['산', [['', '전체'], ...MOUNTAINS.filter(m => inF('fr', regionOf(m))).sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(m => [m.id, m.name, m.area])]],
+  fz: () => ['봉 · 암장 · 릿지', [['', '전체'], ...zonesOf(F.fm[0]).map(z => [z, z])]],
   fr: () => ['지역', [['', '전체'], ...[...new Set(MOUNTAINS.map(regionOf))].map(x => [x, x])]],
   ft: () => ['종류', Object.entries(KIND)],
   fg: () => ['난이도', Object.entries(GR).map(([k, [t]]) => [k, t])],
@@ -1047,14 +1081,25 @@ const OPTS = {
   st: () => ['예상 출발 시각', Array.from({length: 13}, (_, i) => [String(i + 5), clock(i + 5)])],   // 새벽 5시 ~ 오후 5시
 };
 const sortName = k => SORTS[k][0].endsWith('순') ? SORTS[k][0] : SORTS[k][0] + ' 순';
-function openSheet(k) {
-  const [title, opts] = OPTS[k]();
-  $('sheetTitle').textContent = title;
-  $('sheetList').innerHTML = opts.map(([v, t, sub]) => `<button class="opt" data-opt="${v}" aria-pressed="${getF(k) === v}"><span>${t}${sub ? `<small>${sub}</small>` : ''}</span></button>`).join('');
-  $('sheetList').className = k === 'st' ? 'grid' : '';
+function openSheet(k) { drawSheet(k); $('sheet').showModal(); $('sheet').focus(); }
+function drawSheet(k) {
+  const [title, opts] = OPTS[k](), multi = k in F, top = $('sheetList').scrollTop;
+  $('sheetTitle').innerHTML = title + (multi ? '<small>여러 개 고를 수 있어요</small>' : '');
+  $('sheetDone').hidden = !multi;
+  if (multi) $('sheetDone').textContent = (fv === 'r' ? '길 ' : '산 ') + $('mtTitle').textContent + ' 보기';
+  const on = v => multi ? (v === '' ? !F[k].length : F[k].includes(v)) : getF(k) === v;
+  const rows = opts.map(([v, t, sub]) => `<button class="opt" data-opt="${v}" aria-pressed="${on(v)}"><span>${t}${sub ? `<small>${sub}</small>` : ''}</span></button>`).join('');
+  const grid = opts.length >= 7 && opts.every(([, t, sub]) => !sub && t.length <= 7);          // 짧은 선택지가 일곱 개 넘으면 격자
+  $('sheetList').innerHTML = grid ? `<div class="tgrid g3">${rows}</div>` : rows;
+  if (k === 'st') {                                                                     // 시각은 오전 · 오후로 묶어 칸으로
+    const cell = h => `<button class="opt" data-opt="${h}" aria-pressed="${f.start === h}" aria-label="${clock(h)}">${h > 12 ? h - 12 : h}시</button>`;
+    $('sheetList').innerHTML = `<p class="tcap">오전 (새벽 5시부터)</p><div class="tgrid">${[5, 6, 7, 8, 9, 10, 11].map(cell).join('')}</div>
+      <p class="tcap">오후 (5시까지)</p><div class="tgrid">${[12, 13, 14, 15, 16, 17].map(cell).join('')}</div>
+      <p class="cap" style="padding:14px 2px 2px">이보다 이르거나 늦게 출발하면 가장 가까운 시각을 골라 주세요.</p>`;
+  }
   if (k === 'fs') $('sheetList').insertAdjacentHTML('beforeend', '<p class="cap" style="padding:14px 2px 2px">범위를 좁히려면 위 조건 줄의 난이도 · 길이 · 시간을 눌러 고르세요.</p>');
   $('sheet').dataset.key = k;
-  $('sheet').showModal(); $('sheet').focus();
+  $('sheetList').scrollTop = multi ? top : 0;
 }
 
 // 산 목록의 그림: 사진이 있으면 사진, 없으면 그 산의 능선 모양(MOUNTAINS.path)과 색으로 그린 새벽 풍경.
@@ -1134,7 +1179,7 @@ function render() {
     $('dCredit').hidden = !hero; $('dCredit').textContent = hero ? `사진: ${HCRED[hero] || PHOTO[r.m]} · 위키미디어 공용` : '';
     $('dName').textContent = r.name;
     $('dMeta').textContent = known(r.mt.name, r.z, r.ap && `어프로치 ${r.ap}분`);
-    $('dInfo').innerHTML = [['난이도', r.grade], ['길이', [r.pitch && r.pitch + '피치', r.len && r.len + 'm'].filter(Boolean).join(' ')], ['소요 시간', r.h && `약 ${r.h}시간`]]
+    $('dInfo').innerHTML = [['난이도', r.grade], [r.n ? '길' : '길이', size(r).filter(Boolean).join(' · ')], ['소요 시간', r.h && `약 ${r.h}시간`]]
       .map(([k, v]) => `<div>${k}<b${v ? '' : ' class="none"'}>${v || '확인 중'}</b></div>`).join('');
     const list = regs.filter(x => x.date === dkey(sel) && x.m === r.m && x.route === r.name).sort((a, b) => (a.start ?? 99) - (b.start ?? 99));   // 일찍 출발하는 팀부터
     $('dTitle').textContent = `${day} 가는 팀`;
@@ -1225,24 +1270,25 @@ function render() {
   if (view === 'find') {
     const fchip = (k, name, val) => `<button class="fchip${val ? ' on' : ''}" data-sheet="${k}">${val || name}</button>`;
     // 조건 단추들은 넘치면 옆으로 밀고, 초기화는 늘 오른쪽 끝에 보인다
-    $('fbar').innerHTML = `<div class="fscroll">` + fchip('fr', '지역', fr) + fchip('fm', '산', fm && byId(fm).name) + (fm && zonesOf(fm).length > 1 ? fchip('fz', '구역', fz) : '')
-      + fchip('ft', '종류', ft && KIND[ft]) + fchip('fg', '난이도', fg && GR[fg][0]) + fchip('fl', '길이', fl && GL[fl][0]) + fchip('fh', '시간', fh && GH[fh][0])
-      + (fr || fm || ft || fg || fl || fh ? `<button class="fchip reset" id="fReset" aria-label="조건 초기화">초기화</button>` : '') + `</div>`;   // 초기화는 마지막 단추 바로 오른쪽
+    const lab = (k, of = x => x) => F[k].length ? of(F[k][0]) + (F[k].length > 1 ? ` 외 ${F[k].length - 1}` : '') : '';      // 고른 것이 여럿이면 '강원 외 1'
+    $('fbar').innerHTML = `<div class="fscroll">` + fchip('fr', '지역', lab('fr')) + fchip('fm', '산', lab('fm', id => byId(id).name)) + (F.fm.length === 1 && zonesOf(F.fm[0]).length > 1 ? fchip('fz', '구역', lab('fz')) : '')
+      + fchip('ft', '종류', lab('ft', x => KIND[x])) + fchip('fg', '난이도', lab('fg', x => GR[x][0])) + fchip('fl', '길이', lab('fl', x => GL[x][0])) + fchip('fh', '시간', lab('fh', x => GH[x][0]))
+      + (anyF() ? `<button class="fchip reset" id="fReset" aria-label="조건 초기화">초기화</button>` : '') + `</div>`;   // 초기화는 마지막 단추 바로 오른쪽
     document.querySelectorAll('[data-fv]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fv === fv));
     $('fSortBtn').hidden = fv !== 'r';
     $('fSortBtn').textContent = sortName(fs);
     const region = regionOf, kind = kindOf;
-    const none = what => `<div class="empty">조건에 맞는 ${what} 없어요${fr || fm || ft || fg || fl || fh || fq ? `<button class="chip" id="fReset">조건 지우기</button>` : ''}</div>`;
+    const none = what => `<div class="empty">조건에 맞는 ${what} 없어요${anyF() || fq ? `<button class="chip" id="fReset">조건 지우기</button>` : ''}</div>`;
     const key = fq.trim().toLowerCase();
-    const hit = rs.filter(r => (!fr || region(r.mt) === fr) && (!fm || r.m === fm) && (!fz || r.z === fz) && (!ft || kind(r) === ft)
-      && (!fg || (gradeNum(r.grade) != null && GR[fg][1](gradeNum(r.grade))))
-      && (!fl || (r.len != null && GL[fl][1](r.len))) && (!fh || (r.h != null && GH[fh][1](r.h)))
+    const band = (k, T, v) => !F[k].length || (v != null && F[k].some(x => T[x][1](v)));     // 난이도 · 길이 · 시간: 고른 범위 가운데 하나에 들면 된다
+    const hit = rs.filter(r => inF('fr', region(r.mt)) && inF('fm', r.m) && inF('fz', r.z) && inF('ft', kind(r))
+      && band('fg', GR, gradeNum(r.grade)) && band('fl', GL, r.len) && band('fh', GH, r.h)
       && (!key || (r.mt.name + r.z + r.name).toLowerCase().includes(key)));
 
     if (fv === 'r') {                                   // 길
       const list = [...hit].sort(SORTS[fs][2]);
       $('mtTitle').textContent = `${list.length}개`;
-      const sig = [fr, fm, fz, ft, fg, fl, fh, fs, fq].join('|'); if (sig !== fsig) { fsig = sig; fmax = 60; }
+      const sig = JSON.stringify(F) + fs + fq; if (sig !== fsig) { fsig = sig; fmax = 60; }
       $('mtList').innerHTML = list.slice(0, fmax).map(r => routeRow(r, 0, true)).join('')
         + (list.length > fmax ? `<button class="morebtn" id="fMoreBtn">${Math.min(60, list.length - fmax)}개 더 보기 (남은 ${list.length - fmax}개)</button>` : '') || none('길이');
     } else {                                            // 산으로 보기: 조건에 맞는 길이 있는 산만, 그 길의 수와 함께
@@ -1370,7 +1416,7 @@ function renderMore(r) {
   // 남의 개념도 그림은 앱에 싣지 않고, 그 그림이 있는 원문 글로 바로 보낸다.
   const orig = d?.src?.[0] ? `<a class="origbtn" href="${d.src[0][1]}" target="_blank" rel="noopener">원본 개념도 · 사진 보기</a>` : '';
   const parts = d?.parts.length ? orig + (unit === '피치' ? topo(d) : '') + d.parts.map(([t, len, g, bolt, cam, note]) => `<details class="pitch"><summary>${t}<span class="g">${[len && len + 'm', g].filter(Boolean).join(' · ')}</span></summary>${
-      dl([...(unit === '피치' || len ? [['길이', len && len + 'm']] : []), ['난이도', g], ['볼트', bolt], ['캠', cam], ['설명', note]])}</details>`).join('')
+      dl([...(unit === '피치' || len ? [['길이', len && len + 'm']] : []), ['난이도', g], ['볼트', bolt], ['캠', cam], ['설명', note]].filter(([, v]) => unit === '피치' || v))}</details>`).join('')
       + mini('출처', d.src)
     : `<p class="cap">아직 ${unit}별 자료를 찾지 못했어요.</p>`;
   // 개수: '10개 · 2동 · 1조 · 1~2개' 같은 낱말을 뽑는다. 퀵드로우 기록이 없으면 피치별 볼트 수로 어림한다(가장 많은 피치 + 여유 2개).
@@ -1408,7 +1454,7 @@ function renderMore(r) {
 
 // 산을 고르면 새 화면을 열지 않고, 산 찾기에서 그 산의 길만 남긴다 (다른 조건은 그대로).
 function pickMountain(id) {
-  setF('fm', id); fv = 'r';
+  F.fm = id ? [id] : []; F.fz = []; if (id && !inF('fr', regionOf(byId(id)))) F.fr = []; fv = 'r';
   if (location.hash === '#find') { render(); document.querySelector('.tabs')?.scrollIntoView({behavior: still ? 'auto' : 'smooth', block: 'start'}); }
   else location.hash = 'find';
 }
@@ -1572,10 +1618,17 @@ document.addEventListener('click', async e => {
   if (el = hit('[data-crew]')) { $('sheet').close(); return el.dataset.crew === 'new' ? openReg(pend.m, pend.name) : crewReg(crews[+el.dataset.crew]); }
   if (el = hit('[data-crewpick]')) { const c = crews[+el.dataset.crewpick]; f = {...f, people: c.people, teams: c.teams, level: c.level, start: c.start, newbie: c.newbie}; $('teamName').value = c.name === '우리 팀' ? '' : c.name; render(); return pop(`[data-crewpick="${el.dataset.crewpick}"]`); }
   if (el = hit('[data-crewdel]')) { crews.splice(+el.dataset.crewdel, 1); save('crews', crews); toast('저장된 팀을 지웠어요'); return render(); }
-  if (el = hit('[data-opt]')) { setF($('sheet').dataset.key, el.dataset.opt); $('sheet').close(); return render(); }
+  if (el = hit('[data-opt]')) { const k = $('sheet').dataset.key; setF(k, el.dataset.opt);
+    if (k in F) { render(); return drawSheet(k); }                                      // 여러 개 고르는 조건: 창은 그대로 두고 뒤의 목록만 바뀐다
+    $('sheet').close(); return render(); }
+  if (hit('#sheetDone')) return $('sheet').close();
+  if (hit('#instGo')) {
+    if (matchMedia('(display-mode: standalone)').matches) return toast('이미 앱으로 열려 있어요');
+    if (instEvt) { instEvt.prompt(); return; }
+    return toast(/iPhone|iPad/.test(navigator.userAgent) ? '아래 공유 단추 → 홈 화면에 추가를 눌러 주세요' : '브라우저 메뉴(⋮) → 홈 화면에 추가 또는 앱 설치를 눌러 주세요'); }
   if (hit('#fMoreBtn')) { fmax += 60; return render(); }
   if (hit('#mlistMore')) { fv = 'm'; return location.hash = 'find'; }                  // 산 찾기의 '산' 탭으로
-  if (hit('#fReset')) { fr = fm = fz = ft = fg = fl = fh = ''; fq = ''; $('fq').value = ''; $('fhead').classList.remove('q'); return render(); }
+  if (hit('#fReset')) { for (const k in F) F[k] = []; fq = ''; $('fq').value = ''; $('fhead').classList.remove('q'); return render(); }
   // 제목 줄의 돋보기: 그 자리에서 검색칸이 펼쳐진다. 취소: 검색어를 지우고 닫는다. (산 찾기 · 등록 함께)
   if (el = hit('.sbtn')) { const h = el.closest('.fhead'); h.classList.add('q'); return h.querySelector('input').focus(); }
   if (el = hit('.scancel')) { const h = el.closest('.fhead'), i = h.querySelector('input'); h.classList.remove('q'); i.blur(); i.value = ''; return i.dispatchEvent(new Event('input')); }
@@ -1620,6 +1673,11 @@ document.addEventListener('click', async e => {
   if (el = hit('[data-soon]')) toast(`'${el.dataset.soon}' 화면은 다음 단계에서 만들어요`);
 });
 for (const d of [$('login'), $('sheet'), $('cal')]) d.addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right)) e.currentTarget.close(); });   // 창 안의 단추를 누른 것은 닫는 것으로 치지 않는다
+// 앱으로 설치: 브라우저가 설치할 수 있다고 알려 오면 그 창을 띄운다. 아이폰은 알려 오지 않아서 방법을 글로 안내한다.
+let instEvt = null;
+navigator.serviceWorker?.register('sw.js').catch(() => {});
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEvt = e; });
+addEventListener('appinstalled', () => { instEvt = null; toast('홈 화면에 설치했어요'); });
 $('demoBar').hidden = !DEMO; document.documentElement.classList.toggle('demo', DEMO);
 addEventListener('scroll', () => document.documentElement.classList.toggle('scrolled', scrollY > 6), {passive: true});
 $('newbie').addEventListener('change', e => { f.newbie = e.target.checked; });
