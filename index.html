@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F2F4F3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<title>자리있나</title>
+<style>
+:root{
+  --bg:#F2F4F3; --card:#fff; --ink:#17201C; --sub:#6B7772; --line:#E7EBE9;
+  --brand:#147A55; --brand-soft:#E4F3EC;
+  --ok:#147A55; --ok-bg:#E4F3EC; --mid:#B86A00; --mid-bg:#FFF1DB; --full:#D2382D; --full-bg:#FDE8E6;
+  --press:#E3E7E5; --hair:#D5DBD8; --nav:rgba(255,255,255,.92); --art-end:#EEF2F0;
+  --inv-bg:#17201C; --inv-fg:#fff; --inv-sub:#B9C4BF; --on-brand:#fff;
+  --r:22px;
+}
+/* 다크 화면: 색 이름은 그대로 두고 값만 바꾼다 */
+html.dark{
+  color-scheme:dark;
+  --bg:#0F1412; --card:#1B2320; --ink:#F1F5F3; --sub:#9AA8A2; --line:#2A3430;
+  --brand:#3DBE8B; --brand-soft:#17382C;
+  --ok:#5AD3A0; --ok-bg:#16382B; --mid:#F2B45A; --mid-bg:#3D2E12; --full:#FF7B70; --full-bg:#40201D;
+  --press:#2A3430; --hair:#3A4640; --nav:rgba(22,28,26,.92); --art-end:#1B2320;
+  --inv-bg:#F1F5F3; --inv-fg:#0F1412; --inv-sub:#5B6762; --on-brand:#06281B;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:17px} /* 어르신도 읽기 쉬운 기본 글자 크기 */
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  background:var(--bg);color:var(--ink);letter-spacing:-.02em;line-height:1.4}
+button,input{font:inherit;color:inherit;border:0;background:none}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;padding:0 20px calc(110px + env(safe-area-inset-bottom))}
+
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0 6px}
+.logo{font-size:1.3rem;font-weight:800;letter-spacing:-.04em}
+.logo i{font-style:normal;color:var(--brand)}
+.icon-btn{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;margin-right:-10px}
+.icon-btn:active{background:var(--press)}
+header.sub{justify-content:flex-start;gap:4px}
+header.sub .icon-btn{margin:0 0 0 -12px}
+header.sub h1{font-size:1.3rem;font-weight:800;letter-spacing:-.04em}
+
+.hero{padding:18px 0 4px}
+.hero small,.cap{color:var(--sub);font-size:.88rem;font-weight:600}
+.hero h1{font-size:1.75rem;font-weight:800;line-height:1.28;letter-spacing:-.04em;margin-top:6px}
+.hero h1 em{font-style:normal;color:var(--brand)}
+
+.days,.chips{display:flex;gap:8px;overflow-x:auto;margin:18px -20px 0;padding:2px 20px 6px;scrollbar-width:none}
+.days::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
+.day{flex:0 0 auto;width:58px;height:74px;border-radius:18px;background:var(--card);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;font-weight:700;transition:.15s}
+.day span{font-size:.76rem;color:var(--sub);font-weight:600}
+.day b{font-size:1.15rem}
+.day.we span{color:var(--full)}
+.day[aria-pressed=true]{background:var(--inv-bg);color:var(--inv-fg)}
+.day[aria-pressed=true] span{color:var(--inv-sub)}
+
+.card{background:var(--card);border-radius:var(--r);padding:22px;margin-top:14px}
+h2{font-size:1.15rem;font-weight:800;letter-spacing:-.03em}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:30px 2px 0;min-height:44px}
+.sec button{color:var(--sub);font-size:.88rem;font-weight:600;min-height:44px;padding:0 4px}
+
+/* 빠른 입력 */
+.quick{background:linear-gradient(140deg,#17382C,#147A55);color:#fff;position:relative;overflow:hidden}
+.quick::after{content:"";position:absolute;right:-30px;bottom:-46px;width:190px;height:150px;
+  background:rgba(255,255,255,.09);clip-path:polygon(0 100%,38% 22%,52% 44%,70% 0,100% 100%)}
+.quick .tag{display:inline-block;font-size:.76rem;font-weight:700;background:rgba(255,255,255,.16);padding:5px 10px;border-radius:99px}
+.quick h3{font-size:1.3rem;font-weight:800;margin-top:12px;letter-spacing:-.03em}
+.quick p{opacity:.8;font-size:.9rem;margin-top:4px}
+.quick .go{position:relative;z-index:1;margin-top:18px;width:100%;height:56px;border-radius:16px;background:#fff;color:#17382C;font-weight:800;font-size:1.02rem}
+.quick .go:active{transform:scale(.98)}
+
+/* 산 선택 (홈) */
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:16px}
+.pick button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0;border-radius:16px;font-size:.84rem;font-weight:700}
+.pick button:active{background:var(--bg)}
+.pick .ball{width:58px;height:58px;border-radius:20px;display:grid;place-items:center}
+
+/* 인기 산 */
+.rail{display:flex;gap:12px;overflow-x:auto;margin:14px -20px 0;padding:0 20px 4px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.mt{flex:0 0 76%;max-width:300px;scroll-snap-align:center;border-radius:var(--r);overflow:hidden;background:var(--card);text-align:left}
+.mt .art{height:132px;position:relative}
+.mt .art svg{position:absolute;inset:auto 0 0 0;width:100%;height:100%}
+.mt .art .badge{position:absolute;left:14px;top:14px}
+.mt .body{padding:16px 18px 18px}
+.mt .body small{color:var(--sub);font-size:.8rem;font-weight:600}
+.mt .body strong{display:block;font-size:1.2rem;font-weight:800;margin-top:1px}
+.mt .body p{margin-top:10px;font-size:.92rem;font-weight:600}
+.mt .body p b{font-weight:800}
+.badge{font-size:.78rem;font-weight:800;padding:5px 10px;border-radius:99px;display:inline-block}
+.b-ok{background:var(--ok-bg);color:var(--ok)} .b-mid{background:var(--mid-bg);color:var(--mid)} .b-full{background:var(--full-bg);color:var(--full)}
+
+/* 루트 목록 */
+.routes{padding:8px 22px}
+.route{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px 0;border-bottom:1px solid var(--line)}
+.route:last-child{border:0}
+.route .no{width:22px;font-weight:800;font-size:1.05rem;color:var(--brand)}
+.route .info{flex:1;min-width:0}
+.route .info strong{font-size:1.02rem;font-weight:800}
+.route .info small{display:block;color:var(--sub);font-size:.82rem;font-weight:500;margin-top:2px}
+.route .cnt{text-align:right;font-weight:800;font-size:.98rem;white-space:nowrap}
+.route .cnt small{display:block;color:var(--sub);font-size:.78rem;font-weight:600}
+.empty{padding:36px 0;text-align:center;color:var(--sub);font-weight:600}
+
+/* 산 찾기 */
+.search{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;height:58px;padding:0 18px;margin-top:10px;color:var(--sub)}
+.search:focus-within{outline:2px solid var(--brand)}
+.search input{flex:1;min-width:0;height:100%;outline:0;font-size:1.02rem;font-weight:600;color:var(--ink)}
+.search input::placeholder{color:#9AA5A0}
+.label{margin:22px 2px 0;color:var(--sub);font-size:.84rem;font-weight:700}
+.chips{margin-top:8px}
+.chip{flex:0 0 auto;min-height:48px;padding:0 18px;border-radius:99px;background:var(--card);font-weight:700;font-size:.94rem;display:flex;align-items:center;gap:8px;transition:.15s}
+.chip[aria-pressed=true]{background:var(--inv-bg);color:var(--inv-fg)}
+.chip .badge{padding:3px 8px;font-size:.72rem}
+.chip.ghost{background:none;box-shadow:inset 0 0 0 1.5px var(--hair);color:var(--sub)}
+
+.theme-btn{min-height:44px;padding:0 14px;border-radius:99px;background:var(--card);font-size:.84rem;font-weight:700}
+.hd-right{display:flex;align-items:center;gap:4px}
+
+/* 등록 */
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row b{font-weight:800}
+.row small{display:block;color:var(--sub);font-size:.8rem;font-weight:500}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:52px;height:52px;border-radius:16px;background:var(--bg);font-size:1.5rem;font-weight:700}
+.step button:active{background:var(--press)}
+.step output{min-width:66px;text-align:center;font-size:1.2rem;font-weight:800}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.seg button{height:56px;border-radius:16px;background:var(--bg);font-weight:700}
+.seg button[aria-pressed=true]{background:var(--inv-bg);color:var(--inv-fg)}
+.field{width:100%;height:56px;border-radius:16px;background:var(--bg);padding:0 16px;font-weight:600;margin-top:14px;outline:0}
+.field:focus{outline:2px solid var(--brand)}
+.check{display:flex;align-items:center;gap:12px;min-height:56px;font-weight:700;margin-top:10px;padding:0 4px}
+.check input{width:26px;height:26px;accent-color:var(--brand)}
+.cta{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:20px 20px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.cta button{display:block;width:100%;max-width:440px;margin:0 auto;min-height:60px;padding:8px 14px;border-radius:18px;background:var(--brand);color:var(--on-brand);font-weight:800;font-size:1.05rem}
+.cta button:active{transform:scale(.98)}
+.del{color:var(--full);font-weight:700;font-size:.9rem;min-height:48px;padding:0 8px}
+
+/* 로그인 창 (아래에서 올라오는 창) */
+dialog{border:0;border-radius:26px 26px 0 0;padding:28px 22px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:480px;margin:auto auto 0;color:var(--ink);background:var(--card)}
+dialog::backdrop{background:rgba(23,32,28,.45)}
+dialog h2{font-size:1.35rem}
+dialog p{color:var(--sub);margin-top:6px;font-weight:500}
+.kakao{width:100%;height:60px;border-radius:18px;background:#FEE500;color:#191600;font-weight:800;font-size:1.05rem;margin-top:22px}
+.plain{width:100%;height:56px;font-weight:700;color:var(--sub);margin-top:6px}
+
+/* 하단 탭 */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5}
+nav .in{max-width:480px;margin:0 auto;background:var(--nav);backdrop-filter:blur(14px);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(8px + env(safe-area-inset-bottom))}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;justify-content:center;font-size:.72rem;font-weight:700;color:#9AA5A0}
+nav button[aria-current]{color:var(--ink)}
+nav .add span{width:54px;height:54px;border-radius:20px;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;margin-top:-22px;box-shadow:0 8px 20px rgba(20,122,85,.35)}
+
+.toast{position:fixed;left:50%;bottom:120px;transform:translate(-50%,20px);background:var(--inv-bg);color:var(--inv-fg);padding:14px 20px;border-radius:16px;
+  font-size:.9rem;font-weight:600;opacity:0;pointer-events:none;transition:.25s;width:max-content;max-width:calc(100vw - 40px);z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 홈 -->
+  <main id="vHome">
+    <header>
+      <div class="logo">자리<i>있나</i></div>
+      <div class="hd-right">
+        <button class="theme-btn" id="themeBtn"></button>
+        <button class="icon-btn" aria-label="알림" data-soon="알림">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <small id="heroDate"></small>
+      <h1 id="heroTitle"></h1>
+    </section>
+
+    <div class="days" role="group" aria-label="날짜 선택"></div>
+
+    <section class="card quick">
+      <span class="tag">빠른 입력</span>
+      <h3 id="quickTitle"></h3>
+      <p id="quickSub"></p>
+      <button class="go" id="quickGo"></button>
+    </section>
+
+    <div id="mineBox" hidden>
+      <div class="sec"><h2>내 등록</h2></div>
+      <section class="card routes" id="mine"></section>
+    </div>
+
+    <section class="card">
+      <h2>어느 산으로 가세요?</h2>
+      <div class="pick" id="pick"></div>
+    </section>
+
+    <div class="sec"><h2>인기 산</h2><button data-m="">전체 보기 ›</button></div>
+    <div class="rail" id="rail"></div>
+
+    <div class="sec"><h2>인기 루트</h2><button data-m="">전체 보기 ›</button></div>
+    <section class="card routes" id="routes"></section>
+  </main>
+
+  <!-- 산 찾기 -->
+  <main id="vFind" hidden>
+    <header class="sub">
+      <button class="icon-btn" aria-label="홈으로" onclick="location.hash=''">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+      </button>
+      <h1>산 찾기</h1>
+    </header>
+
+    <label class="search">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="산이나 루트 이름" autocomplete="off" enterkeyhint="search">
+    </label>
+
+    <div id="recentBox" hidden>
+      <p class="label">최근 찾은 산</p>
+      <div class="chips" id="recent"></div>
+    </div>
+
+    <div class="days" role="group" aria-label="날짜 선택"></div>
+
+    <p class="label">산 선택</p>
+    <div class="chips" id="mChips" role="group" aria-label="산 선택"></div>
+
+    <div class="sec"><h2 id="listTitle"></h2><span class="cap" id="listCap"></span></div>
+    <div class="chips" id="sorts" role="group" aria-label="정렬"></div>
+    <section class="card routes" id="found"></section>
+  </main>
+
+  <!-- 등반 등록 -->
+  <main id="vReg" hidden>
+    <header class="sub">
+      <button class="icon-btn" aria-label="뒤로" onclick="history.back()">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+      </button>
+      <h1>등반 등록</h1>
+    </header>
+
+    <section class="card">
+      <div class="row" style="padding:0">
+        <div><b id="regRoute" style="font-size:1.2rem"></b><small id="regMeta"></small></div>
+        <button class="chip ghost" id="regChange">바꾸기</button>
+      </div>
+    </section>
+
+    <p class="label">언제 가세요?</p>
+    <div class="days" style="margin-top:8px" role="group" aria-label="날짜 선택"></div>
+
+    <section class="card" style="padding:8px 22px">
+      <div class="row"><div><b>인원</b><small>함께 오르는 사람</small></div>
+        <div class="step"><button data-step="people" data-d="-1" aria-label="인원 줄이기">−</button><output id="oPeople"></output><button data-step="people" data-d="1" aria-label="인원 늘리기">+</button></div></div>
+      <div class="row"><div><b>팀 수</b><small>나눠 오르는 팀</small></div>
+        <div class="step"><button data-step="teams" data-d="-1" aria-label="팀 수 줄이기">−</button><output id="oTeams"></output><button data-step="teams" data-d="1" aria-label="팀 수 늘리기">+</button></div></div>
+      <div class="row"><div><b>소요시간</b><small>우리 팀만 오를 때</small></div>
+        <div class="step"><button data-step="h" data-d="-0.5" aria-label="소요시간 줄이기">−</button><output id="oH"></output><button data-step="h" data-d="0.5" aria-label="소요시간 늘리기">+</button></div></div>
+    </section>
+
+    <section class="card">
+      <h2>팀 수준</h2>
+      <div class="seg" id="seg" role="group" aria-label="팀 수준"></div>
+      <input class="field" id="teamName" placeholder="팀 이름 (안 적어도 돼요)" maxlength="20" autocomplete="off">
+      <label class="check"><input type="checkbox" id="saveQuick" checked>다음부터 빠른 입력으로 쓰기</label>
+    </section>
+
+    <div class="cta"><button id="regGo"></button></div>
+  </main>
+</div>
+
+<nav id="nav"><div class="in">
+  <button id="tabHome" onclick="location.hash=''"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5z"/></svg>홈</button>
+  <button id="tabFind" data-m=""><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>산 찾기</button>
+  <button class="add" id="tabAdd" aria-label="등반 등록"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>
+  <button data-soon="내 팀"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.6c1.8.9 3 2.7 3 5.4"/></svg>내 팀</button>
+  <button id="tabMe"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>내 정보</button>
+</div></nav>
+<dialog id="login" aria-labelledby="loginTitle">
+  <h2 id="loginTitle"></h2>
+  <p id="loginSub"></p>
+  <button class="kakao" id="kakaoGo">카카오로 시작하기</button>
+  <button class="plain" id="logoutGo">로그아웃</button>
+  <button class="plain" onclick="this.closest('dialog').close()">닫기</button>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script>
+// 예시 데이터 — 서버 붙이면 이 세 덩어리만 실제 값으로 바꾼다.
+// ponytail: km는 서울 도심 기준 고정값. 내 위치 기준으로 하려면 navigator.geolocation + 산 좌표로 바꾼다.
+const MOUNTAINS = [
+  {id:'insu',  name:'인수봉',  area:'북한산', base:14, ap:50, km:14, c:['#2B4A66','#89A9C2'], path:'M0 132 60 74 96 96 150 26 196 82 236 60 300 132Z'},
+  {id:'buram', name:'불암산',  area:'노원',   base:6,  ap:30, km:13, c:['#6B4A2E','#D9A871'], path:'M0 132 70 88 120 50 170 78 220 40 300 132Z'},
+  {id:'gwanak',name:'관악산',  area:'관악',   base:8,  ap:40, km:11, c:['#2F5A44','#9CC7A6'], path:'M0 132 40 92 100 58 140 84 200 34 250 90 300 70 300 132Z'},
+  {id:'samsung',name:'삼성산', area:'안양',   base:5,  ap:25, km:16, c:['#4A3F6B','#B3A6D9'], path:'M0 132 80 60 130 92 180 52 240 98 300 76 300 132Z'},
+];
+const ROUTES = [
+  {m:'insu',   name:'취나드B',  grade:'5.8',   pitch:6, len:180, h:5,   share:.22},
+  {m:'insu',   name:'고독길',   grade:'5.6',   pitch:5, len:150, h:4,   share:.20},
+  {m:'insu',   name:'인수A',    grade:'5.7',   pitch:5, len:160, h:4,   share:.16},
+  {m:'insu',   name:'인수B',    grade:'5.8',   pitch:5, len:170, h:4.5, share:.14},
+  {m:'insu',   name:'의대길',   grade:'5.10a', pitch:6, len:190, h:6,   share:.12},
+  {m:'gwanak', name:'전암',     grade:'5.9',   pitch:1, len:25,  h:3,   share:.45},
+  {m:'samsung',name:'숨은암장', grade:'5.10a', pitch:1, len:20,  h:3,   share:.55},
+  {m:'buram',  name:'학도암장', grade:'5.9',   pitch:1, len:20,  h:2,   share:.40},
+];
+
+const WD = ['일','월','화','수','목','금','토'];
+const $ = id => document.getElementById(id);
+const dates = Array.from({length:10}, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i); return d; });
+let sel = Math.max(0, dates.findIndex(d => d.getDay() === 6)); // 처음엔 다가오는 토요일
+let fm = '', sort = 'pop', q = '';                             // 산 찾기: 고른 산 · 정렬 · 검색어
+let recent = JSON.parse(localStorage.getItem('recentM') || '[]');
+
+// config.js 에 주소와 공개 키가 있으면 서버(Supabase)를 쓰고, 없으면 이 휴대폰에만 저장한다.
+const sb = window.JARI?.url && window.JARI.key && window.supabase
+  ? supabase.createClient(JARI.url, JARI.key, {auth: {flowType: 'pkce'}}) : null; // pkce: 로그인 뒤 주소의 # 을 건드리지 않게
+let user = null, busy = false;
+const pad = n => String(n).padStart(2, '0');
+const dkey = i => { const d = dates[i]; return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+// regs: 화면에서 세는 모든 등록. 서버가 있으면 모두의 것(mine 으로 내 것 표시), 없으면 내 휴대폰 것뿐.
+let regs = sb ? [] : JSON.parse(localStorage.getItem('regs') || '[]').filter(r => dates.some((_, i) => dkey(i) === r.date)).map(r => ({...r, mine: true}));
+let quick = JSON.parse(localStorage.getItem('quick') || 'null'); // ponytail: 빠른 입력은 휴대폰마다 따로 저장. 기기 간에 맞추려면 서버 표로 옮긴다.
+let cur = null, f = {};                                        // 등록 화면: 고른 루트 · 입력값
+const LIMIT = {people:[1, 30], teams:[1, 10], h:[.5, 12]};
+const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const countOn = (k, i, m, route) => regs.filter(r => r.date === dkey(i) && r.m === m && (!route || r.route === route)).reduce((s, r) => s + r[k], 0);
+
+const isWe = d => d.getDay() === 0 || d.getDay() === 6;
+// 서버가 없을 때만 화면을 채우는 예시 팀 수. 서버가 붙으면 실제 등록만 센다.
+const sample = (m, i) => sb ? 0 : Math.max(0, Math.round(m.base * (isWe(dates[i]) ? 1 : .2)) + (i * 7 + m.name.length * 3) % 3 - 1);
+const teams = (m, i) => sample(m, i) + countOn('teams', i, m.id);
+const level = t => t >= 10 ? ['붐빔','b-full'] : t >= 5 ? ['보통','b-mid'] : ['여유','b-ok'];
+const label = i => i === 0 ? '오늘' : i === 1 ? '내일' : WD[dates[i].getDay()] + '요일';
+const byId = id => MOUNTAINS.find(m => m.id === id);
+const gradeNum = g => { const m = /5\.(\d+)([a-d])?/.exec(g); return +m[1] + (m[2] ? (m[2].charCodeAt(0) - 96) / 5 : 0); }; // 5.10a < 5.10b < 5.11a
+
+const SORTS = {
+  pop:   ['인기',     '팀 많은 순',     (a, b) => b.t - a.t],
+  grade: ['난이도',   '쉬운 순',        (a, b) => gradeNum(a.grade) - gradeNum(b.grade)],
+  len:   ['길이',     '긴 순',          (a, b) => b.len - a.len],
+  h:     ['소요시간', '짧은 순',        (a, b) => a.h - b.h],
+  ap:    ['어프로치', '짧은 순',        (a, b) => a.mt.ap - b.mt.ap],
+  km:    ['위치',     '도심에서 가까운 순', (a, b) => a.mt.km - b.mt.km],
+};
+
+const routesOn = i => ROUTES.map(r => { const s = Math.round(sample(byId(r.m), i) * r.share);
+  return {...r, mt: byId(r.m), t: s + countOn('teams', i, r.m, r.name), p: s * 4 + countOn('people', i, r.m, r.name)}; });
+const routeRow = (r, no, more) => `
+  <button class="route" data-r="${r.m}/${r.name}">
+    ${no ? `<span class="no">${no}</span>` : ''}
+    <span class="info"><strong>${r.mt.name} ${r.name}</strong>
+      <small>${r.grade} · ${r.pitch}피치 · ${r.len}m · 약 ${r.h}시간</small>
+      ${more ? `<small>${r.mt.area} · 어프로치 ${r.mt.ap}분 · ${r.mt.km}km</small>` : ''}</span>
+    <span class="cnt">${r.t}팀<small>${r.t ? '약 ' + r.p + '명' : '자리 있음'}</small></span>
+  </button>`;
+
+function render() {
+  const view = location.hash.slice(1) || 'home';
+  if (view === 'reg' && !cur) return location.replace('#find'); // 루트 없이 등록 화면에 들어온 경우
+  for (const [id, v] of [['vHome', 'home'], ['vFind', 'find'], ['vReg', 'reg']]) $(id).hidden = view !== v;
+  $('nav').hidden = view === 'reg';
+  $('tabHome').toggleAttribute('aria-current', view === 'home'); $('tabFind').toggleAttribute('aria-current', view === 'find');
+  const dark = document.documentElement.classList.contains('dark');
+  $('themeBtn').textContent = dark ? '밝게 보기' : '어둡게 보기';
+  document.querySelector('meta[name=theme-color]').content = dark ? '#0F1412' : '#F2F4F3';
+
+  const d = dates[sel], day = label(sel);
+  const daysHtml = dates.map((x, i) =>
+    `<button class="day${isWe(x) ? ' we' : ''}" aria-pressed="${i === sel}" data-i="${i}"><span>${i === 0 ? '오늘' : WD[x.getDay()]}</span><b>${x.getDate()}</b></button>`).join('');
+  document.querySelectorAll('.days').forEach(el => el.innerHTML = daysHtml);
+  const ms = MOUNTAINS.map(m => ({...m, t: teams(m, sel), p: sample(m, sel) * 4 + countOn('people', sel, m.id)}));
+  const rs = routesOn(sel);
+
+  if (view === 'reg') {
+    $('regRoute').textContent = `${cur.mt.name} ${cur.name}`;
+    $('regMeta').textContent = `${cur.grade} · ${cur.pitch}피치 · ${cur.len}m · 어프로치 ${cur.mt.ap}분`;
+    $('oPeople').textContent = f.people + '명'; $('oTeams').textContent = f.teams + '팀'; $('oH').textContent = f.h + '시간';
+    $('seg').innerHTML = ['초급','중급','상급'].map(l => `<button aria-pressed="${f.level === l}" data-level="${l}">${l}</button>`).join('');
+    $('regGo').textContent = `${day} ${cur.mt.name} ${cur.name} 등록하기`;
+    return;
+  }
+
+  if (view === 'home') {
+    const ranked = [...ms].sort((a, b) => b.t - a.t), total = ranked.reduce((s, m) => s + m.t, 0), top = ranked[0];
+    $('heroDate').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일 · 전체 ${total}팀 예정`;
+    $('heroTitle').innerHTML = total === 0 ? `${day}은<br><em>어디든 자리 있어요</em>`
+      : `${day} ${top.name}은<br><em>${level(top.t)[0] === '여유' ? '자리 넉넉해요' : level(top.t)[0] === '보통' ? '적당히 차 있어요' : '많이 붐벼요'}</em>`;
+
+    $('quickTitle').textContent = quick ? `${byId(quick.m).name} ${quick.route} · ${quick.name || '우리 팀'} ${quick.people}명` : '자주 가는 팀을 저장해 두세요';
+    $('quickSub').textContent = quick ? `늘 가던 대로 · ${quick.level} · 약 ${quick.h}시간` : '한 번 등록하면 다음부터 버튼 하나로 끝나요';
+    $('quickGo').textContent = quick ? `${day}로 한 번에 등록` : '첫 등록하러 가기';
+
+    const my = regs.filter(r => r.mine);
+    $('mineBox').hidden = !my.length;
+    $('mine').innerHTML = my.map(r => ({...r, i: dates.findIndex((_, i) => dkey(i) === r.date)})).sort((a, b) => a.i - b.i).map(r => `
+      <div class="route">
+        <span class="info"><strong>${dates[r.i].getMonth() + 1}/${dates[r.i].getDate()}(${WD[dates[r.i].getDay()]}) ${byId(r.m).name} ${r.route}</strong>
+          <small>${r.name ? esc(r.name) + ' · ' : ''}${r.people}명 · ${r.teams}팀 · ${r.level} · 약 ${r.h}시간</small></span>
+        <button class="del" data-del="${r.id}">취소</button>
+      </div>`).join('');
+
+    $('pick').innerHTML = MOUNTAINS.map(m =>
+      `<button data-m="${m.id}"><span class="ball" style="background:linear-gradient(160deg,${m.c[1]},${m.c[0]})">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M2 20 9 7l3.5 5.5L15 9l7 11z"/></svg></span>${m.name}</button>`).join('');
+
+    $('rail').innerHTML = ranked.map(m => { const [txt, cls] = level(m.t); return `
+      <button class="mt" data-m="${m.id}">
+        <div class="art" style="background:linear-gradient(180deg,${m.c[1]},var(--art-end))">
+          <svg viewBox="0 0 300 132" preserveAspectRatio="none"><path d="${m.path}" fill="${m.c[0]}"/></svg>
+          <span class="badge ${cls}">${txt}</span>
+        </div>
+        <div class="body"><small>${m.area} · 어프로치 ${m.ap}분</small><strong>${m.name}</strong>
+          <p>${day} <b>${m.t}팀</b> · 약 ${m.p}명</p></div>
+      </button>`; }).join('');
+
+    $('routes').innerHTML = rs.sort(SORTS.pop[2]).slice(0, 5).map((r, i) => routeRow(r, i + 1)).join('');
+    return;
+  }
+
+  // 산 찾기
+  $('recentBox').hidden = !recent.length;
+  $('recent').innerHTML = recent.map(id => `<button class="chip ghost" data-m="${id}">${byId(id).name}</button>`).join('');
+  $('mChips').innerHTML = `<button class="chip" aria-pressed="${!fm}" data-m="">전체</button>` + ms.map(m => { const [txt, cls] = level(m.t);
+    return `<button class="chip" aria-pressed="${fm === m.id}" data-m="${m.id}">${m.name}<span class="badge ${cls}">${m.t}팀 · ${txt}</span></button>`; }).join('');
+  $('sorts').innerHTML = Object.entries(SORTS).map(([k, [name]]) => `<button class="chip" aria-pressed="${sort === k}" data-sort="${k}">${name}</button>`).join('');
+
+  const key = q.trim().toLowerCase();
+  const list = rs.filter(r => (!fm || r.m === fm) && (!key || (r.mt.name + r.mt.area + r.name).toLowerCase().includes(key))).sort(SORTS[sort][2]);
+  $('listTitle').textContent = fm ? `${byId(fm).name} 루트` : sort === 'pop' ? '인기 루트' : '전체 루트';
+  $('listCap').textContent = `${list.length}개 · ${SORTS[sort][1]}`;
+  $('found').innerHTML = list.map(r => routeRow(r, sort === 'pop' ? list.indexOf(r) + 1 : 0, true)).join('')
+    || `<p class="empty">찾는 곳이 없어요.<br>이름을 다시 확인해 주세요.</p>`;
+}
+
+function pickMountain(id) {
+  fm = id;
+  if (id) { recent = [id, ...recent.filter(x => x !== id)].slice(0, 4); localStorage.setItem('recentM', JSON.stringify(recent)); }
+  if (location.hash === '#find') render(); else location.hash = 'find';
+}
+
+// ponytail: 열흘치 등록을 한 번에 받는다(서버 기본 한도 1000줄). 그보다 많아지면 산·날짜별로 나눠 받는다.
+async function load() {
+  if (!sb) return render();
+  const {data, error} = await sb.from('registrations').select('id,user_id,climb_date,mountain,route,people,teams,level,hours,team_name')
+    .gte('climb_date', dkey(0)).lte('climb_date', dkey(dates.length - 1));
+  if (error) return toast('서버에서 불러오지 못했어요. 잠시 뒤 다시 열어 주세요');
+  regs = data.map(r => ({id: r.id, date: r.climb_date, m: r.mountain, route: r.route, people: r.people, teams: r.teams,
+    level: r.level, h: +r.hours, name: r.team_name, mine: r.user_id === user?.id}));
+  render();
+}
+
+// 서버를 쓰는데 로그인 전이면 로그인 창을 띄운다. 입력을 다 하고 나서 막히지 않게 등록 화면에 들어가기 전에 부른다.
+function needLogin() { if (!sb || user) return false; account(); return true; }
+function account() {
+  if (!sb) return toast('아직 서버에 연결하지 않아 이 휴대폰에만 저장돼요');
+  const nick = user?.user_metadata?.name || user?.user_metadata?.nickname || '회원';
+  $('loginTitle').textContent = user ? `${nick}님` : '카카오로 3초 만에 시작';
+  $('loginSub').textContent = user ? '카카오로 로그인되어 있어요' : '등록하려면 한 번만 로그인하면 돼요';
+  $('kakaoGo').hidden = !!user; $('logoutGo').hidden = !user;
+  $('login').showModal();
+}
+
+function openReg(m, name) {
+  if (needLogin()) return;
+  cur = routesOn(sel).find(r => r.m === m && r.name === name);
+  const same = quick && quick.m === m && quick.route === name;
+  f = {people: quick?.people || 4, teams: quick?.teams || 1, level: quick?.level || '중급', h: same ? quick.h : cur.h};
+  $('teamName').value = quick?.name || '';
+  location.hash = 'reg';
+}
+
+// 같은 날 같은 루트를 두 번 올리지 않게 막는다 (버튼을 연달아 눌러도 한 번만).
+async function addReg(r) {
+  const dup = '이미 등록한 날이에요. 홈의 내 등록에서 확인하세요';
+  if (regs.some(x => x.mine && x.date === r.date && x.m === r.m && x.route === r.route)) return toast(dup), false;
+  if (!sb) { regs.push({...r, id: Date.now(), mine: true}); save('regs', regs); return true; }
+  const {error} = await sb.from('registrations').insert({climb_date: r.date, mountain: r.m, route: r.route, people: r.people,
+    teams: r.teams, level: r.level, hours: r.h, team_name: r.name || ''});
+  if (error) return toast(error.code === '23505' ? dup : '등록하지 못했어요. 잠시 뒤 다시 눌러 주세요'), false;
+  await load();
+  return true;
+}
+
+async function delReg(id) {
+  if (sb) {
+    const {error} = await sb.from('registrations').delete().eq('id', id);
+    if (error) return toast('취소하지 못했어요. 잠시 뒤 다시 눌러 주세요');
+    await load();
+  } else { regs = regs.filter(r => r.id != id); save('regs', regs); }
+  toast('등록을 취소했어요'); render();
+}
+
+let timer;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => t.classList.remove('on'), 2200); }
+
+document.addEventListener('click', async e => {
+  const hit = s => e.target.closest(s);
+  let el;
+  if (el = hit('.day')) { sel = +el.dataset.i; return render(); }
+  if (el = hit('[data-sort]')) { sort = el.dataset.sort; return render(); }
+  if (el = hit('[data-m]')) return pickMountain(el.dataset.m);
+  if (el = hit('[data-r]')) return openReg(...el.dataset.r.split('/'));
+  if (el = hit('[data-step]')) { const k = el.dataset.step, [lo, hi] = LIMIT[k]; f[k] = Math.min(hi, Math.max(lo, f[k] + +el.dataset.d)); return render(); }
+  if (el = hit('[data-level]')) { f.level = el.dataset.level; return render(); }
+  if (el = hit('[data-del]')) return delReg(el.dataset.del);
+  if (hit('#tabMe')) return account();
+  if (hit('#kakaoGo')) return sb.auth.signInWithOAuth({provider: 'kakao', options: {redirectTo: location.origin + location.pathname,
+    queryParams: {scope: 'profile_nickname profile_image'}}}); // 이메일 동의는 비즈 앱만 가능해 요청에서 뺀다
+  if (hit('#logoutGo')) { await sb.auth.signOut(); $('login').close(); return toast('로그아웃했어요'); }
+  if (hit('#themeBtn')) { save('dark', document.documentElement.classList.toggle('dark')); return render(); }
+  if (hit('#regChange')) return pickMountain(cur.m);
+  if (hit('#tabAdd')) { pickMountain(fm); return toast('루트를 고르면 등록 화면이 열려요'); }
+  if (hit('#regGo')) {
+    if (busy) return;                       // 연달아 눌러도 한 번만 보낸다
+    const r = {date: dkey(sel), m: cur.m, route: cur.name, ...f, name: $('teamName').value.trim()};
+    busy = true; const ok = await addReg(r); busy = false;
+    if (!ok) return;
+    if ($('saveQuick').checked) { const {date, ...q} = r; quick = q; save('quick', quick); }
+    toast(`${label(sel)} ${cur.mt.name} ${cur.name} 등록했어요`);
+    return location.hash = '';
+  }
+  if (hit('#quickGo')) {
+    if (!quick) return pickMountain('');
+    if (needLogin() || busy) return;
+    busy = true; const ok = await addReg({...quick, date: dkey(sel)}); busy = false;
+    if (ok) toast(`${label(sel)} ${byId(quick.m).name} ${quick.route} 등록했어요`);
+    return render();
+  }
+  if (el = hit('[data-soon]')) toast(`'${el.dataset.soon}' 화면은 다음 단계에서 만들어요`);
+});
+$('q').addEventListener('input', e => { q = e.target.value; render(); });
+addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+// 고른 적이 없으면 휴대폰의 다크 설정을 따른다.
+document.documentElement.classList.toggle('dark', (localStorage.getItem('dark') ?? String(matchMedia('(prefers-color-scheme: dark)').matches)) === 'true');
+if (sb) {
+  // 콜백 안에서 바로 서버를 부르면 멈출 수 있어 한 박자 뒤에 부른다.
+  sb.auth.onAuthStateChange((_e, s) => { user = s?.user || null; setTimeout(load, 0); });
+  document.addEventListener('visibilitychange', () => document.hidden || load()); // 앱으로 돌아오면 새로 받는다
+  if (new URLSearchParams(location.search).get('error')) setTimeout(() => toast('카카오 로그인이 안 됐어요. 다시 눌러 주세요'), 300);
+}
+render();
+</script>
+</body>
+</html>

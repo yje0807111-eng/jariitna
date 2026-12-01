@@ -1,0 +1,9 @@
+{
+  "name": "자리있나",
+  "short_name": "자리있나",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F2F4F3",
+  "theme_color": "#F2F4F3",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
