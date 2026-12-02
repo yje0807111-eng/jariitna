@@ -2008,16 +2008,16 @@ document.addEventListener('click', async e => {
   if (el = hit('[data-soon]')) toast(`'${el.dataset.soon}' 화면은 다음 단계에서 만들어요`);
 });
 for (const d of [$('login'), $('sheet'), $('cal')]) d.addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right)) e.currentTarget.close(); });   // 창 안의 단추를 누른 것은 닫는 것으로 치지 않는다
-// 아래에서 올라온 창 끌어내려 닫기: 위쪽 손잡이 줄을 잡거나, 안의 목록이 맨 위일 때 아래로 끌면 창이 손가락을 따라 내려온다.
+// 아래에서 올라온 창 끌어내려 닫기: 위쪽 손잡이 줄을 잡고 아래로 끌 때만 창이 손가락을 따라 내려온다. (안의 내용을 끄는 것은 스크롤로만)
 // 손을 떼면 창 높이의 1/4 넘게 내렸거나 아래로 빠르게 튕긴 경우 끝까지 내려가며 닫히고, 아니면 제자리로 돌아간다.
 for (const d of [$('login'), $('sheet'), $('cal')]) {
-  let y0, x0, pts, mode, scroller, eat = false;
+  let y0, x0, pts, mode, eat = false;
   const set = dy => { d.style.transform = dy ? `translateY(${dy}px)` : ''; d.style.setProperty('--drag', Math.max(0, Math.min(1, dy / d.offsetHeight))); };
-  const scrollOf = t => { for (let e = t; e && e !== d.parentNode; e = e.parentElement) { if (e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)) return e; if (e === d) break; } return null; };
   d.addEventListener('touchstart', e => {
     if (e.touches.length > 1 || d.dataset.closing || e.target.closest('input, textarea, select')) { mode = 'no'; return; }
-    const t = e.touches[0]; y0 = t.clientY; x0 = t.clientX; pts = [[y0, e.timeStamp]]; scroller = scrollOf(e.target);
-    mode = t.clientY - d.getBoundingClientRect().top < 64 ? 'head' : 'wait';   // 손잡이 줄(창 맨 위) 부분
+    const t = e.touches[0]; y0 = t.clientY; x0 = t.clientX; pts = [[y0, e.timeStamp]];
+    if (t.clientY - d.getBoundingClientRect().top > 52) { mode = 'no'; return; }   // 손잡이 줄(창 맨 위) 부분만 잡는다
+    mode = 'head';
     d.getAnimations().forEach(a => a.finish());
   }, {passive: true});
   d.addEventListener('touchmove', e => {
@@ -2026,7 +2026,7 @@ for (const d of [$('login'), $('sheet'), $('cal')]) {
     if (mode !== 'drag') {
       if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { mode = 'no'; return; }          // 옆으로 미는 것은 놔둔다
       if (Math.abs(dy) < 6) return;
-      if (dy < 0 || (mode === 'wait' && scroller && scroller.scrollTop > 0)) { mode = 'no'; return; }   // 위로 밀거나 목록이 내려가 있으면 그냥 스크롤
+      if (dy < 0) { mode = 'no'; return; }
       mode = 'drag'; y0 = t.clientY - 1; d.style.transition = 'none';
     }
     e.preventDefault();
