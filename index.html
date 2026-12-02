@@ -2088,8 +2088,16 @@ for (const d of [$('login'), $('sheet'), $('cal')]) {
 // 바탕 지도: config.js 에 카카오맵 키(JARI.kakaoMap)가 있으면 카카오맵, 없거나 못 불러오면 OpenStreetMap(Leaflet).
 // 둘 다 처음 지도를 열 때 불러온다.
 let mapSrc = null, lmap = null, mlayer = null, kmap = null, kover = [], mapKind = '';
+// 카카오 장소 검색으로 받은 위치 (키 → [위도, 경도]). 페이지가 열려 있는 동안만 들고 있고 저장하지 않는다 (카카오 운영정책).
+let KM = new Map(), kmLoad = null;
+const kmDist = (a, b) => Math.hypot((a[0] - b[0]) * 111, (a[1] - b[1]) * 89);   // 대략 km
+const kmFind = () => kmLoad ||= Promise.race([new Promise(r => setTimeout(r, 4000)),   // 늦으면 기다리지 않고 원래 위치로
+  Promise.all(Object.entries(window.GEO?.q || {}).map(([k, q]) => new Promise(ok => new kakao.maps.services.Places().keywordSearch(q, (d, st) => {
+    const base = GEO.m[k.split('/')[0]];                                                // 원래 자리에서 30km 안의 결과만 믿는다 (다른 지방 같은 이름 거르기)
+    const x = st === 'OK' && base && d.find(x => kmDist(base, [+x.y, +x.x]) < 30);
+    if (x) KM.set(k, [+x.y, +x.x]); ok(); }))))]);
 const loadKakao = () => window.kakao?.maps?.Map ? Promise.resolve() : new Promise((ok, no) => {
-  const s = document.createElement('script'); s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(window.JARI.kakaoMap)}&autoload=false`;
+  const s = document.createElement('script'); s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(window.JARI.kakaoMap)}&autoload=false&libraries=services`;
   s.onload = () => window.kakao?.maps ? kakao.maps.load(ok) : no(); s.onerror = no;
   setTimeout(no, 8000);                                                                    // 키 · 사이트 주소가 틀리면 끝내 준비되지 않는다 → OpenStreetMap 으로
   document.head.append(s); });
@@ -2117,18 +2125,18 @@ const loadLeaflet = () => window.L ? Promise.resolve() : new Promise((ok, no) =>
   const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.append(c);
   const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
 function mapPins() {
-  const G = window.GEO || {m: {}, z: {}}, {fv: v, hit, ms} = mapSrc;
-  if (v === 'm') return ms.filter(m => G.m[m.id]).map(m => ({ll: G.m[m.id], name: m.name, n: hit.filter(r => r.m === m.id).length, t: m.t, m})).filter(p => p.n);
+  const G = window.GEO || {m: {}, z: {}}, {fv: v, hit, ms} = mapSrc, zl = k => KM.get(k) || G.z[k], ml = id => KM.get(id) || G.m[id];
+  if (v === 'm') return ms.filter(m => ml(m.id)).map(m => ({ll: ml(m.id), name: m.name, n: hit.filter(r => r.m === m.id).length, t: m.t, m})).filter(p => p.n);
   const by = new Map();
-  for (const r of hit) { const zk = r.m + '/' + r.z, ll = G.z[zk] || G.m[r.m]; if (!ll) continue;
-    const k = G.z[zk] ? zk : r.m + '/*'; let p = by.get(k);
-    if (!p) by.set(k, p = {ll, name: G.z[zk] ? r.z : r.mt.name, sub: G.z[zk] ? r.mt.name : '', rs: [], t: 0, m: r.mt});
+  for (const r of hit) { const zk = r.m + '/' + r.z, ll = zl(zk) || ml(r.m); if (!ll) continue;
+    const k = zl(zk) ? zk : r.m + '/*'; let p = by.get(k);
+    if (!p) by.set(k, p = {ll, name: zl(zk) ? r.z : r.mt.name, sub: zl(zk) ? r.mt.name : '', rs: [], t: 0, m: r.mt});
     p.rs.push(r); p.t += r.t; }
   return [...by.values()].map(p => ({...p, n: p.rs.length}));
 }
 function mapCard(p) {
   const c = $('mapCard'); c.hidden = false; c.scrollTop = 0;
-  const ap = (window.GEO?.a || []).includes(p.m.id) ? '<p class="cap" style="color:var(--mid)">정확한 위치를 아직 몰라서 시·군 자리에 표시했어요</p>' : '';
+  const ap = (window.GEO?.a || []).includes(p.m.id) && !KM.has(p.m.id) ? '<p class="cap" style="color:var(--mid)">정확한 위치를 아직 몰라서 시·군 자리에 표시했어요</p>' : '';
   if (!p.rs) { c.innerHTML = `<h3>${p.name}</h3><p class="cap">${p.m.area} · 맞는 길 ${p.n}개 · ${label(sel)} ${p.t}팀</p>${ap}<button class="mgo" data-mapm="${p.m.id}">이 산의 길 보기</button>`; return; }
   c.innerHTML = `<h3>${p.name}${p.sub ? ` <small class="cap">${p.sub}</small>` : ''}</h3><p class="cap">길 ${p.n}개 · ${label(sel)} ${p.t}팀</p>${ap}<div class="routes" style="margin-top:10px">${p.rs.sort(SORTS[fs][2]).slice(0, 30).map(r => routeRow(r, 0, false)).join('')}</div>`;
 }
@@ -2138,7 +2146,7 @@ async function openMap() {
   const ps = mapPins();
   $('mapCap').textContent = `${mapSrc.fv === 'm' ? '산' : '길'} ${ps.reduce((a, p) => a + (mapSrc.fv === 'm' ? 1 : p.n), 0)}${mapSrc.fv === 'm' ? '곳' : '개'} · ${label(sel)}`;
   if (window.JARI?.kakaoMap && mapKind !== 'osm') {
-    try { await loadKakao(); mapKind = 'kakao'; return drawKakao(ps); } catch { mapKind = 'osm'; console.warn('카카오맵을 불러오지 못해 OpenStreetMap 으로 보여요 (키 · 사이트 주소 등록을 확인)'); }
+    try { await loadKakao(); mapKind = 'kakao'; await kmFind(); return drawKakao(mapPins()); } catch { mapKind = 'osm'; console.warn('카카오맵을 불러오지 못해 OpenStreetMap 으로 보여요 (키 · 사이트 주소 등록을 확인)'); }
   }
   try { await loadLeaflet(); } catch { $('mapv').hidden = true; return toast('지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요'); }
   if (!lmap) {
