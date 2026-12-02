@@ -80,20 +80,20 @@ button{cursor:pointer}
 
 header{display:flex;align-items:center;justify-content:space-between;padding:18px 0 6px}
 /* 인트로: 늘 어두운 새벽 그림 위 (화면 밝기 설정과 상관없이) */
-#intro{position:fixed;inset:0;z-index:999;overflow:hidden;background:#070A09;color:#F3F1EC;animation:introOut .35s ease-in 1.55s forwards}
-#intro .ibg{position:absolute;inset:0;background:url(img/intro.jpg) center 72%/cover;animation:introBg 1.9s cubic-bezier(.2,.7,.2,1) both}
+#intro{position:fixed;inset:0;z-index:999;overflow:hidden;background:#070A09;color:#F3F1EC;animation:introOut .4s ease-in 2.3s forwards}
+#intro .ibg{position:absolute;inset:0;background:url(img/intro.jpg) center 72%/cover;animation:introBg 2.7s cubic-bezier(.2,.7,.2,1) both}
 #intro .ibg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,10,9,.45),rgba(7,10,9,0) 50%,rgba(7,10,9,.5))}
 #intro .iw{position:absolute;left:0;right:0;top:31%;text-align:center}          /* 가운데보다 살짝 위 (눈으로 볼 때 가운데) */
 @font-face{font-family:PaperlogyIntro;src:url(font/paperlogy-intro.woff2) format('woff2');font-weight:900;font-display:block}   /* 페이퍼로지(OFL) '자리있나' 네 글자만 */
 #intro .in{font-family:PaperlogyIntro,'Pretendard Variable',sans-serif;font-size:3rem;font-weight:900;letter-spacing:-.04em;line-height:1.15;text-shadow:0 4px 28px rgba(0,0,0,.4)}
 #intro .in>*{display:inline-block;font-style:normal;animation:introCh .5s cubic-bezier(.2,.8,.2,1) both}
 #intro .in em{color:#FFB86B}
-#intro .in>*{animation-delay:.15s} #intro .in>:nth-child(2){animation-delay:.22s} #intro .in>:nth-child(3){animation-delay:.29s} #intro .in>:nth-child(4){animation-delay:.36s}
+#intro .in>*{animation-delay:.2s} #intro .in>:nth-child(2){animation-delay:.3s} #intro .in>:nth-child(3){animation-delay:.4s} #intro .in>:nth-child(4){animation-delay:.5s}
 #intro .im{margin-top:12px;font-size:.95rem;font-weight:600;letter-spacing:.01em;color:rgba(243,241,236,.7)}
 #intro .im b,#intro .im i{display:inline-block}
-#intro .im b{font-weight:900;color:#F3F1EC;animation:introIn .3s ease .6s both}
+#intro .im b{font-weight:900;color:#F3F1EC;animation:introIn .35s ease .95s both}
 #intro .im b.o{color:#FFB86B}
-#intro .im i{font-style:normal;animation:introIn .35s ease .88s both}
+#intro .im i{font-style:normal;animation:introIn .4s ease 1.35s both}
 @keyframes introBg{from{transform:scale(1.12);filter:brightness(.4)}to{transform:none;filter:none}}
 @keyframes introCh{from{opacity:0;transform:translateY(14px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
 @keyframes introIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
@@ -744,7 +744,7 @@ nav button[aria-current]{background:none}
 </style>
 </head>
 <body>
-<!-- 앱을 열 때 한 번 (1.9초): 새벽 암벽 위로 이름이 떠오르고, 아래 줄에서 머리글자(자 · 리 · 있나)가 먼저 켜진 뒤 나머지 글자가 채워져 '자연 리드 사람 있나?'가 된다. 누르면 바로 넘어간다. -->
+<!-- 앱을 열 때 한 번 (2.7초): 새벽 암벽 위로 이름이 떠오르고, 아래 줄에서 머리글자(자 · 리 · 있나)가 먼저 켜진 뒤 나머지 글자가 채워져 '자연 리드 사람 있나?'가 된다. 누르면 바로 넘어간다. -->
 <div id="intro" aria-hidden="true">
   <div class="ibg"></div>
   <div class="iw">
