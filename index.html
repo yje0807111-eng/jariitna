@@ -92,7 +92,15 @@ header.sub h1{font-size:1.22rem;font-weight:800;letter-spacing:-.04em}
 
 .chips{display:flex;gap:8px;overflow-x:auto;margin:18px -20px 0;padding:2px 20px 6px;scrollbar-width:none}
 .dstrip::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
-/* 날짜: 위에는 고른 날(누르면 달력), 아래는 2주치 날짜 줄과 이전·다음 */
+/* 날짜 한 칸: ‹ [날짜 · 팀 수 ▾] › — 가운데를 누르면 달력 */
+.dfield{display:flex;align-items:stretch;gap:6px;background:var(--card);border-radius:18px;padding:6px}
+.dstep{flex:none;width:44px;border-radius:13px;font-size:1.5rem;font-weight:700;color:var(--sub)}
+.dstep:active,.dmain:active{background:var(--dim)}
+.dmain{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:13px;text-align:center}
+.dmain::after{content:"";width:7px;height:7px;border-right:2.2px solid currentColor;border-bottom:2.2px solid currentColor;transform:translateY(-3px) rotate(45deg);opacity:.5;flex:none}
+.dmain strong{display:block;font-size:1.05rem;font-weight:800;white-space:nowrap}
+.dmain small{display:flex;align-items:center;justify-content:center;gap:5px;font-size:.83rem;font-weight:700;color:var(--sub);margin-top:1px}
+/* (예전 날짜 칩 줄) */
 .days{margin-top:16px}
 .dhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 6px}
 .calb{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:800;font-size:1rem}
@@ -134,6 +142,13 @@ h2{font-size:1.11rem;font-weight:800;letter-spacing:-.03em}
 .sec{display:flex;align-items:center;justify-content:space-between;margin:30px 2px 0;min-height:44px}
 .sec button{color:var(--sub);font-size:.89rem;font-weight:600;min-height:44px;padding:0 4px}
 
+/* 홈의 빠른 등록: 한 줄짜리 */
+.qbar{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 20px}
+.qbar>span{flex:1;min-width:0}
+.qbar strong{display:block;font-weight:800}
+.qbar small{display:block;color:var(--sub);font-size:.83rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qbar button{flex:none;min-height:44px;padding:0 18px;border-radius:99px;background:var(--brand);color:var(--on-brand);font-weight:800}
+.qbar button:active{filter:brightness(.93)}
 /* 빠른 입력 */
 .quick{position:relative;overflow:hidden}
 .quick .tag{display:inline-block;font-size:.83rem;font-weight:700;background:var(--brand-soft);color:var(--brand);padding:5px 10px;border-radius:99px}
@@ -363,6 +378,14 @@ a.route{color:inherit;text-decoration:none}
 .mrf .del{min-height:44px;padding:0 4px}
 .mrf .acts{display:flex;gap:14px;flex:none;margin-left:auto}
 .mrf>span:first-child{padding:8px 0;line-height:1.35}
+/* 홈의 간단한 내 등록: 한 줄. 오른쪽에 작은 단추 두 개 */
+.myreg.mini{display:flex;align-items:center;padding-right:12px}
+.myreg.mini .mr{flex:1;min-width:0;padding:14px 8px 14px 14px;gap:12px}
+.myreg.mini .mr::after{display:none}
+.myreg.mini .info strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.myreg.mini .acts{display:flex;flex-direction:column;gap:6px;flex:none}
+.myreg.mini .acts button{min-height:36px;padding:0 12px;border-radius:99px;background:var(--dim);font-size:.83rem;font-weight:700;white-space:nowrap}
+.myreg.mini .acts .del{color:var(--full)}
 /* 큰 글자 모드: 좁은 칸의 글이 여러 줄로 꺾이지 않게 자리를 넓힌다 */
 html.big .mr{gap:10px;padding-left:14px;padding-right:12px}
 html.big .mr .cnt small{display:none}
@@ -378,6 +401,13 @@ html.demo .stick{top:26px}
 /* 로그인 창 (아래에서 올라오는 창) */
 dialog{border:0;border-radius:26px 26px 0 0;padding:28px 24px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:480px;margin:auto auto 0;color:var(--ink);background:var(--card)}
 dialog:focus{outline:0}
+html:has(dialog[open]){overflow:hidden}
+dialog{overscroll-behavior:contain}
+.opt>span{flex:1;min-width:0}
+.ocnt{flex:none;font-size:.83rem;font-weight:800;color:var(--ph)}
+.ocnt.badge{margin:0}
+#sheetFind{margin-top:12px;flex:none;height:50px;background:var(--bg)}
+.opt[hidden]{display:none}
 dialog::backdrop{background:rgba(23,32,28,.45);animation:fade .2s}
 dialog[open]{animation:sheet .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes sheet{from{transform:translateY(48px);opacity:0}}
@@ -457,6 +487,41 @@ header.stick{padding-top:10px;padding-bottom:8px}
 .calnav{width:48px;height:48px;border-radius:50%;font-size:1.44rem;font-weight:700;color:var(--sub);display:grid;place-items:center}
 .calnav:active{background:var(--dim)}
 #calBody{overflow:hidden;margin-top:6px;min-height:23rem;position:relative}
+.calmid{display:flex;flex-direction:column;align-items:center}
+#calSub{font-size:.78rem;font-weight:700;color:var(--brand);margin-top:-8px;min-height:1em}
+#cal .cald{gap:3px}
+#cal .cald button{color:var(--ink);height:3.1rem;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+#cal .cald button i{width:auto;height:auto;border-radius:0;font-size:.95rem;font-weight:800;line-height:1.1;box-shadow:none!important;background:none!important;color:inherit}
+#cal .cald .we i{color:var(--full)}
+#cal .cald em{font-style:normal;font-size:.62rem;font-weight:700;line-height:1.1;color:var(--sub);min-height:.7rem}
+#cal .cald .past{opacity:.4} #cal .cald .past i{opacity:1}
+#cal .cald .b-ok{background:var(--ok-bg)} #cal .cald .b-mid{background:var(--mid-bg)} #cal .cald .b-full{background:var(--full-bg)}
+#cal .cald .b-ok em{color:var(--ok)} #cal .cald .b-mid em{color:var(--mid)} #cal .cald .b-full em{color:var(--full)}
+#cal .cald .today i::after{content:"";position:absolute;left:50%;bottom:3px;width:14px;height:2.5px;margin-left:-7px;border-radius:2px;background:var(--brand)}
+#cal .cald .on{box-shadow:inset 0 0 0 2.5px var(--brand)}
+#cal .cald u{position:absolute;top:3px;right:3px;width:13px;height:13px;border-radius:50%;background:var(--brand)}   /* 칸 안쪽 모서리: 달력 판 바깥에서 잘리지 않게 */
+#cal .cald .on:focus-visible{outline:0}   /* 고른 칸은 이미 테두리가 있으니 초점 테두리를 겹치지 않는다 */
+#cal .cald u::after{content:"";position:absolute;inset:2.5px;background:var(--on-brand);-webkit-mask:var(--ck) center/contain no-repeat;mask:var(--ck) center/contain no-repeat}
+#cal{--ck:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.6 4.6L19 7.6'/%3E%3C/svg%3E")}
+.calmts{display:flex;gap:6px;overflow-x:auto;margin:2px -16px 8px;padding:2px 16px;scrollbar-width:none}
+.calmts::-webkit-scrollbar{display:none}
+.calmts .chip{min-height:38px;padding:0 14px;font-size:.83rem;background:var(--bg)}
+.calmts .chip[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.calmts{gap:6px;overflow:visible;margin:2px 0 8px;padding:0;display:grid;grid-template-columns:1fr 1.2fr 1.4fr}
+.cfc{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 28px 7px 12px;border-radius:14px;background:var(--bg);position:relative;text-align:left;transition:background-color .2s,transform .12s}
+.cfc::after{content:"";position:absolute;right:12px;top:50%;width:6px;height:6px;margin-top:-5px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);opacity:.45}
+.cfc small{font-size:.7rem;font-weight:700;color:var(--sub)}
+.cfc span{max-width:100%;font-size:.86rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfc[aria-pressed=true]{background:var(--brand-soft)} .cfc[aria-pressed=true] span{color:var(--brand)}
+.cfc:disabled{opacity:.4}
+.cfc:active,.qbar button:active,.myreg.mini .acts button:active,.dstep:active{transform:scale(.96)}
+#cal .cald button{transition:box-shadow .22s ease,transform .12s}
+#cal .cald button:active{transform:scale(.93)}
+.calsum{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px 12px 12px 16px;border-radius:18px;background:var(--bg)}
+.calsum>span{flex:1;min-width:0}
+.calsum strong{display:block;font-weight:800}
+.calsum small{display:block;font-size:.83rem;font-weight:700;color:var(--sub);margin-top:2px}
+.calsum .go{flex:none;min-height:44px;padding:0 16px;border-radius:99px;background:var(--brand);color:var(--on-brand);font-weight:800;white-space:nowrap}
 .calhol{font-size:.83rem;font-weight:600;color:var(--full);margin:8px 4px 0;line-height:1.5}
 .calw,.cald{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
 .calw span{font-size:.83rem;font-weight:700;color:var(--sub);padding:6px 0 8px}
@@ -582,25 +647,17 @@ nav button[aria-current]{background:none}
       </div>
     </header>
 
-    <section class="hero">
-      <h1 id="heroTitle"></h1>
-    </section>
-
     <div class="days" role="group" aria-label="날짜 선택"></div>
 
-    <section class="card quick">
-      <span class="tag">빠른 입력</span>
-      <h3 id="quickTitle"></h3>
-      <p id="quickSub"></p>
-      <button class="go" id="quickGo"></button>
-    </section>
+    <!-- 빠른 등록: 한 줄. 왼쪽에 저장된 팀, 오른쪽에 단추 하나 -->
+    <section class="card qbar"><span><strong>빠른 등록</strong><small id="quickSub"></small></span><button id="quickGo"></button></section>
 
     <div id="mineBox" hidden>
       <div class="sec"><h2>내 등록</h2><button id="mineMore" onclick="location.hash='go'" hidden></button></div>
       <section class="card routes" id="mine"></section>
     </div>
 
-    <div class="sec"><h2>어느 산으로 가세요?</h2><button id="mlistMore"></button></div>
+    <div class="sec"><h2>산</h2><button id="mlistMore"></button></div>
     <section class="card routes" id="mlist"></section>
 
     <div class="sec"><h2>인기 루트</h2><button data-m="">전체 보기 ›</button></div>
@@ -784,6 +841,11 @@ nav button[aria-current]{background:none}
 <dialog id="sheet" aria-labelledby="sheetTitle" tabindex="-1">
   <span class="grab"></span>
   <h2 id="sheetTitle"></h2>
+  <label class="search" id="sheetFind" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="sheetQ" type="search" autocomplete="off" enterkeyhint="search">
+  </label>
+  <p class="cap" id="sheetNone" hidden style="padding:18px 2px">찾는 이름이 없어요</p>
   <div id="sheetList" style="margin-top:10px"></div>
   <button class="close" id="sheetDone" hidden></button>
 </dialog>
@@ -791,10 +853,12 @@ nav button[aria-current]{background:none}
   <span class="grab"></span>
   <div class="calh">
     <button class="calnav" data-cm="-1" aria-label="이전">‹</button>
-    <button class="caltitle" id="calTitle"></button>
+    <span class="calmid"><button class="caltitle" id="calTitle"></button><small id="calSub"></small></span>
     <button class="calnav" data-cm="1" aria-label="다음">›</button>
   </div>
+  <div class="calmts" id="calMts" role="group" aria-label="팀 수를 볼 곳"></div>
   <div id="calBody"></div>
+  <div class="calsum" id="calSum"></div>
   <div class="calf"><button id="calToday">오늘</button><button onclick="this.closest('dialog').close()">닫기</button></div>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
@@ -937,7 +1001,14 @@ let sort = 'pop', q = '';
 let fmax = 60, fsig = '';                                      // 산 찾기 길 목록: 지금 보여 주는 개수 · 조건이 바뀌었는지
 let gq = '', fq = '', fv = 'r', fs = 'pop';
 const F = {fr: [], fm: [], fz: [], ft: [], fg: [], fl: [], fh: []};   // 산 찾기 조건: 지역 · 산 · 구역 · 종류 · 난이도 · 길이 · 시간. 조건마다 여러 개를 고를 수 있다   // 산 찾기: 지역·종류·찾는 말·난이도·보기 방식(길/산)·정렬                                // 산 찾기: 지역 · 종류, 등록: 찾는 말
-let seen = JSON.parse(localStorage.getItem('seen') || '[]');      // 최근에 본 길 ('산/이름')                             // 산 찾기: 고른 산 · 정렬 · 검색어
+let seen = JSON.parse(localStorage.getItem('seen') || '[]');
+// 날짜 칸 · 달력에서 팀 수를 셀 산 ('' = 전국 전체). 한 번 고르면 기억하고, 처음에는 내 등록 · 최근 본 길의 산.
+// 날짜 칸 · 달력에서 팀 수를 셀 곳: 지역 r · 산 m · 길 rt (빈 값 = 전체). 한 번 고르면 기억하고, 처음에는 내 등록 · 최근 본 길의 산.
+let cs = null;
+const csNow = () => { if (cs) return cs; const v = JSON.parse(localStorage.getItem('calScope') || 'null'); if (v) return v;
+  const m = mineAll()[0]?.m || seen[0]?.split('/')[0] || ''; return {r: m && byId(m) ? regionOf(byId(m)) : '', m: byId(m) ? m : '', rt: ''}; };
+const csSet = (v, keep) => { cs = {...csNow(), ...v}; if (keep !== false) localStorage.setItem('calScope', JSON.stringify(cs)); };
+const csName = () => { const {r, m, rt} = csNow(); return rt ? rt : m ? byId(m).name : r || '전체'; };      // 최근에 본 길 ('산/이름')                             // 산 찾기: 고른 산 · 정렬 · 검색어
 
 // config.js 에 주소와 공개 키가 있으면 서버(Supabase)를 쓰고, 없으면 이 휴대폰에만 저장한다.
 const sb = window.JARI?.url && window.JARI.key && window.supabase
@@ -1060,10 +1131,13 @@ const KIND = {'': '전체', '암벽': '암벽 · 암장', '릿지': '릿지'};
 // 길이 · 소요시간 범위. 자료가 없는 길은 범위를 고르면 빠진다 (난이도와 같은 방식).
 const GL = {'': ['전체', () => true], s: ['60m 이하', n => n <= 60], m: ['60 ~ 150m', n => n > 60 && n <= 150], l: ['150m 넘게', n => n > 150]};
 const GH = {'': ['전체', () => true], s: ['1시간 이하', n => n <= 1], m: ['1 ~ 2시간', n => n > 1 && n <= 2], l: ['2시간 넘게', n => n > 2]};
-const getF = k => ({fs, st: String(f.start)})[k];                 // 하나만 고르는 것: 정렬 · 출발 시각
+const getF = k => ({fs, st: String(f.start), cr: csNow().r, cm: csNow().m, crt: csNow().rt})[k];                 // 하나만 고르는 것: 정렬 · 출발 시각
 const inF = (k, v) => !F[k].length || F[k].includes(v), anyF = () => Object.values(F).some(a => a.length);
 const setF = (k, v) => {
   if (k === 'st') return void (f.start = +v);
+  if (k === 'cr') { const {m} = csNow(); csSet(m && regionOf(byId(m)) !== v && v ? {r: v, m: '', rt: ''} : {r: v}); return calRedraw(); }   // 달력: 지역 · 산 · 길
+  if (k === 'cm') { csSet({m: v, r: v ? regionOf(byId(v)) : csNow().r, rt: ''}); return calRedraw(); }
+  if (k === 'crt') { csSet({rt: v}); return calRedraw(); }
   if (k === 'fs') return void (fs = v);
   const a = F[k];                                                                        // 여러 개 고르기: 누르면 켜지고 다시 누르면 꺼진다. '전체'는 모두 끈다
   if (v === '') a.length = 0; else { const n = a.indexOf(v); n < 0 ? a.push(v) : a.splice(n, 1); }
@@ -1079,18 +1153,32 @@ const OPTS = {
   fl: () => ['길이', Object.entries(GL).map(([k, [t]]) => [k, t, k === 's' ? '한 피치쯤' : k === 'l' ? '긴 멀티피치' : ''])],
   fh: () => ['소요시간', Object.entries(GH).map(([k, [t]]) => [k, t])],
   fs: () => ['정렬', ['pop', 'quiet', 'grade', 'len', 'h'].map(k => [k, SORTS[k][0], SORTS[k][1]])],
+  cr: () => ['지역', [['', '전체', '', pickCnt({})], ...[...new Set(MOUNTAINS.map(regionOf))].map(x => [x, x, '', pickCnt({r: x})])]],
+  cm: () => ['산', [['', '전체', '', pickCnt({r: csNow().r})], ...MOUNTAINS.filter(m => !csNow().r || regionOf(m) === csNow().r).map(m => [m.id, m.name, m.area, pickCnt({m: m.id})]).sort((a, b) => (b[3]?.[0] || 0) - (a[3]?.[0] || 0) || a[1].localeCompare(b[1], 'ko'))]],   // 그날 팀 많은 산부터
+  crt: () => [byId(csNow().m).name + '의 길', [['', '전체', '', pickCnt({m: csNow().m})], ...ROUTES.filter(r => r.m === csNow().m).map(r => [r.name, r.name, [r.z, r.grade].filter(Boolean).join(' · '), pickCnt({m: r.m, rt: r.name})]).sort((a, b) => (b[3]?.[0] || 0) - (a[3]?.[0] || 0) || a[1].localeCompare(b[1], 'ko'))]],   // 그날 팀 많은 길부터
   st: () => ['예상 출발 시각', Array.from({length: 13}, (_, i) => [String(i + 5), clock(i + 5)])],   // 새벽 5시 ~ 오후 5시
 };
 const sortName = k => SORTS[k][0].endsWith('순') ? SORTS[k][0] : SORTS[k][0] + ' 순';
+// 달력 조건을 바꾼 뒤: 달력 판을 다시 칠하고 살짝 흐렸다 밝힌다
+function calRedraw() { if (!$('cal').open) return; drawCal(0, true); if (!still) $('calBody').firstElementChild?.animate([{opacity: .35}, {opacity: 1}], {duration: 260, easing: 'ease-out'}); }
+// 산 · 길 고르는 창의 검색: 이름(과 아래 작은 글씨)에 검색어가 들어간 줄만 남긴다. 띄어쓰기는 무시.
+function sheetFilter() {
+  const q = $('sheetQ').value.replace(/\s/g, '').toLowerCase(); let n = 0;
+  $('sheetList').querySelectorAll('.opt').forEach(b => { const on = !q || b.dataset.opt === '' || b.textContent.replace(/\s/g, '').toLowerCase().includes(q); b.hidden = !on; n += on && b.dataset.opt !== ''; });
+  $('sheetNone').hidden = !q || n > 0;
+}
+// 달력에서 고른 날, 그 범위에 가는 팀 수 (고르는 창 오른쪽에 보인다)
+const pickCnt = sc => { if (!calPick) return null; const {t, top} = calDay(calPick, {r: '', m: '', rt: '', ...sc}); return [t, t ? level(top)[1] : ''] };
 function openSheet(k) { drawSheet(k); $('sheet').showModal(); $('sheet').focus(); }
 function drawSheet(k) {
   const [title, opts] = OPTS[k](), multi = k in F, top = $('sheetList').scrollTop;
-  $('sheetTitle').innerHTML = title + (multi ? '<small>여러 개 고를 수 있어요</small>' : '');
+  const [, pm, pd] = (calPick || '').split('-').map(Number);
+  $('sheetTitle').innerHTML = title + (multi ? '<small>여러 개 고를 수 있어요</small>' : ['cr', 'cm', 'crt'].includes(k) && calPick ? `<small>${pm}월 ${pd}일 ${WD[new Date(+calPick.slice(0, 4), pm - 1, pd).getDay()]}요일</small>` : '');
   $('sheetDone').hidden = !multi;
   if (multi) $('sheetDone').textContent = (fv === 'r' ? '길 ' : '산 ') + $('mtTitle').textContent + ' 보기';
   const on = v => multi ? (v === '' ? !F[k].length : F[k].includes(v)) : getF(k) === v;
-  const rows = opts.map(([v, t, sub]) => `<button class="opt" data-opt="${v}" aria-pressed="${on(v)}"><span>${t}${sub ? `<small>${sub}</small>` : ''}</span></button>`).join('');
-  const grid = opts.length >= 7 && opts.every(([, t, sub]) => !sub && t.length <= 7);          // 짧은 선택지가 일곱 개 넘으면 격자
+  const rows = opts.map(([v, t, sub, c]) => `<button class="opt" data-opt="${v}" aria-pressed="${on(v)}"><span>${t}${sub ? `<small>${sub}</small>` : ''}</span>${c ? `<b class="ocnt ${c[1] ? 'badge ' + c[1] : ''}">${c[0]}팀</b>` : ''}</button>`).join('');
+  const grid = opts.length >= 7 && opts.every(([, t, sub, c]) => !sub && !c && t.length <= 7);          // 짧은 선택지가 일곱 개 넘으면 격자
   $('sheetList').innerHTML = grid ? `<div class="tgrid g3">${rows}</div>` : rows;
   if (k === 'st') {                                                                     // 시각은 오전 · 오후로 묶어 칸으로
     const cell = h => `<button class="opt" data-opt="${h}" aria-pressed="${f.start === h}" aria-label="${clock(h)}">${h > 12 ? h - 12 : h}시</button>`;
@@ -1100,6 +1188,9 @@ function drawSheet(k) {
   }
   if (k === 'fs') $('sheetList').insertAdjacentHTML('beforeend', '<p class="cap" style="padding:14px 2px 2px">범위를 좁히려면 위 조건 줄의 난이도 · 길이 · 시간을 눌러 고르세요.</p>');
   $('sheet').dataset.key = k;
+  const find = k === 'cm' || k === 'crt';                                                // 목록이 긴 산 · 길에만 검색칸
+  if ($('sheetFind').hidden === find || $('sheetQ').dataset.k !== k) { $('sheetQ').value = ''; $('sheetQ').dataset.k = k; }
+  $('sheetFind').hidden = !find; $('sheetQ').placeholder = k === 'crt' ? '길 이름' : '산 이름이나 지역'; sheetFilter();
   $('sheetList').scrollTop = multi ? top : 0;
 }
 
@@ -1107,8 +1198,16 @@ function drawSheet(k) {
 const mtArt = m => PHOTO[m.id] ? `<span class="ball" style="background-image:url(img/${m.id}-icon.jpg)"></span>`
   : `<span class="ball art" style="--c0:${m.c[0]};--c1:${m.c[1]}"><svg viewBox="50 0 190 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="188" cy="46" r="16"/><path class="far" d="${m.path}" transform="translate(-46 14) scale(1.34)"/><path d="${m.path}" transform="translate(-10 34) scale(1.18)"/></svg></span>`;
 // 내 등록 줄들 (홈과 내 정보에서 함께 쓴다). 날짜 순.
-const mineRows = (max = Infinity) => [...mineAll()].sort((a, b) => a.date < b.date ? -1 : 1).slice(0, max).map(r => { const [y, mo, dd] = r.date.split('-').map(Number), dt = new Date(y, mo - 1, dd);
+const mineRows = (max = Infinity, mini = false) => [...mineAll()].sort((a, b) => a.date < b.date ? -1 : 1).slice(0, max).map(r => { const [y, mo, dd] = r.date.split('-').map(Number), dt = new Date(y, mo - 1, dd);
   const all = (sb ? dayRegs : regs).filter(x => x.date === r.date && x.m === r.m && x.route === r.route).reduce((t, x) => t + x.teams, 0) || r.teams;
+  if (mini) return `
+  <div class="myreg mini">
+    <button class="mr" data-r="${r.m}/${r.route}" data-date="${r.date}" aria-label="${mo}월 ${dd}일 ${fullOf(r.m, r.route)}, 우리 ${r.people}명, ${all}팀 예정. 눌러서 가는 팀 보기">
+      <span class="dchip${isWe(dt) || hol(dt) ? ' we' : ''}"><small>${WD[dt.getDay()]}</small><b>${mo}/${dd}</b></span>
+      <span class="info"><strong>${fullOf(r.m, r.route)}</strong><small>${r.people}명 · ${all}팀 예정</small></span>
+    </button>
+    <span class="acts"><button class="edit" data-edit="${r.id}">수정</button><button class="del" data-del="${r.id}">등록 취소</button></span>
+  </div>`;                                                                                   // 홈: 날짜 · 길 · 인원 · 그날 팀 수 · 수정 · 취소만
   return `
   <div class="myreg">
     <button class="mr" data-r="${r.m}/${r.route}" data-date="${r.date}" aria-label="${mo}월 ${dd}일 ${fullOf(r.m, r.route)}, 그날 ${all}팀. 눌러서 가는 팀 보기">
@@ -1145,29 +1244,17 @@ function render() {
 
   const d = dates[sel], day = label(sel);
   // 날짜 줄: 고른 날 칩만 넓어져서 '몇 월 무슨 요일'과 그날 전체 팀 수를 보여 준다. 고른 칩을 한 번 더 누르면 달력이 열린다.
-  const tAll = MOUNTAINS.map(m => teams(m, sel)), tSum = tAll.reduce((a, b) => a + b, 0);
-  const dayLv = dates.map((_, i) => level(Math.max(...MOUNTAINS.map(m => teams(m, i)))));     // 날짜별 [낱말, 색 이름]
+  const sc = csNow(), mts = sc.m ? [byId(sc.m)] : sc.r ? MOUNTAINS.filter(m => regionOf(m) === sc.r) : MOUNTAINS;     // 고른 곳만 센다
+  const tOn = i => sc.rt ? [countOn('teams', i, sc.m, sc.rt)] : mts.map(m => teams(m, i));
+  const tSum = tOn(sel).reduce((a, b) => a + b, 0);
+  const dayLv = dates.map((_, i) => level(Math.max(0, ...tOn(i))));     // 날짜별 [낱말, 색 이름]
   const selInfo = `${d.getFullYear() === today0.getFullYear() ? '' : d.getFullYear() + '년 '}${d.getMonth() + 1}월 ${hol(d) || WD[d.getDay()] + '요일'}${fromToday(d) === 0 ? ' · 오늘' : ''}`;
-  const cells = dates.map((x, i) => `<button class="day${isWe(x) || hol(x) ? ' we' : ''}${hol(x) ? ' hol' : ''}" title="${[hol(x), dayLv[i][0]].filter(Boolean).join(' · ')}" aria-pressed="${i === sel}" data-i="${i}"${
-    i === sel ? ` aria-label="${selInfo} ${x.getDate()}일, ${tSum}팀. 누르면 달력이 열려요"` : ''}><span>${fromToday(x) === 0 ? '오늘' : WD[x.getDay()]}</span><b>${i !== sel && x.getDate() === 1 ? (x.getMonth() + 1) + '/1' : x.getDate()}</b>${
-    i === sel ? `<em class="dmore"><strong>${selInfo}</strong><small><i class="bdot ${dayLv[i][1]}"></i>${tSum}팀 · ${dayLv[i][0]}</small></em>` : `<i class="bdot ${dayLv[i][1]}"></i>`}</button>`).join('');
-  const daysHtml = `<div class="dstrip"><i class="dsel"></i>${+base === +today0 ? '' : '<button class="dnav" data-today aria-label="오늘로 돌아가기">↺<small>오늘</small></button>'}<button class="dnav" data-shift="-1" aria-label="이전 2주">‹<small>이전</small></button>${cells}<button class="dnav" data-shift="1" aria-label="다음 2주">›<small>다음</small></button></div>`;
-  document.querySelectorAll('.days').forEach(el => {
-    // 같은 2주 안에서 날짜만 바뀌었으면, 고른 날 표시와 스크롤이 전 자리에서 새 자리로 미끄러진다.
-    const o = el.querySelector('.dstrip'), was = o && o.clientWidth && el.dataset.base === String(+base) && o.querySelector('[aria-pressed=true]');
-    const px = was ? was.offsetLeft : null, pw = was ? was.offsetWidth : 0, ps = o ? o.scrollLeft : 0;
-    el.dataset.base = +base; el.innerHTML = daysHtml;
-    const st = el.querySelector('.dstrip'), on = st.querySelector('[aria-pressed=true]'), mark = st.querySelector('.dsel');
-    const x = on.offsetLeft, y = on.offsetTop, to = x - st.clientWidth / 2 + on.offsetWidth / 2;     // 고른 날이 가운데 오게
-    const w = on.offsetWidth; mark.style.transform = `translate(${x}px,${y}px)`; mark.style.width = w + 'px';
-    if (px == null || still) { st.scrollLeft = to; return; }
-    st.scrollLeft = ps; st.scrollTo({left: to, behavior: 'smooth'});
-    if (px === x) return;
-    const tw = {duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)'};
-    mark.animate([{transform: `translate(${px}px,${y}px)`, width: pw + 'px'}, {transform: `translate(${x}px,${y}px)`, width: w + 'px'}], tw);
-    on.animate([{color: 'var(--ink)'}, {color: 'var(--inv-fg)'}], tw);                               // 글자색은 표시가 지나가는 동안 맞바뀐다
-    st.querySelector(`.day[data-i="${was.dataset.i}"]`)?.animate([{color: 'var(--inv-fg)'}, {color: 'var(--ink)'}], tw);
-  });
+  // 날짜: 칩 줄 대신 한 칸. 가운데를 누르면 달력이 열리고, 양옆 ‹ › 는 하루씩 옮긴다.
+  const daysHtml = `<div class="dfield"><button class="dstep" data-dstep="-1" aria-label="전날">‹</button>
+    <button class="dmain" data-cal aria-label="${selInfo} ${d.getDate()}일, ${tSum}팀 예정. 누르면 달력이 열려요"><span><strong>${d.getMonth() + 1}월 ${d.getDate()}일 ${hol(d) || WD[d.getDay()] + '요일'}${fromToday(d) === 0 ? ' · 오늘' : ''}</strong>
+      <small><i class="bdot ${dayLv[sel][1]}"></i>${csName()} ${tSum}팀 예정 · ${dayLv[sel][0]}</small></span></button>
+    <button class="dstep" data-dstep="1" aria-label="다음 날">›</button></div>`;
+  document.querySelectorAll('.days').forEach(el => { el.innerHTML = daysHtml; });
   const ms = MOUNTAINS.map(m => ({...m, t: teams(m, sel), p: sample(m, sel) * 4 + countOn('people', sel, m.id)}));
   const rs = routesOn(sel);
 
@@ -1240,16 +1327,11 @@ function render() {
   }
 
   if (view === 'home') {
-    const ranked = [...ms].sort((a, b) => b.t - a.t), total = ranked.reduce((s, m) => s + m.t, 0), top = ranked[0];
-    $('heroTitle').innerHTML = total === 0 ? `${day}은<br><em>어디든 자리 있어요</em>`
-      : `${day} ${top.name}은<br><em>${level(top.t)[0] === '여유' ? '자리 넉넉해요' : level(top.t)[0] === '보통' ? '적당히 차 있어요' : '많이 붐벼요'}</em>`;
-
-    $('quickTitle').textContent = crews.length ? '길만 고르면 바로 등록돼요' : '자주 가는 팀을 저장해 두세요';
-    $('quickSub').textContent = crews.length ? '저장된 팀 · ' + crews.map(c => `${c.name} ${c.people}명`).join(' · ') : '한 번 등록하면 팀이 저장돼서 다음부터 길만 고르면 끝나요';
-    $('quickGo').textContent = crews.length ? '길 고르러 가기' : '첫 등록하러 가기';
+    $('quickSub').textContent = crews.length ? crews.map(c => `${c.name} ${c.people}명`).join(' · ') : '길만 고르면 끝나요';
+    $('quickGo').textContent = '길 고르기';
 
     $('mineBox').hidden = !mineAll().length;
-    $('mine').innerHTML = mineRows(2);                                               // 홈에는 가장 가까운 두 건만. 나머지는 등록 관리에서
+    $('mine').innerHTML = mineRows(2, true);                                               // 홈에는 가장 가까운 두 건만. 나머지는 등록 관리에서
     $('mineMore').hidden = mineAll().length <= 2; $('mineMore').textContent = `전체 ${mineAll().length}건 보기 ›`;
 
     // 날짜를 바꿔도 순서가 바뀌지 않게 늘 같은 순서로 보여 준다.
@@ -1483,23 +1565,65 @@ async function load() {
   render();
 }
 // ── 달력 창 ── calY·calM = 지금 펼친 달, calMode = 'd'(날짜 판) | 'm'(달 고르기)
-let calY, calM, calMode = 'd';
-function openCal() { const d = dates[sel]; calY = d.getFullYear(); calM = d.getMonth(); calMode = 'd'; drawCal(0); $('cal').showModal(); $('cal').focus(); }
+let calY, calM, calMode = 'd', calPick = null;
+const calCnt = new Map();
+async function loadMonth(y, m) {
+  const key = `${y}-${m}`; if (calCnt.has(key)) return;
+  calCnt.set(key, new Map());                                                            // 받는 동안 두 번 부르지 않게
+  const a = iso(new Date(y, m, 1)), b = iso(new Date(y, m + 1, 0));
+  let rows = sb ? ((await sb.from('registrations').select('climb_date,mountain,route,teams').gte('climb_date', a).lte('climb_date', b)).data || []).map(r => ({date: r.climb_date, m: r.mountain, route: r.route, teams: r.teams}))
+    : regs.filter(r => r.date >= a && r.date <= b);
+  if (DEMO) for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) { const k = iso(new Date(y, m, d)); if (k >= iso(today0)) rows = rows.concat(demoFor(k)); }
+  if (DEMO) rows = rows.concat(demoMine().filter(r => r.date >= a && r.date <= b));
+  const per = new Map();                                                                 // 날짜|산 → 팀
+  for (const r of rows) for (const k of [r.date + '|' + r.m, r.date + '|' + r.m + '|' + r.route]) per.set(k, (per.get(k) || 0) + r.teams);
+  const out = new Map();
+  for (const [k, t] of per) { const [d, m, rt] = k.split('|'), o = out.get(d) || {t: 0, top: 0, by: new Map(), byR: new Map()}; out.set(d, o);
+    if (rt !== undefined) { o.byR.set(m + '|' + rt, t); continue; }
+    o.t += t; o.top = Math.max(o.top, t); o.by.set(m, t); }
+  calCnt.set(key, out);
+  if ($('cal').open && calMode === 'd' && calY === y && calM === m) drawCal(0, true);
+}
+const calDay = (k, sc = csNow()) => { const o = calCnt.get(k.slice(0, 4) + '-' + (+k.slice(5, 7) - 1))?.get(k), {r, m, rt} = sc;
+  if (!o) return {t: 0, top: 0};
+  if (rt) { const t = o.byR.get(m + '|' + rt) || 0; return {t, top: t}; }
+  if (m) { const t = o.by.get(m) || 0; return {t, top: t}; }
+  if (r) { let t = 0, top = 0; for (const [id, n] of o.by) if (byId(id) && regionOf(byId(id)) === r) { t += n; top = Math.max(top, n); } return {t, top}; }
+  return o; };
+const calMtName = csName;
+function drawCalMts() {                                                                    // 지역 › 산 › 길. 누르면 고르는 창
+  const {r, m, rt} = csNow(), b = (k, lab, v, off) => `<button class="cfc" data-csheet="${k}"${off ? ' disabled' : ''} aria-pressed="${!!v}"><small>${lab}</small><span>${v || '전체'}</span></button>`;
+  $('calMts').innerHTML = b('cr', '지역', r) + b('cm', '산', m && byId(m).name) + b('crt', '길', rt, !m);
+}
+function openCal() { if (location.hash === '#detail' && cur) csSet({r: regionOf(byId(cur.m)), m: cur.m, rt: cur.name}, false);   // 길 화면에서 열면 그 길로 (기억하지는 않는다)
+  const d = dates[sel]; calY = d.getFullYear(); calM = d.getMonth(); calMode = 'd'; calPick = dkey(sel); drawCal(0); $('cal').showModal(); $('cal').focus(); }
+// 달력 아래 요약: 고른 날 · 그날 팀 수 · 이 날 보기
+function drawCalSum() {
+  const [y, mo, d] = calPick.split('-').map(Number), x = new Date(y, mo - 1, d), c = calDay(calPick);
+  const sub = calPick < iso(today0) ? '지난 날' : c.t ? `${calMtName()} ${c.t}팀 예정 · ${level(c.top)[0]}` : `${calMtName()} 0팀 예정`;
+  $('calSum').innerHTML = `<span><strong>${mo}월 ${d}일 ${hol(x) || WD[x.getDay()] + '요일'}</strong><small>${sub}</small></span><button class="go" id="calGo">등록하기</button>`;
+}
 // dir: 달을 넘길 때 판이 들어오는 방향(-1 왼쪽에서, 1 오른쪽에서, 0 그냥)
-function drawCal(dir) {
-  const body = $('calBody'), old = !still && body.firstElementChild, selKey = dkey(sel), todayKey = iso(today0), mine = new Set(mineAll().map(r => r.date));
+function drawCal(dir, quiet) {
+  const body = $('calBody'), old = !still && !quiet && body.firstElementChild, selKey = dkey(sel), todayKey = iso(today0), mine = new Set(mineAll().map(r => r.date));
   if (calMode === 'm') {
-    $('calTitle').textContent = `${calY}년`;
+    $('calTitle').textContent = `${calY}년`; $('calSub').textContent = ''; $('calMts').innerHTML = '';
     body.innerHTML = `<div class="calp"><div class="calm">${Array.from({length: 12}, (_, m) => `<button data-cmon="${m}" class="${calY === dates[sel].getFullYear() && m === dates[sel].getMonth() ? 'on' : calY === today0.getFullYear() && m === today0.getMonth() ? 'today' : ''}">${m + 1}월</button>`).join('')}</div></div>`;
   } else {
     $('calTitle').textContent = `${calY}년 ${calM + 1}월`;
+    loadMonth(calY, calM);
+    const mon = calCnt.get(`${calY}-${calM}`), left = mon ? [...mon.keys()].filter(k => k >= todayKey).reduce((s, k) => s + calDay(k).t, 0) : 0;
+    $('calSub').textContent = left ? `이번 달 ${calMtName()} ${left.toLocaleString()}팀 예정` : '';
+    drawCalMts();
     const hols = [], first = new Date(calY, calM, 1), start = new Date(calY, calM, 1 - first.getDay());   // 그 달 1일이 든 주의 일요일부터 6주
     body.innerHTML = `<div class="calp"><div class="calw">${WD.map(w => `<span>${w}</span>`).join('')}</div><div class="cald">${Array.from({length: 42}, (_, i) => {
       const x = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), k = iso(x), h = hol(x);
       if (h && x.getMonth() === calM) hols.push(`${x.getDate()}일 ${h}`);
-      const cls = [x.getMonth() !== calM && 'out', (isWe(x) || h) && 'we', k < todayKey && 'past', k === todayKey && 'today', k === selKey && 'on', mine.has(k) && 'mine'].filter(Boolean).join(' ');
-      return `<button data-cd="${k}" class="${cls}"${mine.has(k) || h ? ' aria-label="' + x.getDate() + '일' + (h ? ', ' + h : '') + (mine.has(k) ? ', 내 등록 있음' : '') + '"' : ''}><i>${x.getDate()}</i></button>`; }).join('')}</div><p class="calhol">${hols.join(' · ')}</p></div>`;
+      const c = x.getMonth() === calM && k >= todayKey ? calDay(k) : {t: 0};
+      const cls = [x.getMonth() !== calM && 'out', (isWe(x) || h) && 'we', k < todayKey && 'past', k === todayKey && 'today', k === calPick && 'on', c.t && level(c.top)[1]].filter(Boolean).join(' ');
+      return `<button data-cd="${k}" class="${cls}" aria-label="${x.getDate()}일${h ? ', ' + h : ''}${c.t ? `, ${c.t}팀 예정 ${level(c.top)[0]}` : x.getMonth() === calM && k >= todayKey ? ', 0팀' : ''}${mine.has(k) ? ', 내 등록 있음' : ''}"><i>${x.getDate()}</i><em>${c.t ? c.t + '팀' : x.getMonth() === calM && k >= todayKey ? '0팀' : ''}</em>${mine.has(k) ? '<u></u>' : ''}</button>`; }).join('')}</div><p class="calhol">${hols.join(' · ')}</p></div>`;
   }
+  if (calMode === 'd') drawCalSum();
   if (!old) return;
   const now = body.firstElementChild, tw = {duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)'};
   old.style.cssText = 'position:absolute;inset:0 0 auto;pointer-events:none'; body.append(old);
@@ -1561,6 +1685,7 @@ function startReg(m, name) {
   if (needLogin()) return;
   if (!crews.length) return openReg(m, name);
   pend = {m, name};
+  $('sheetFind').hidden = $('sheetNone').hidden = $('sheetDone').hidden = true;
   $('sheetTitle').textContent = '어느 팀으로 등록할까요?';
   $('sheetList').className = '';
   $('sheetList').innerHTML = `<p class="cap" style="padding:0 0 8px">${label(sel)} · ${fullOf(m, name)}</p>`
@@ -1611,9 +1736,23 @@ document.addEventListener('click', async e => {
   if (hit('#calTitle')) { calMode = calMode === 'd' ? 'm' : 'd'; return drawCal(0); }
   if (el = hit('[data-cmon]')) { calM = +el.dataset.cmon; calMode = 'd'; return drawCal(0); }
   if (hit('#calToday')) return closeCal(() => goDate(today0));
-  if (el = hit('[data-cd]')) { const [y, m, d] = el.dataset.cd.split('-').map(Number); $('calBody').querySelector('.on')?.classList.remove('on'); el.classList.add('on'); return closeCal(() => goDate(new Date(y, m - 1, d))); }
+  if (el = hit('[data-csheet]')) return openSheet(el.dataset.csheet);
+  if (el = hit('[data-cd]')) { calPick = el.dataset.cd; $('calBody').querySelector('.on')?.classList.remove('on'); el.classList.add('on'); drawCalSum();
+    if (!still) { el.animate([{transform: 'scale(.9)'}, {transform: 'scale(1.04)'}, {transform: 'none'}], {duration: 260, easing: 'ease-out'});
+      $('calSum').firstElementChild.animate([{opacity: 0, transform: 'translateY(6px)'}, {opacity: 1, transform: 'none'}], {duration: 220, easing: 'ease-out'}); }
+    return; }
+  // 등록하기: 그 날로 옮긴 뒤, 고른 조건만큼 들어간다. 길까지 → 등록, 산까지 → 그 산의 길 목록, 지역까지 · 전체 → 산 목록
+  if (hit('#calGo')) { const [y, m, d] = calPick.split('-').map(Number), {r, m: mt, rt} = csNow();
+    return closeCal(() => { goDate(new Date(y, m - 1, d));
+      if (rt) return startReg(mt, rt);
+      if (mt) return pickMountain(mt);
+      F.fr = r ? [r] : []; F.fm = []; F.fz = []; fv = 'm';
+      if (location.hash === '#find') render(); else location.hash = 'find'; }); }
   if (hit('[data-today]')) { const dir = Math.sign(today0 - dates[sel]); setBase(today0); sel = Math.max(0, dates.findIndex(d => d.getDay() === 6)); render(); dateFx(dir); return load(); }
   if (el = hit('[data-shift]')) return moveTo(new Date(base.getFullYear(), base.getMonth(), base.getDate() + SPAN * el.dataset.shift), +el.dataset.shift);
+  if (el = hit('[data-dstep]')) { const d = dates[sel], n = +el.dataset.dstep; goDate(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
+    if (!still) document.querySelectorAll('main:not([hidden]) .dmain>span').forEach(e => e.animate([{opacity: 0, transform: `translateX(${n * 18}px)`}, {opacity: 1, transform: 'none'}], {duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)'}));
+    return; }
   if (el = hit('.day')) { if (+el.dataset.i === sel) return openCal(); sel = +el.dataset.i; return render(); }
   if (el = hit('[data-sheet]')) return openSheet(el.dataset.sheet);
   if (el = hit('[data-crew]')) { $('sheet').close(); return el.dataset.crew === 'new' ? openReg(pend.m, pend.name) : crewReg(crews[+el.dataset.crew]); }
@@ -1684,6 +1823,7 @@ addEventListener('scroll', () => document.documentElement.classList.toggle('scro
 $('newbie').addEventListener('change', e => { f.newbie = e.target.checked; });
 $('fq').addEventListener('input', e => { fq = e.target.value; render(); });
 $('gq').addEventListener('input', e => { gq = e.target.value; render(); });
+$('sheetQ').addEventListener('input', sheetFilter);
 // 화면 깊이: 깊은 쪽으로 가면 '앞으로', 얕은 쪽으로 오면 '뒤로', 홈↔산 찾기는 탭 이동.
 const DEPTH = {home: 0, find: 1, go: 1, me: 1, detail: 2, reg: 3}, MAIN = {home: 'vHome', find: 'vFind', go: 'vGo', detail: 'vDetail', reg: 'vReg', me: 'vMe'};
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
