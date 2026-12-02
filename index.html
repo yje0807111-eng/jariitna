@@ -545,7 +545,7 @@ html.dark #mapc .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightnes
 .leaflet-div-icon{background:none;border:0}
 /* 카카오맵: 핀은 CustomOverlay 가 이미 가운데에 맞추니 옮기지 않는다. 어두운 화면에서는 바탕 지도 그림만 어둡게 뒤집는다 */
 .kpin .pin{transform:none;cursor:pointer}
-html.dark #mapc.kakao img{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
+html.dark #mapc.km img{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
 #mapCard{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:500;max-height:52%;overflow-y:auto;overscroll-behavior:contain;padding:18px 18px 8px;border-radius:22px;background:var(--card);box-shadow:0 6px 24px rgba(0,0,0,.35)}
 #mapCard[hidden]{display:none}
 #mapCard h3{font-size:1.16rem}
@@ -2098,7 +2098,7 @@ const pinOn = (el, p) => { document.querySelector('.pin.on')?.classList.remove('
 const mapOff = () => { $('mapCard').hidden = true; document.querySelector('.pin.on')?.classList.remove('on'); };
 // 카카오맵으로 그리기. 핀은 CustomOverlay, 많이 축소하면(레벨 9 이상) 이름을 숨긴다.
 function drawKakao(ps) {
-  $('mapc').classList.add('kakao');
+  $('mapc').classList.add('km');   // 'kakao' 는 로그인 버튼 클래스라 쓰지 않는다
   if (!kmap) {
     kmap = new kakao.maps.Map($('mapc'), {center: new kakao.maps.LatLng(36.4, 127.8), level: 13});
     const zc = () => $('mapc').classList.toggle('zlo', kmap.getLevel() >= 9);
