@@ -89,11 +89,11 @@ header{display:flex;align-items:center;justify-content:space-between;padding:18p
 #intro .in>*{display:inline-block;font-style:normal;animation:introCh .5s cubic-bezier(.2,.8,.2,1) both}
 #intro .in em{color:#FFB86B}
 #intro .in>*{animation-delay:.2s} #intro .in>:nth-child(2){animation-delay:.3s} #intro .in>:nth-child(3){animation-delay:.4s} #intro .in>:nth-child(4){animation-delay:.5s}
-#intro .im{margin-top:12px;font-size:.95rem;font-weight:600;letter-spacing:.01em;color:rgba(243,241,236,.7)}
+#intro .im{animation:introIn .6s cubic-bezier(.2,.8,.2,1) .7s both;margin-top:12px;font-size:.95rem;font-weight:600;letter-spacing:.01em;color:rgba(243,241,236,.7)}
 #intro .im b,#intro .im i{display:inline-block}
-#intro .im b{font-weight:900;color:#F3F1EC;animation:introIn .35s ease .95s both}
+#intro .im b{font-weight:900;color:#F3F1EC}
 #intro .im b.o{color:#FFB86B}
-#intro .im i{font-style:normal;animation:introIn .4s ease 1.35s both}
+#intro .im i{font-style:normal}
 @keyframes introBg{from{transform:scale(1.12);filter:brightness(.4)}to{transform:none;filter:none}}
 @keyframes introCh{from{opacity:0;transform:translateY(14px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
 @keyframes introIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
@@ -503,11 +503,15 @@ html.big #vDetail #dInfo b{white-space:normal}
 .mrf>span:first-child{padding:8px 0;line-height:1.35}
 /* 홈의 간단한 내 등록: 한 줄. 오른쪽에 작은 단추 두 개 */
 .myreg.mini{display:flex;align-items:center;padding-right:12px}
-.myreg.mini .mr{flex:1;min-width:0;padding:14px 8px 14px 14px;gap:12px}
+.myreg.mini .mr{flex:1;min-width:0;padding:14px 6px 14px 12px;gap:10px}
 .myreg.mini .mr::after{display:none}
 .myreg.mini .info strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mline{display:flex!important;gap:3px;font-size:.8rem!important;letter-spacing:-.02em;white-space:nowrap;min-width:0}   /* 팀 이름이 길면 이름만 … 으로 줄인다 */
+.mline .tn{overflow:hidden;text-overflow:ellipsis;min-width:0;color:var(--ink);font-weight:700}
+.mline i{font-style:normal;flex:none}
+.mline>span:last-child{flex:none}
 .myreg.mini .acts{display:flex;flex-direction:column;gap:6px;flex:none}
-.myreg.mini .acts button{min-height:36px;padding:0 12px;border-radius:99px;background:var(--dim);font-size:.83rem;font-weight:700;white-space:nowrap}
+.myreg.mini .acts button{min-height:36px;padding:0 10px;border-radius:99px;background:var(--dim);font-size:.83rem;font-weight:700;white-space:nowrap}
 .myreg.mini .acts .del{color:var(--full)}
 /* 큰 글자 모드: 좁은 칸의 글이 여러 줄로 꺾이지 않게 자리를 넓힌다 */
 html.big .mr{gap:10px;padding-left:14px;padding-right:12px}
@@ -754,7 +758,7 @@ nav button[aria-current]{background:none}
 </style>
 </head>
 <body>
-<!-- 앱을 열 때 한 번 (2.7초): 새벽 암벽 위로 이름이 떠오르고, 아래 줄에서 머리글자(자 · 리 · 있나)가 먼저 켜진 뒤 나머지 글자가 채워져 '자연 리드 사람 있나?'가 된다. 누르면 바로 넘어간다. -->
+<!-- 앱을 열 때 한 번 (2.7초): 새벽 암벽 위로 이름이 떠오르고, 바로 아래 '자연 리드 사람 있나?'가 한 번에 올라와 1.6초쯤 머문다. 누르면 바로 넘어간다. -->
 <div id="intro" aria-hidden="true">
   <div class="ibg"></div>
   <div class="iw">
@@ -1381,7 +1385,7 @@ const mineRows = (max = Infinity, mini = false) => [...mineAll()].sort((a, b) =>
   <div class="myreg mini">
     <button class="mr" data-r="${r.m}/${r.route}" data-date="${r.date}" aria-label="${mo}월 ${dd}일 ${fullOf(r.m, r.route)}, 우리 ${r.people}명, ${all}팀 예정. 눌러서 가는 팀 보기">
       <span class="dchip${isWe(dt) || hol(dt) ? ' we' : ''}"><small>${WD[dt.getDay()]}</small><b>${mo}/${dd}</b></span>
-      <span class="info"><strong>${fullOf(r.m, r.route)}</strong><small>${r.people}명 · ${all}팀 예정</small></span>
+      <span class="info"><strong>${fullOf(r.m, r.route)}</strong><small class="mline">${r.name ? `<span class="tn">${esc(r.name)}</span><i>·</i>` : ''}<span>${r.people}명 · ${all}팀 예정</span></small></span>
     </button>
     <span class="acts"><button class="edit" data-edit="${r.id}">수정</button><button class="del" data-del="${r.id}">등록 취소</button></span>
   </div>`;                                                                                   // 홈: 날짜 · 길 · 인원 · 그날 팀 수 · 수정 · 취소만
