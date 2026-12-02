@@ -2098,8 +2098,9 @@ function mapPins() {
 }
 function mapCard(p) {
   const c = $('mapCard'); c.hidden = false; c.scrollTop = 0;
-  if (!p.rs) { c.innerHTML = `<h3>${p.name}</h3><p class="cap">${p.m.area} · 맞는 길 ${p.n}개 · ${label(sel)} ${p.t}팀</p><button class="mgo" data-mapm="${p.m.id}">이 산의 길 보기</button>`; return; }
-  c.innerHTML = `<h3>${p.name}${p.sub ? ` <small class="cap">${p.sub}</small>` : ''}</h3><p class="cap">길 ${p.n}개 · ${label(sel)} ${p.t}팀</p><div class="routes" style="margin-top:10px">${p.rs.sort(SORTS[fs][2]).slice(0, 30).map(r => routeRow(r, 0, false)).join('')}</div>`;
+  const ap = (window.GEO?.a || []).includes(p.m.id) ? '<p class="cap" style="color:var(--mid)">정확한 위치를 아직 몰라서 시·군 자리에 표시했어요</p>' : '';
+  if (!p.rs) { c.innerHTML = `<h3>${p.name}</h3><p class="cap">${p.m.area} · 맞는 길 ${p.n}개 · ${label(sel)} ${p.t}팀</p>${ap}<button class="mgo" data-mapm="${p.m.id}">이 산의 길 보기</button>`; return; }
+  c.innerHTML = `<h3>${p.name}${p.sub ? ` <small class="cap">${p.sub}</small>` : ''}</h3><p class="cap">길 ${p.n}개 · ${label(sel)} ${p.t}팀</p>${ap}<div class="routes" style="margin-top:10px">${p.rs.sort(SORTS[fs][2]).slice(0, 30).map(r => routeRow(r, 0, false)).join('')}</div>`;
 }
 async function openMap() {
   if (!mapSrc) return;
