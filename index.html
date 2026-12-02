@@ -536,6 +536,9 @@ dialog{overscroll-behavior:contain}
 #sheetFind{margin-top:12px;flex:none;height:50px;background:var(--bg)}
 .opt[hidden]{display:none}
 dialog::backdrop{background:rgba(23,32,28,.45);animation:fade .2s}
+dialog[open]::backdrop{opacity:calc(1 - var(--drag,0))}
+dialog{touch-action:pan-y}
+.grab{position:relative}.grab::before{content:"";position:absolute;inset:-14px -60px}
 dialog[open]{animation:sheet .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes sheet{from{transform:translateY(48px);opacity:0}}
 @keyframes fade{from{opacity:0}}
@@ -2005,6 +2008,45 @@ document.addEventListener('click', async e => {
   if (el = hit('[data-soon]')) toast(`'${el.dataset.soon}' 화면은 다음 단계에서 만들어요`);
 });
 for (const d of [$('login'), $('sheet'), $('cal')]) d.addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right)) e.currentTarget.close(); });   // 창 안의 단추를 누른 것은 닫는 것으로 치지 않는다
+// 아래에서 올라온 창 끌어내려 닫기: 위쪽 손잡이 줄을 잡거나, 안의 목록이 맨 위일 때 아래로 끌면 창이 손가락을 따라 내려온다.
+// 손을 떼면 창 높이의 1/4 넘게 내렸거나 아래로 빠르게 튕긴 경우 끝까지 내려가며 닫히고, 아니면 제자리로 돌아간다.
+for (const d of [$('login'), $('sheet'), $('cal')]) {
+  let y0, x0, pts, mode, scroller, eat = false;
+  const set = dy => { d.style.transform = dy ? `translateY(${dy}px)` : ''; d.style.setProperty('--drag', Math.max(0, Math.min(1, dy / d.offsetHeight))); };
+  const scrollOf = t => { for (let e = t; e && e !== d.parentNode; e = e.parentElement) { if (e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)) return e; if (e === d) break; } return null; };
+  d.addEventListener('touchstart', e => {
+    if (e.touches.length > 1 || d.dataset.closing || e.target.closest('input, textarea, select')) { mode = 'no'; return; }
+    const t = e.touches[0]; y0 = t.clientY; x0 = t.clientX; pts = [[y0, e.timeStamp]]; scroller = scrollOf(e.target);
+    mode = t.clientY - d.getBoundingClientRect().top < 64 ? 'head' : 'wait';   // 손잡이 줄(창 맨 위) 부분
+    d.getAnimations().forEach(a => a.finish());
+  }, {passive: true});
+  d.addEventListener('touchmove', e => {
+    if (mode === 'no') return;
+    const t = e.touches[0], dy = t.clientY - y0, dx = t.clientX - x0;
+    if (mode !== 'drag') {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { mode = 'no'; return; }          // 옆으로 미는 것은 놔둔다
+      if (Math.abs(dy) < 6) return;
+      if (dy < 0 || (mode === 'wait' && scroller && scroller.scrollTop > 0)) { mode = 'no'; return; }   // 위로 밀거나 목록이 내려가 있으면 그냥 스크롤
+      mode = 'drag'; y0 = t.clientY - 1; d.style.transition = 'none';
+    }
+    e.preventDefault();
+    const m = t.clientY - y0; set(m > 0 ? m : -Math.sqrt(-m) * 2);                              // 위로는 살짝만 늘어난다
+    pts.push([t.clientY, e.timeStamp]); if (pts.length > 5) pts.shift();
+  }, {passive: false});
+  const end = () => {
+    if (mode !== 'drag') { mode = null; return; }
+    mode = null; eat = true; setTimeout(() => eat = false, 350);
+    const dy = Math.max(0, parseFloat(d.style.transform.slice(11)) || 0), h = d.offsetHeight, [a, b] = [pts[0], pts.at(-1)];
+    const v = b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) : 0;                                     // 떼기 직전 속도(px/ms)
+    if (dy > h * .25 || (v > .5 && dy > 24)) {
+      const ms = Math.max(120, Math.min(280, (h - dy) / Math.max(v, 1.2)));
+      d.style.transition = `transform ${ms}ms cubic-bezier(.2,.6,.4,1)`; set(h + 40);
+      setTimeout(() => { d.style.transition = d.style.transform = ''; d.style.removeProperty('--drag'); d.close(); }, ms);
+    } else { d.style.transition = 'transform .3s cubic-bezier(.2,.9,.25,1.15)'; set(0); setTimeout(() => d.style.transition = '', 300); }
+  };
+  d.addEventListener('touchend', end); d.addEventListener('touchcancel', end);
+  d.addEventListener('click', e => { if (eat) { e.stopPropagation(); e.preventDefault(); } }, true);   // 끌고 난 손가락이 단추를 누른 것으로 치지 않는다
+}
 // 앱으로 설치: 브라우저가 설치할 수 있다고 알려 오면 그 창을 띄운다. 아이폰은 알려 오지 않아서 방법을 글로 안내한다.
 let instEvt = null;
 navigator.serviceWorker?.register('sw.js').catch(() => {});
