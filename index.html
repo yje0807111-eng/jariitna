@@ -525,6 +525,31 @@ html.demo .app{padding-top:26px}
 html.demo .stick{top:26px}
 .edit{color:var(--ink);font-weight:700;font-size:.89rem;min-height:44px;padding:0 4px;flex:none;white-space:nowrap}
 
+
+/* 지도: 산 찾기의 길 · 산 탭 줄 오른쪽 끝 단추로 연다 */
+.tabs .tmap{margin-left:auto;align-self:center;display:flex;align-items:center;gap:5px;padding:0 14px;height:38px;border:0;border-radius:99px;font-size:.89rem;color:var(--ink);background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:0}
+#mapv{position:fixed;top:0;bottom:0;left:50%;width:min(480px,100%);transform:translateX(-50%);z-index:40;background:var(--bg)}
+#mapv[hidden]{display:none}
+#mapc{position:absolute;inset:0;background:var(--bg)}
+html.dark #mapc .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
+.maptop{position:absolute;left:14px;right:14px;top:calc(12px + env(safe-area-inset-top));z-index:500;display:flex;align-items:center;gap:10px;pointer-events:none}
+.maptop>*{pointer-events:auto}
+.maptop .ibtn{background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.mapcap{padding:10px 14px;border-radius:99px;background:var(--card);font-weight:800;font-size:.89rem;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.pin{display:flex;align-items:center;gap:5px;transform:translate(-50%,-50%);width:max-content;padding:5px 9px 5px 6px;border-radius:99px;background:var(--card);color:var(--ink);font:800 .78rem/1 Pretendard Variable,Pretendard,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35);white-space:nowrap}
+.pin i{flex:none;min-width:18px;height:18px;padding:0 4px;border-radius:99px;display:grid;place-items:center;font-style:normal;font-size:.7rem;background:var(--hair);color:var(--ink)}
+.pin.t i{background:var(--brand);color:var(--on-brand)}
+.pin.on{outline:2.5px solid var(--brand)}
+.zlo .pin b{display:none}.zlo .pin{padding:3px}
+.leaflet-div-icon{background:none;border:0}
+#mapCard{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:500;max-height:52%;overflow-y:auto;overscroll-behavior:contain;padding:18px 18px 8px;border-radius:22px;background:var(--card);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#mapCard[hidden]{display:none}
+#mapCard h3{font-size:1.16rem}
+#mapCard .cap{margin-top:3px}
+#mapCard .mgo{width:100%;height:50px;margin:12px 0 10px;border-radius:14px;background:var(--brand);color:var(--on-brand);font-weight:800}
+#mapCard .route{margin-bottom:6px}
+.leaflet-control-attribution{font-size:9px!important}
+
 /* 로그인 창 (아래에서 올라오는 창) */
 dialog{border:0;border-radius:26px 26px 0 0;padding:28px 24px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:480px;margin:auto auto 0;color:var(--ink);background:var(--card)}
 dialog:focus{outline:0}
@@ -868,7 +893,7 @@ nav button[aria-current]{background:none}
       <div class="fbar" id="fbar" role="group" aria-label="조건"></div>
     </div>
 
-    <div class="tabs" role="tablist"><button data-fv="r" role="tab">길</button><button data-fv="m" role="tab">산</button></div>
+    <div class="tabs" role="tablist"><button data-fv="r" role="tab">길</button><button data-fv="m" role="tab">산</button><button class="tmap" id="mapBtn" aria-label="지도로 보기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg><span>지도</span></button></div>
     <div class="rhead"><span class="cap" id="mtTitle"></span><button class="sortb" id="fSortBtn" data-sheet="fs"></button></div>
     <section class="card routes" id="mtList"></section>
   </main>
@@ -1009,6 +1034,11 @@ nav button[aria-current]{background:none}
   <div class="calsum" id="calSum"></div>
   <div class="calf"><button onclick="this.closest('dialog').close()">닫기</button><button id="calOk">확인하기</button></div>
 </dialog>
+<div id="mapv" hidden role="dialog" aria-label="지도">
+  <div id="mapc"></div>
+  <div class="maptop"><button class="ibtn" id="mapX" aria-label="지도 닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mapcap" id="mapCap"></span></div>
+  <div id="mapCard" hidden></div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 <a class="demobar" id="demoBar" href="./" hidden>예시 팀을 보여 주는 중 · 끄기</a>
 
@@ -1017,6 +1047,7 @@ nav button[aria-current]{background:none}
 <script src="routes-insu.js"></script>
 <script src="routes-more.js"></script>
 <script src="routes-more2.js"></script>
+<script src="geo.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 // 예시 데이터 — 서버 붙이면 이 세 덩어리만 실제 값으로 바꾼다.
@@ -1562,6 +1593,7 @@ function render() {
       && band('fg', GR, gradeNum(r.grade)) && band('fl', GL, r.len) && band('fh', GH, r.h)
       && (!key || (r.mt.name + r.z + r.name).toLowerCase().includes(key)));
 
+    mapSrc = {fv, hit, ms};
     if (fv === 'r') {                                   // 길
       const list = [...hit].sort(SORTS[fs][2]);
       $('mtTitle').textContent = `${list.length}개`;
@@ -2047,6 +2079,51 @@ for (const d of [$('login'), $('sheet'), $('cal')]) {
   d.addEventListener('touchend', end); d.addEventListener('touchcancel', end);
   d.addEventListener('click', e => { if (eat) { e.stopPropagation(); e.preventDefault(); } }, true);   // 끌고 난 손가락이 단추를 누른 것으로 치지 않는다
 }
+// 지도: 지금 조건에 맞는 산(산 탭) 또는 길이 있는 바위 · 구역(길 탭)을 핀으로 보여 준다.
+// 위치는 geo.js (OpenStreetMap 자료에서 이름으로 찾은 것). 구역 위치를 모르면 그 산 자리에 묶어서 보인다.
+// 지도는 처음 열 때 Leaflet 을 불러오고, 바탕 지도는 OpenStreetMap 타일을 쓴다.
+let mapSrc = null, lmap = null, mlayer = null;
+const loadLeaflet = () => window.L ? Promise.resolve() : new Promise((ok, no) => {
+  const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.append(c);
+  const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+function mapPins() {
+  const G = window.GEO || {m: {}, z: {}}, {fv: v, hit, ms} = mapSrc;
+  if (v === 'm') return ms.filter(m => G.m[m.id]).map(m => ({ll: G.m[m.id], name: m.name, n: hit.filter(r => r.m === m.id).length, t: m.t, m})).filter(p => p.n);
+  const by = new Map();
+  for (const r of hit) { const zk = r.m + '/' + r.z, ll = G.z[zk] || G.m[r.m]; if (!ll) continue;
+    const k = G.z[zk] ? zk : r.m + '/*'; let p = by.get(k);
+    if (!p) by.set(k, p = {ll, name: G.z[zk] ? r.z : r.mt.name, sub: G.z[zk] ? r.mt.name : '', rs: [], t: 0, m: r.mt});
+    p.rs.push(r); p.t += r.t; }
+  return [...by.values()].map(p => ({...p, n: p.rs.length}));
+}
+function mapCard(p) {
+  const c = $('mapCard'); c.hidden = false; c.scrollTop = 0;
+  if (!p.rs) { c.innerHTML = `<h3>${p.name}</h3><p class="cap">${p.m.area} · 맞는 길 ${p.n}개 · ${label(sel)} ${p.t}팀</p><button class="mgo" data-mapm="${p.m.id}">이 산의 길 보기</button>`; return; }
+  c.innerHTML = `<h3>${p.name}${p.sub ? ` <small class="cap">${p.sub}</small>` : ''}</h3><p class="cap">길 ${p.n}개 · ${label(sel)} ${p.t}팀</p><div class="routes" style="margin-top:10px">${p.rs.sort(SORTS[fs][2]).slice(0, 30).map(r => routeRow(r, 0, false)).join('')}</div>`;
+}
+async function openMap() {
+  if (!mapSrc) return;
+  $('mapv').hidden = false; $('mapCard').hidden = true; history.pushState({map: 1}, '');
+  try { await loadLeaflet(); } catch { $('mapv').hidden = true; return toast('지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요'); }
+  if (!lmap) {
+    lmap = L.map('mapc', {zoomControl: false, attributionControl: true}).setView([36.4, 127.8], 7);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution: '© OpenStreetMap'}).addTo(lmap);
+    const zc = () => $('mapc').classList.toggle('zlo', lmap.getZoom() < 10); lmap.on('zoomend', zc); zc();
+    lmap.on('click', () => { $('mapCard').hidden = true; document.querySelector('.pin.on')?.classList.remove('on'); });
+  }
+  lmap.invalidateSize(); mlayer?.remove();
+  const ps = mapPins();
+  $('mapCap').textContent = `${mapSrc.fv === 'm' ? '산' : '길'} ${ps.reduce((a, p) => a + (mapSrc.fv === 'm' ? 1 : p.n), 0)}${mapSrc.fv === 'm' ? '곳' : '개'} · ${label(sel)}`;
+  mlayer = L.layerGroup(ps.map(p => L.marker(p.ll, {icon: L.divIcon({className: '', iconSize: null, html: `<span class="pin${p.t ? ' t' : ''}"><i>${p.t ? p.t + '팀' : p.n}</i><b>${p.name}</b></span>`})})
+    .on('click', e => { document.querySelector('.pin.on')?.classList.remove('on'); e.target.getElement().firstChild.classList.add('on'); mapCard(p); }))).addTo(lmap);
+  if (ps.length) lmap.fitBounds(L.latLngBounds(ps.map(p => p.ll)).pad(.15), {maxZoom: 13}); else toast('조건에 맞는 곳이 없어요');
+}
+const closeMap = () => { if (!$('mapv').hidden) { $('mapv').hidden = true; if (history.state?.map) history.back(); } };
+addEventListener('popstate', () => { if (!history.state?.map) $('mapv').hidden = true; });
+addEventListener('hashchange', () => { $('mapv').hidden = true; });
+$('mapBtn').addEventListener('click', openMap);
+$('mapX').addEventListener('click', closeMap);
+$('mapCard').addEventListener('click', e => { const b = e.target.closest('[data-mapm]'); if (b) { closeMap(); setTimeout(() => pickMountain(b.dataset.mapm), 60); } });
 // 앱으로 설치: 브라우저가 설치할 수 있다고 알려 오면 그 창을 띄운다. 아이폰은 알려 오지 않아서 방법을 글로 안내한다.
 let instEvt = null;
 navigator.serviceWorker?.register('sw.js').catch(() => {});
