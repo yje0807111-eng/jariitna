@@ -543,6 +543,9 @@ html.dark #mapc .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightnes
 .pin.on{outline:2.5px solid var(--brand)}
 .zlo .pin b{display:none}.zlo .pin{padding:3px}
 .leaflet-div-icon{background:none;border:0}
+/* 카카오맵: 핀은 CustomOverlay 가 이미 가운데에 맞추니 옮기지 않는다. 어두운 화면에서는 바탕 지도 그림만 어둡게 뒤집는다 */
+.kpin .pin{transform:none;cursor:pointer}
+html.dark #mapc.kakao img{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
 #mapCard{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:500;max-height:52%;overflow-y:auto;overscroll-behavior:contain;padding:18px 18px 8px;border-radius:22px;background:var(--card);box-shadow:0 6px 24px rgba(0,0,0,.35)}
 #mapCard[hidden]{display:none}
 #mapCard h3{font-size:1.16rem}
@@ -2082,8 +2085,34 @@ for (const d of [$('login'), $('sheet'), $('cal')]) {
 }
 // 지도: 지금 조건에 맞는 산(산 탭) 또는 길이 있는 바위 · 구역(길 탭)을 핀으로 보여 준다.
 // 위치는 geo.js (OpenStreetMap 자료에서 이름으로 찾은 것). 구역 위치를 모르면 그 산 자리에 묶어서 보인다.
-// 지도는 처음 열 때 Leaflet 을 불러오고, 바탕 지도는 OpenStreetMap 타일을 쓴다.
-let mapSrc = null, lmap = null, mlayer = null;
+// 바탕 지도: config.js 에 카카오맵 키(JARI.kakaoMap)가 있으면 카카오맵, 없거나 못 불러오면 OpenStreetMap(Leaflet).
+// 둘 다 처음 지도를 열 때 불러온다.
+let mapSrc = null, lmap = null, mlayer = null, kmap = null, kover = [], mapKind = '';
+const loadKakao = () => window.kakao?.maps?.Map ? Promise.resolve() : new Promise((ok, no) => {
+  const s = document.createElement('script'); s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(window.JARI.kakaoMap)}&autoload=false`;
+  s.onload = () => window.kakao?.maps ? kakao.maps.load(ok) : no(); s.onerror = no;
+  setTimeout(no, 8000);                                                                    // 키 · 사이트 주소가 틀리면 끝내 준비되지 않는다 → OpenStreetMap 으로
+  document.head.append(s); });
+const pinHtml = p => `<span class="pin${p.t ? ' t' : ''}"><i>${p.t ? p.t + '팀' : p.n}</i><b>${p.name}</b></span>`;
+const pinOn = (el, p) => { document.querySelector('.pin.on')?.classList.remove('on'); el.classList.add('on'); mapCard(p); };
+const mapOff = () => { $('mapCard').hidden = true; document.querySelector('.pin.on')?.classList.remove('on'); };
+// 카카오맵으로 그리기. 핀은 CustomOverlay, 많이 축소하면(레벨 9 이상) 이름을 숨긴다.
+function drawKakao(ps) {
+  $('mapc').classList.add('kakao');
+  if (!kmap) {
+    kmap = new kakao.maps.Map($('mapc'), {center: new kakao.maps.LatLng(36.4, 127.8), level: 13});
+    const zc = () => $('mapc').classList.toggle('zlo', kmap.getLevel() >= 9);
+    kakao.maps.event.addListener(kmap, 'zoom_changed', zc); zc();
+    kakao.maps.event.addListener(kmap, 'click', mapOff);
+  }
+  kmap.relayout(); kover.forEach(o => o.setMap(null));
+  kover = ps.map(p => { const el = document.createElement('div'); el.className = 'kpin'; el.innerHTML = pinHtml(p);
+    el.addEventListener('click', e => { e.stopPropagation(); pinOn(el.firstChild, p); });
+    return new kakao.maps.CustomOverlay({map: kmap, position: new kakao.maps.LatLng(p.ll[0], p.ll[1]), content: el, xAnchor: .5, yAnchor: .5, zIndex: p.t ? 2 : 1, clickable: true}); });
+  if (!ps.length) return toast('조건에 맞는 곳이 없어요');
+  const b = new kakao.maps.LatLngBounds(); ps.forEach(p => b.extend(new kakao.maps.LatLng(p.ll[0], p.ll[1])));
+  kmap.setBounds(b, 70, 30, 90, 30); if (kmap.getLevel() < 5) kmap.setLevel(5);      // 핀이 하나여도 너무 가까이 가지 않게
+}
 const loadLeaflet = () => window.L ? Promise.resolve() : new Promise((ok, no) => {
   const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.append(c);
   const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
@@ -2106,18 +2135,21 @@ function mapCard(p) {
 async function openMap() {
   if (!mapSrc) return;
   $('mapv').hidden = false; $('mapCard').hidden = true; history.pushState({map: 1}, '');
+  const ps = mapPins();
+  $('mapCap').textContent = `${mapSrc.fv === 'm' ? '산' : '길'} ${ps.reduce((a, p) => a + (mapSrc.fv === 'm' ? 1 : p.n), 0)}${mapSrc.fv === 'm' ? '곳' : '개'} · ${label(sel)}`;
+  if (window.JARI?.kakaoMap && mapKind !== 'osm') {
+    try { await loadKakao(); mapKind = 'kakao'; return drawKakao(ps); } catch { mapKind = 'osm'; console.warn('카카오맵을 불러오지 못해 OpenStreetMap 으로 보여요 (키 · 사이트 주소 등록을 확인)'); }
+  }
   try { await loadLeaflet(); } catch { $('mapv').hidden = true; return toast('지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요'); }
   if (!lmap) {
     lmap = L.map('mapc', {zoomControl: false, attributionControl: true}).setView([36.4, 127.8], 7);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution: '© OpenStreetMap'}).addTo(lmap);
     const zc = () => $('mapc').classList.toggle('zlo', lmap.getZoom() < 10); lmap.on('zoomend', zc); zc();
-    lmap.on('click', () => { $('mapCard').hidden = true; document.querySelector('.pin.on')?.classList.remove('on'); });
+    lmap.on('click', mapOff);
   }
   lmap.invalidateSize(); mlayer?.remove();
-  const ps = mapPins();
-  $('mapCap').textContent = `${mapSrc.fv === 'm' ? '산' : '길'} ${ps.reduce((a, p) => a + (mapSrc.fv === 'm' ? 1 : p.n), 0)}${mapSrc.fv === 'm' ? '곳' : '개'} · ${label(sel)}`;
-  mlayer = L.layerGroup(ps.map(p => L.marker(p.ll, {icon: L.divIcon({className: '', iconSize: null, html: `<span class="pin${p.t ? ' t' : ''}"><i>${p.t ? p.t + '팀' : p.n}</i><b>${p.name}</b></span>`})})
-    .on('click', e => { document.querySelector('.pin.on')?.classList.remove('on'); e.target.getElement().firstChild.classList.add('on'); mapCard(p); }))).addTo(lmap);
+  mlayer = L.layerGroup(ps.map(p => L.marker(p.ll, {icon: L.divIcon({className: '', iconSize: null, html: pinHtml(p)})})
+    .on('click', e => pinOn(e.target.getElement().firstChild, p)))).addTo(lmap);
   if (ps.length) lmap.fitBounds(L.latLngBounds(ps.map(p => p.ll)).pad(.15), {maxZoom: 13}); else toast('조건에 맞는 곳이 없어요');
 }
 const closeMap = () => { if (!$('mapv').hidden) { $('mapv').hidden = true; if (history.state?.map) history.back(); } };
