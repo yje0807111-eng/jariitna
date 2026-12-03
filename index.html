@@ -449,6 +449,7 @@ html.big #vDetail #dInfo b{white-space:normal}
 .route .info small.tl{display:flex;align-items:center;gap:7px;white-space:nowrap}
 .tl>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .nbi{flex:none;font-style:normal;font-size:.75rem;font-weight:700;line-height:1.5;padding:0 7px;border-radius:7px;background:var(--mid-bg);color:var(--mid)}
+.nbi.edu{background:var(--full-bg);color:var(--full)}
 .okkey{display:flex;align-items:center;gap:7px;margin:10px 4px 0;font-size:.78rem;font-weight:600;color:var(--sub)}
 .okkey i{width:16px;height:12px;border-radius:4px;background:color-mix(in srgb,var(--ok) 12%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ok) 55%,transparent)}
 /* 목록의 낱말 딱지 */
@@ -1011,6 +1012,7 @@ nav button[aria-current]{background:none}
       <p class="cap" style="margin-top:4px">우리 팀 선등자가 오를 수 있는 난이도</p>
       <div class="seg" id="seg" role="group" aria-label="팀 수준"></div>
       <label class="check"><input type="checkbox" id="newbie"><span>처음 오는 사람이 있어요<small>천천히 오를 수 있다고 다른 팀에 알려요</small></span></label>
+      <label class="check"><input type="checkbox" id="edu"><span>교육 · 강습 팀이에요<small>한 길을 오래 쓸 수 있다고 다른 팀에 알려요</small></span></label>
       <input class="field" id="teamName" placeholder="팀 이름 (안 적어도 돼요)" maxlength="20" autocomplete="off">
       <p class="cap" style="margin-top:12px">적은 내용은 다음에 알릴 때 그대로 채워져요</p>
     </section>
@@ -1230,8 +1232,8 @@ let myRegs = [], dayRegs = [], myPast = [], reps = null;   // reps = 승인 기�
 const DEMO = new URLSearchParams(location.search).has('demo');
 // 예시 모드의 내 등록: 다가오는 것 여섯 건(확정 · 미정 · 처음 오는 사람 · 2주 밖)과 지난 것 일곱 건. 화면에만 있고 고치거나 지울 수 없다.
 const demoMine = () => { const D = n => iso(new Date(today0.getFullYear(), today0.getMonth(), today0.getDate() + n));
-  const mk = (n, route, o = {}) => ({id: 'demo-mine-' + n, date: D(n), m: 'bukhan', route, people: 4, teams: 1, level: '5.9 이하', start: 8, newbie: false, confirmed: true, name: '우리 산악회', mine: true, ...o});
-  return [mk(0, '취나드B'), mk(3, '인수A', {confirmed: false, start: 7}), mk(4, '고독길', {people: 6, teams: 2, newbie: true, level: '입문', start: 6}), mk(5, '의대길', {level: '5.10', start: 9}),
+  const mk = (n, route, o = {}) => ({id: 'demo-mine-' + n, date: D(n), m: 'bukhan', route, people: 4, teams: 1, level: '5.9 이하', start: 8, newbie: false, edu: false, confirmed: true, name: '우리 산악회', mine: true, ...o});
+  return [mk(0, '취나드B'), mk(3, '인수A', {confirmed: false, start: 7}), mk(4, '고독길', {people: 6, teams: 2, newbie: true, edu: true, level: '입문', start: 6}), mk(5, '의대길', {level: '5.10', start: 9}),
     mk(11, '취나드B', {confirmed: false}), mk(18, '인수B', {people: 3, start: 10}),
     mk(-3, '취나드B'), mk(-10, '인수A', {people: 5}), mk(-17, '취나드B', {teams: 2, people: 7}), mk(-24, '고독길'), mk(-38, '취나드B'), mk(-45, '의대길', {people: 2}), mk(-59, '인수B')]; };
 function demoFor(k) {
@@ -1243,7 +1245,7 @@ function demoFor(k) {
   const NAMES = ['바위사랑', '새벽등반대', '하늘길', '인수친구들', '한울산악회', '돌잡이', '', '', '청솔', '오름', '산너머', '둥지'];
   return Array.from({length: busyDay ? 90 : dt.getDay() === 5 ? 30 : 9}, (_, i) => { const r = pool[Math.floor(rnd() * pool.length)];
     return {id: `demo-${k}-${i}`, date: k, m: r.m, route: r.name, people: 2 + Math.floor(rnd() * 7), teams: 1 + Math.floor(rnd() * rnd() * 3), level: LEVELS[Math.floor(rnd() * 4)],
-      start: 5 + Math.floor(rnd() * rnd() * 13), newbie: rnd() < .2, confirmed: rnd() > .25, name: NAMES[Math.floor(rnd() * NAMES.length)], mine: false}; });
+      start: 5 + Math.floor(rnd() * rnd() * 13), newbie: rnd() < .2, edu: rnd() < .12, confirmed: rnd() > .25, name: NAMES[Math.floor(rnd() * NAMES.length)], mine: false}; });
 }                                              // 서버를 쓸 때: 화면의 2주와 상관없이 내 다가오는 등록 전부
 const mineAll = () => sb ? myRegs : regs.filter(r => r.mine && r.date >= iso(today0));
 let cur = null, f = {}, editing = null;                        // editing = 고치는 중인 내 등록 (없으면 새 등록)
@@ -1255,14 +1257,14 @@ const lv = l => l === '입문' ? '입문 팀' : l + ' 선등';
 // 출발 시각(0~23시)을 읽기 쉬운 말로
 const clock = h => h == null ? '' : h < 12 ? `오전 ${h || 12}시` : `오후 ${h > 12 ? h - 12 : 12}시`;   // 오전 · 오후로만 적는다
 // 팀 상태 표시: 확정한 팀은 칸에 초록 기운과 테두리가 들어오고, 미정은 아무 표시 없이 그대로. 처음 오는 사람은 수준 옆의 노란 딱지.
-const teamLine = r => [r.start != null && clock(r.start) + ' 등반 시작', lv(r.level), r.newbie && '처음 오는 사람 있음'].filter(Boolean).join(' · ');
+const teamLine = r => [r.start != null && clock(r.start) + ' 등반 시작', lv(r.level), r.newbie && '처음 오는 사람 있음', r.edu && '교육 팀'].filter(Boolean).join(' · ');
 // 저장된 팀: 어느 길에 가든 '누구와 어떻게 가는지'만 이름을 붙여 기억한다. 최근에 쓴 순으로 세 개까지.
 // ponytail: 휴대폰마다 따로 저장. 기기 간에 맞추려면 서버 표로 옮긴다.
 let crews = JSON.parse(localStorage.getItem('crews') || 'null') || (() => { const q = JSON.parse(localStorage.getItem('quick') || 'null');   // 예전 '빠른 입력' 한 건을 팀으로 옮긴다
-  return q ? [{name: q.name || '우리 팀', people: q.people || 4, teams: q.teams || 1, level: q.level, start: q.start, newbie: !!q.newbie}] : []; })();
+  return q ? [{name: q.name || '우리 팀', people: q.people || 4, teams: q.teams || 1, level: q.level, start: q.start, newbie: !!q.newbie, edu: !!q.edu}] : []; })();
 crews.forEach(c => { c.level = OLDLV[c.level] || c.level || '5.9 이하'; c.start = Math.min(17, Math.max(5, c.start ?? 8)); });
 const crewLine = c => `${c.people}명 · ${c.teams}팀 · ${teamLine(c)}`;
-const keepCrew = r => { const c = {name: r.name || '우리 팀', people: r.people, teams: r.teams, level: r.level, start: r.start, newbie: !!r.newbie};
+const keepCrew = r => { const c = {name: r.name || '우리 팀', people: r.people, teams: r.teams, level: r.level, start: r.start, newbie: !!r.newbie, edu: !!r.edu};
   crews = [c, ...crews.filter(x => x.name !== c.name)].slice(0, 3); save('crews', crews); };
 let hotList = [], hotI = 0;                                    // 홈 '요즘 인기': 길 다섯 곳과 지금 보여 주는 순서
 function drawHot(next) {
@@ -1397,7 +1399,7 @@ const hLv = n => !n ? '' : n < 2 ? 'b-ok' : n < 4 ? 'b-mid' : 'b-full';      // 
 // 길 정보의 가는 팀 한 줄 (목록 · 전체 보기 창에서 함께 쓴다)
 const teamRow = x => `
       <div class="route${x.confirmed === false ? '' : ' okrow'}" aria-label="${x.confirmed === false ? '미정' : '확정'}"><span class="info"><strong>${x.name ? esc(x.name) : '이름 없는 팀'}${x.mine ? ' (우리)' : ''}</strong>
-        <small class="tl"><span>${teamLine({...x, newbie: false})}</span>${x.newbie ? '<i class="nbi">처음 오는 사람</i>' : ''}</small></span>
+        <small class="tl"><span>${teamLine({...x, newbie: false, edu: false})}</span>${x.edu ? '<i class="nbi edu">교육 팀</i>' : ''}${x.newbie ? '<i class="nbi">처음 오는 사람</i>' : ''}</small></span>
         <span class="cnt">${x.people}명<small>${x.teams}팀</small></span></div>`;
 // 가는 팀 전체 보기: 위에 시각 칩(누르면 그 시각만), 아래는 시각별로 묶은 목록
 function drawTeams(only) {
@@ -1459,7 +1461,7 @@ const mineRows = (max = Infinity, mini = false) => [...mineAll()].sort((a, b) =>
         <small>${[r.name && esc(r.name), r.start != null && clock(r.start) + ' 등반 시작', r.people + '명', r.teams + '팀'].filter(Boolean).join(' · ')}</small></span>
       <span class="cnt">${all}팀<small>${all > r.teams ? '그날 모두' : '우리뿐'}</small></span>
     </button>
-    <div class="mrf"><span>${[lv(r.level), r.newbie && '처음 오는 사람 있음', r.confirmed === false && '미정'].filter(Boolean).join(' · ')}</span><span class="acts"><button class="edit" data-edit="${r.id}">고치기</button><button class="del" data-del="${r.id}">지우기</button></span></div>
+    <div class="mrf"><span>${[lv(r.level), r.newbie && '처음 오는 사람 있음', r.edu && '교육 팀', r.confirmed === false && '미정'].filter(Boolean).join(' · ')}</span><span class="acts"><button class="edit" data-edit="${r.id}">고치기</button><button class="del" data-del="${r.id}">지우기</button></span></div>
   </div>`; }).join('');
 // 등록할 수 있는 날인지: 지난 날은 안 되고, 서버 규칙에 맞춰 30일 뒤까지만.
 const dateBlock = () => { const n = fromToday(dates[sel]); return n < 0 ? '지난 날짜는 고를 수 없어요' : n > 30 ? '오늘부터 30일 안의 날짜만 고를 수 있어요' : ''; };
@@ -1520,7 +1522,8 @@ function render() {
       $('dPitch').innerHTML = ps.map(([t, len, g], i) => `<span class="pt${top >= 0 && gradeNum(g) === top ? ' top' : ''}"><small>${i + 1}P${/A\d/.test(g || '') ? ' · ' + /A\d/.exec(g)[0] : ''}</small><b>${(/5\.\d+[a-d]?/.exec(g || '') || [g && !/A\d/.test(g) ? g : '-'])[0]}</b><i>${len ? len + 'm' : '-'}</i></span>`).join(''); }
     const list = regs.filter(x => x.date === dkey(sel) && x.m === r.m && x.route === r.name).sort((a, b) => (a.start ?? 99) - (b.start ?? 99));   // 일찍 출발하는 팀부터
     $('dTitle').textContent = `${day} 가는 팀`;
-    { const tbd = list.filter(x => x.confirmed === false).reduce((t, x) => t + x.teams, 0); $('dCap').textContent = r.t ? `${r.t}팀 · 약 ${r.p}명${tbd ? ` · 미정 ${tbd}팀` : ''}` : ''; }
+    { const sum = k => list.filter(k).reduce((t, x) => t + x.teams, 0), tbd = sum(x => x.confirmed === false), edu = sum(x => x.edu);
+      $('dCap').textContent = r.t ? `${r.t}팀 · 약 ${r.p}명${edu ? ` · 교육 ${edu}팀` : ''}${tbd ? ` · 미정 ${tbd}팀` : ''}` : ''; }
     $('dTeams').innerHTML = list.slice(0, 6).map(teamRow).join('')                         // 여섯 팀까지만. 나머지는 '전체 보기' 창에서 시각별로
       + (list.length > 6 ? `<button class="tmore" id="teamsAll">전체 ${list.reduce((t, x) => t + x.teams, 0)}팀 시각별로 보기 ›</button>` : '')
       + (list.some(x => x.confirmed === false) && list.some(x => x.confirmed !== false) ? `<p class="okkey"><i></i>초록 테두리는 확정한 팀, 나머지는 아직 미정이에요</p>` : '')
@@ -1570,7 +1573,7 @@ function render() {
     $('regRoute').textContent = full(cur);
     $('regMeta').textContent = brief(cur);
     $('oPeople').textContent = f.people + '명'; $('oTeams').textContent = f.teams + '팀'; $('oStart').textContent = clock(f.start);
-    $('newbie').checked = !!f.newbie;
+    $('newbie').checked = !!f.newbie; $('edu').checked = !!f.edu;
     { const hc = hourCnt(), hs = Array.from({length: 13}, (_, i) => i + 5), tot = hs.reduce((a, h) => a + (hc[h] || 0), 0), mx = Math.max(1, ...hs.map(h => hc[h] || 0));
       const peak = hs.find(h => (hc[h] || 0) === mx), calm = hs.filter(h => h <= 12 && (hc[h] || 0) < mx).sort((a, b) => (hc[a] || 0) - (hc[b] || 0) || Math.abs(a - peak) - Math.abs(b - peak))[0];
       $('hChart').innerHTML = !tot ? `<p class="htip">이 날 이 길엔 아직 팀이 없어요</p>` : `<p class="hhead"><span>그날 이 길의 등반 시작 시각</span><b>모두 ${tot}팀</b></p>
@@ -1822,7 +1825,7 @@ function pickMountain(id) {
 async function load() {
   if (!sb) return render();
   const cols = '*';   // 서버 표를 바꾸기 전(start_hour 없음)에도 조회는 되게 전부 받는다
-  const row = r => ({id: r.id, date: r.climb_date, m: r.mountain, route: r.route, people: r.people, teams: r.teams, level: OLDLV[r.level] || r.level, start: r.start_hour, newbie: !!r.newbie, confirmed: r.confirmed !== false, name: r.team_name, mine: r.user_id === user?.id});
+  const row = r => ({id: r.id, date: r.climb_date, m: r.mountain, route: r.route, people: r.people, teams: r.teams, level: OLDLV[r.level] || r.level, start: r.start_hour, newbie: !!r.newbie, edu: !!r.edu, confirmed: r.confirmed !== false, name: r.team_name, mine: r.user_id === user?.id});
   const [win, mine] = await Promise.all([
     sb.from('registrations').select(cols).gte('climb_date', dkey(0)).lte('climb_date', dkey(dates.length - 1)),
     user ? sb.from('registrations').select(cols).eq('user_id', user.id).order('climb_date', {ascending: false}) : {data: []},   // ponytail: 내 등록 전부(한도 1000줄). 그보다 많아지면 해마다 나눠 받는다
@@ -1939,13 +1942,13 @@ function openReg(m, name) {
   if (needLogin()) return;
   cur = routesOn(sel).find(r => r.m === m && r.name === name); editing = null;
   const c = crews[0];                                                                   // 가장 최근에 쓴 팀으로 채운다
-  f = {people: c?.people || 4, teams: c?.teams || 1, level: c?.level || '5.9 이하', start: c?.start ?? 8, newbie: !!c?.newbie, confirmed: true};
+  f = {people: c?.people || 4, teams: c?.teams || 1, level: c?.level || '5.9 이하', start: c?.start ?? 8, newbie: !!c?.newbie, edu: !!c?.edu, confirmed: true};
   $('teamName').value = c && c.name !== '우리 팀' ? c.name : '';
   location.hash = 'reg';
 }
 
 const payload = r => ({climb_date: r.date, mountain: r.m, route: r.route, people: r.people,
-  teams: r.teams, level: r.level, start_hour: r.start, team_name: r.name || '', ...(r.newbie ? {newbie: true} : {}), ...(r.confirmed === false ? {confirmed: false} : {})});   // 표를 바꾸기 전에도 되게, 기본값과 다를 때만 칸을 보낸다
+  teams: r.teams, level: r.level, start_hour: r.start, team_name: r.name || '', ...(r.newbie ? {newbie: true} : {}), ...(r.edu ? {edu: true} : {}), ...(r.confirmed === false ? {confirmed: false} : {})});   // 표를 바꾸기 전에도 되게, 기본값과 다를 때만 칸을 보낸다
 // 내 등록 고치기.
 // ponytail: 서버에 고치기 권한을 따로 두지 않고, 지우고 다시 올린다. 다시 올리기가 실패하면 원래 것을 되살린다. 표에 update 정책을 더하면 한 번에 고칠 수 있다.
 async function editReg(old, r) {
@@ -1962,7 +1965,7 @@ async function editReg(old, r) {
 function startReg(m, name) { openReg(m, name); }   // 팀은 등록 화면의 '저장된 팀'에서 고른다
 async function crewReg(c) {
   if (busy || !pend) return;
-  const r = {date: dkey(sel), m: pend.m, route: pend.name, people: c.people, teams: c.teams, level: c.level, start: c.start, newbie: c.newbie, name: c.name === '우리 팀' ? '' : c.name, confirmed: true};
+  const r = {date: dkey(sel), m: pend.m, route: pend.name, people: c.people, teams: c.teams, level: c.level, start: c.start, newbie: c.newbie, edu: c.edu, name: c.name === '우리 팀' ? '' : c.name, confirmed: true};
   busy = true; const ok = await addReg(r); busy = false;
   if (!ok) return;
   keepCrew(r); toast(`${label(sel)} ${fullOf(r.m, r.route)} · ${c.name} 팀으로 알렸어요`); render();
@@ -1976,7 +1979,7 @@ async function addReg(r) {
   if (mineAll().some(x => x.date === r.date && x.m === r.m && x.route === r.route)) return toast(dup), false;
   if (!sb) { regs.push({...r, id: Date.now(), mine: true}); save('regs', regs); return true; }
   const {error} = await sb.from('registrations').insert(payload(r));
-  if (error) return toast(error.code === '23505' ? dup : /start_hour|newbie|confirmed|level_check|PGRST204/.test(error.message + error.code) ? '서버 설정을 먼저 바꿔야 해요 (설정안내 참고)' : '알리지 못했어요. 잠시 뒤 다시 눌러 주세요'), false;
+  if (error) return toast(error.code === '23505' ? dup : /start_hour|newbie|'edu'|confirmed|level_check|PGRST204/.test(error.message + error.code) ? '서버 설정을 먼저 바꿔야 해요 (설정안내 참고)' : '알리지 못했어요. 잠시 뒤 다시 눌러 주세요'), false;
   await load();
   return true;
 }
@@ -2025,11 +2028,11 @@ document.addEventListener('click', async e => {
   if (el = hit('[data-sheet]')) return openSheet(el.dataset.sheet);
   // 저장된 팀 수정: 그 팀 값으로 채운 등록 화면을 연다 (등록하면 그 팀이 고친 값으로 다시 저장된다)
   if (el = hit('[data-crewedit]')) { const c = crews[+el.dataset.crewedit]; $('sheet').close(); openReg(pend.m, pend.name);
-    f = {...f, people: c.people, teams: c.teams, level: c.level, start: c.start, newbie: c.newbie}; $('teamName').value = c.name === '우리 팀' ? '' : c.name; return render(); }
+    f = {...f, people: c.people, teams: c.teams, level: c.level, start: c.start, newbie: c.newbie, edu: c.edu}; $('teamName').value = c.name === '우리 팀' ? '' : c.name; return render(); }
   if (el = hit('[data-crewx]')) { const c = crews.splice(+el.dataset.crewx, 1)[0]; save('crews', crews); toast(`'${c.name}' 팀을 지웠어요`);
     if (!crews.length) { $('sheet').close(); return openReg(pend.m, pend.name); } return startReg(pend.m, pend.name); }
   if (el = hit('[data-crew]')) { $('sheet').close(); return el.dataset.crew === 'new' ? openReg(pend.m, pend.name) : crewReg(crews[+el.dataset.crew]); }
-  if (el = hit('[data-crewpick]')) { const c = crews[+el.dataset.crewpick]; f = {...f, people: c.people, teams: c.teams, level: c.level, start: c.start, newbie: c.newbie}; $('teamName').value = c.name === '우리 팀' ? '' : c.name; render(); return pop(`[data-crewpick="${el.dataset.crewpick}"]`); }
+  if (el = hit('[data-crewpick]')) { const c = crews[+el.dataset.crewpick]; f = {...f, people: c.people, teams: c.teams, level: c.level, start: c.start, newbie: c.newbie, edu: c.edu}; $('teamName').value = c.name === '우리 팀' ? '' : c.name; render(); return pop(`[data-crewpick="${el.dataset.crewpick}"]`); }
   if (hit('[data-repgo]')) mapRep = true;
   if (hit('[data-mapgo],[data-repgo]')) { mapSrc = {fv: 'r', hit: routesOn(sel).filter(x => x.m === cur.m), ms: []}; mapFocus = cur.m + '/' + cur.z; return openMap(); }
   // 위치 제보 승인 · 삭제 (관리자). 승인하면 바로 지도 핀이 그 자리로 간다.
@@ -2078,7 +2081,7 @@ document.addEventListener('click', async e => {
     if (String(r.id).startsWith('demo-')) return toast('예시 일정이라 고칠 수 없어요');
     const [y, mo, d] = r.date.split('-').map(Number); goDate(new Date(y, mo - 1, d));
     cur = routesOn(sel).find(x => x.m === r.m && x.name === r.route); if (!cur) return toast('없어진 길이라 고칠 수 없어요');
-    f = {people: r.people, teams: r.teams, level: r.level, start: Math.min(17, Math.max(5, r.start ?? 8)), newbie: !!r.newbie, confirmed: r.confirmed !== false};
+    f = {people: r.people, teams: r.teams, level: r.level, start: Math.min(17, Math.max(5, r.start ?? 8)), newbie: !!r.newbie, edu: !!r.edu, confirmed: r.confirmed !== false};
     $('teamName').value = r.name || ''; editing = r; return location.hash = 'reg'; }
   if (el = hit('[data-big]')) { const on = el.dataset.big === '1'; document.documentElement.classList.toggle('big', on); save('big', on); render(); return pop(`[data-big="${el.dataset.big}"]`); }
   if (el = hit('[data-dark]')) return setTheme(el.dataset.dark === '1');
@@ -2359,6 +2362,7 @@ addEventListener('appinstalled', () => { instEvt = null; toast('홈 화면에 �
 $('demoBar').hidden = !DEMO; document.documentElement.classList.toggle('demo', DEMO);
 addEventListener('scroll', () => document.documentElement.classList.toggle('scrolled', scrollY > 6), {passive: true});
 $('newbie').addEventListener('change', e => { f.newbie = e.target.checked; });
+$('edu').addEventListener('change', e => { f.edu = e.target.checked; });
 $('fq').addEventListener('input', e => { fq = e.target.value; render(); });
 $('gq').addEventListener('input', e => { gq = e.target.value; render(); });
 $('sheetQ').addEventListener('input', sheetFilter);
