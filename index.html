@@ -1728,7 +1728,7 @@ function renderMore(r) {
   const a = window.APPROACH?.[id] || window.APPROACH?.[r.m + '/' + r.z];
   const mapQ = encodeURIComponent(a?.map || full(r).trim());
   const way = (a ? `<ol class="steps">${a.steps.map(x => `<li>${x}</li>`).join('')}</ol>` : `<p class="cap">가는 길 자료가 아직 없어요.</p>`)
-    + mini('지도', [['네이버 지도', `https://map.naver.com/p/search/${mapQ}`], ['카카오맵', `https://map.kakao.com/?q=${mapQ}`], ['램블러 등산로', ramblr(r.mt, r.z)]])
+    + mini('지도', [['네이버 지도', `https://map.naver.com/p/search/${mapQ}`], ['카카오맵', `https://map.kakao.com/?q=${mapQ}`], ['램블러 등산로', ramblr(r.mt, r.z)], ...(rt => rt ? [[rt[0] === '길' ? '램블러 이 길 기록' : '램블러 이 바위 기록', rt[1]]] : [])(ramblrTrip(r))])
     + (a ? mini('출처', a.src) : '');
 
   // 남의 개념도 그림은 앱에 싣지 않고, 그 그림이 있는 원문 글로 바로 보낸다.
@@ -2106,6 +2106,13 @@ const ramblr = (m, z) => {
   if (id) { const [s, t] = id.split('/'); return `https://www.ramblr.com/web/certification#country=1&state=${s}&trail=${t}`; }
   const w = z && !/^(암장|릿지|해벽|\*)$/.test(z) ? z : m.name.replace(/\(.*?\)/g, '').split(/ · | /)[0];
   return `https://www.ramblr.com/web/certification#country=1&st=${encodeURIComponent(w)}`; };
+// 렘블러 회원들이 그 길을 오른 기록(트립)을 찾은 화면. 렘블러엔 등반 루트 페이지가 없어서 이게 가장 가깝다.
+// geo.js 의 GEO.t 로 확인된 것만: 그 길 기록이 있으면 '바위 길이름' → [길], 없고 그 바위 등반 기록이 있으면 '바위 암벽|릿지' → [바위], 둘 다 없으면 null.
+const ramblrTrip = r => {
+  const t = window.GEO?.t, named = !/^(암장|릿지|해벽)$/.test(r.z), place = named ? r.z : r.mt.name.replace(/\(.*?\)/g, '').split(/ · | /)[0];
+  const fb = `${named ? r.z.replace(/ ?\d+구역| OB슬랩/g, '') : place} ${r.z === '릿지' ? '릿지' : '암벽'}`;
+  const [q, k] = t?.a.includes(r.m + '/' + r.name) ? [`${place} ${r.name}`, '길'] : t?.b.includes(fb) ? [fb, '바위'] : [];
+  return q && [k, `https://www.ramblr.com/web/explore#h=1&text_srch=${encodeURIComponent(q)}&sort=1&zoom=2&center=0,0&page=1&mode=0`]; };
 const kmDist = (a, b) => Math.hypot((a[0] - b[0]) * 111, (a[1] - b[1]) * 89);   // 대략 km
 const kmFind = () => kmLoad ||= Promise.race([new Promise(r => setTimeout(r, 4000)),   // 늦으면 기다리지 않고 원래 위치로
   Promise.all(Object.entries(window.GEO?.q || {}).map(([k, q]) => new Promise(ok => new kakao.maps.services.Places().keywordSearch(q, (d, st) => {
