@@ -552,6 +552,10 @@ html.dark #mapc.km img{filter:invert(1) hue-rotate(180deg) brightness(.85) contr
 #mapCard .cap{margin-top:3px}
 #mapCard .mgo{width:100%;height:50px;margin:12px 0 10px;border-radius:14px;background:var(--brand);color:var(--on-brand);font-weight:800}
 #mapCard .route{margin-bottom:6px}
+#mapCard .mrep{width:100%;height:44px;margin:0 0 10px;border-radius:14px;background:var(--glass);color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1px var(--line)}
+#repK{width:100%;height:46px;margin-top:12px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+#mapAim{position:absolute;left:50%;top:50%;z-index:450;transform:translate(-50%,-50%);pointer-events:none;color:var(--brand);filter:drop-shadow(0 0 2px rgba(0,0,0,.6))}
+#mapAim[hidden]{display:none}
 .leaflet-control-attribution{font-size:9px!important}
 
 /* 로그인 창 (아래에서 올라오는 창) */
@@ -1041,6 +1045,7 @@ nav button[aria-current]{background:none}
 <div id="mapv" hidden role="dialog" aria-label="지도">
   <div id="mapc"></div>
   <div class="maptop"><button class="ibtn" id="mapX" aria-label="지도 닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mapcap" id="mapCap"></span></div>
+  <svg id="mapAim" hidden width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M22 4v12M22 28v12M4 22h12M28 22h12"/><circle cx="22" cy="22" r="2.5" fill="currentColor"/></svg>
   <div id="mapCard" hidden></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -1723,7 +1728,7 @@ function renderMore(r) {
   const a = window.APPROACH?.[id] || window.APPROACH?.[r.m + '/' + r.z];
   const mapQ = encodeURIComponent(a?.map || full(r).trim());
   const way = (a ? `<ol class="steps">${a.steps.map(x => `<li>${x}</li>`).join('')}</ol>` : `<p class="cap">가는 길 자료가 아직 없어요.</p>`)
-    + mini('지도', [['네이버 지도', `https://map.naver.com/p/search/${mapQ}`], ['카카오맵', `https://map.kakao.com/?q=${mapQ}`]])
+    + mini('지도', [['네이버 지도', `https://map.naver.com/p/search/${mapQ}`], ['카카오맵', `https://map.kakao.com/?q=${mapQ}`], ['램블러 등산로', ramblr(r.mt.name)]])
     + (a ? mini('출처', a.src) : '');
 
   // 남의 개념도 그림은 앱에 싣지 않고, 그 그림이 있는 원문 글로 바로 보낸다.
@@ -2090,6 +2095,12 @@ for (const d of [$('login'), $('sheet'), $('cal')]) {
 let mapSrc = null, lmap = null, mlayer = null, kmap = null, kover = [], mapKind = '';
 // 카카오 장소 검색으로 받은 위치 (키 → [위도, 경도]). 페이지가 열려 있는 동안만 들고 있고 저장하지 않는다 (카카오 운영정책).
 let KM = new Map(), kmLoad = null;
+// 사람들이 알려 준 위치 중 승인된 것 (키 → [위도, 경도]). 가장 먼저 믿는다. 표가 아직 없으면 그냥 비어 있다.
+let RP = new Map(), rpLoad = null, cardP = null;
+const rpFind = () => rpLoad ||= sb ? Promise.race([new Promise(r => setTimeout(r, 3000)),
+  sb.from('spot_reports').select('key,lat,lng').eq('approved', true).order('created_at').then(({data}) => (data || []).forEach(x => RP.set(x.key, [x.lat, x.lng])), () => {})]) : Promise.resolve();
+// 렘블러(등산로 기록 사이트)에서 그 산 이름으로 찾은 화면. 내용은 가져오지 않고 링크만 건다.
+const ramblr = name => `https://www.ramblr.com/web/certification#country=1&st=${encodeURIComponent(name)}`;
 const kmDist = (a, b) => Math.hypot((a[0] - b[0]) * 111, (a[1] - b[1]) * 89);   // 대략 km
 const kmFind = () => kmLoad ||= Promise.race([new Promise(r => setTimeout(r, 4000)),   // 늦으면 기다리지 않고 원래 위치로
   Promise.all(Object.entries(window.GEO?.q || {}).map(([k, q]) => new Promise(ok => new kakao.maps.services.Places().keywordSearch(q, (d, st) => {
@@ -2103,7 +2114,7 @@ const loadKakao = () => window.kakao?.maps?.Map ? Promise.resolve() : new Promis
   document.head.append(s); });
 const pinHtml = p => `<span class="pin${p.t ? ' t' : ''}"><i>${p.t ? p.t + '팀' : p.n}</i><b>${p.name}</b></span>`;
 const pinOn = (el, p) => { document.querySelector('.pin.on')?.classList.remove('on'); el.classList.add('on'); mapCard(p); };
-const mapOff = () => { $('mapCard').hidden = true; document.querySelector('.pin.on')?.classList.remove('on'); };
+const mapOff = () => { if (!$('mapAim').hidden) return; $('mapCard').hidden = true; document.querySelector('.pin.on')?.classList.remove('on'); };
 // 카카오맵으로 그리기. 핀은 CustomOverlay, 많이 축소하면(레벨 9 이상) 이름을 숨긴다.
 function drawKakao(ps) {
   $('mapc').classList.add('km');   // 'kakao' 는 로그인 버튼 클래스라 쓰지 않는다
@@ -2125,25 +2136,43 @@ const loadLeaflet = () => window.L ? Promise.resolve() : new Promise((ok, no) =>
   const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.append(c);
   const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
 function mapPins() {
-  const G = window.GEO || {m: {}, z: {}}, {fv: v, hit, ms} = mapSrc, zl = k => KM.get(k) || G.z[k], ml = id => KM.get(id) || G.m[id];
-  if (v === 'm') return ms.filter(m => ml(m.id)).map(m => ({ll: ml(m.id), name: m.name, n: hit.filter(r => r.m === m.id).length, t: m.t, m})).filter(p => p.n);
+  const G = window.GEO || {m: {}, z: {}}, {fv: v, hit, ms} = mapSrc, zl = k => RP.get(k) || KM.get(k) || G.z[k], ml = id => RP.get(id) || KM.get(id) || G.m[id];
+  if (v === 'm') return ms.filter(m => ml(m.id)).map(m => ({ll: ml(m.id), key: m.id, name: m.name, n: hit.filter(r => r.m === m.id).length, t: m.t, m})).filter(p => p.n);
   const by = new Map();
   for (const r of hit) { const zk = r.m + '/' + r.z, ll = zl(zk) || ml(r.m); if (!ll) continue;
     const k = zl(zk) ? zk : r.m + '/*'; let p = by.get(k);
-    if (!p) by.set(k, p = {ll, name: zl(zk) ? r.z : r.mt.name, sub: zl(zk) ? r.mt.name : '', rs: [], t: 0, m: r.mt});
+    if (!p) by.set(k, p = {ll, key: k, name: zl(zk) ? r.z : r.mt.name, sub: zl(zk) ? r.mt.name : '', rs: [], t: 0, m: r.mt});
     p.rs.push(r); p.t += r.t; }
   return [...by.values()].map(p => ({...p, n: p.rs.length}));
 }
 function mapCard(p) {
-  const c = $('mapCard'); c.hidden = false; c.scrollTop = 0;
-  const ap = (window.GEO?.a || []).includes(p.m.id) && !KM.has(p.m.id) ? '<p class="cap" style="color:var(--mid)">정확한 위치를 아직 몰라서 시·군 자리에 표시했어요</p>' : '';
-  if (!p.rs) { c.innerHTML = `<h3>${p.name}</h3><p class="cap">${p.m.area} · 맞는 길 ${p.n}개 · ${label(sel)} ${p.t}팀</p>${ap}<button class="mgo" data-mapm="${p.m.id}">이 산의 길 보기</button>`; return; }
-  c.innerHTML = `<h3>${p.name}${p.sub ? ` <small class="cap">${p.sub}</small>` : ''}</h3><p class="cap">길 ${p.n}개 · ${label(sel)} ${p.t}팀</p>${ap}<div class="routes" style="margin-top:10px">${p.rs.sort(SORTS[fs][2]).slice(0, 30).map(r => routeRow(r, 0, false)).join('')}</div>`;
+  const c = $('mapCard'); c.hidden = false; c.scrollTop = 0; $('mapAim').hidden = true; cardP = p;
+  const ap = (window.GEO?.a || []).includes(p.m.id) && !KM.has(p.m.id) && !RP.has(p.m.id) ? '<p class="cap" style="color:var(--mid)">정확한 위치를 아직 몰라서 시·군 자리에 표시했어요</p>' : '';
+  const foot = `<button class="mrep" data-rep>핀이 틀렸나요? 위치 알려 주기</button><p class="srcs"><b>등산로</b><a href="${ramblr(p.m.name)}" target="_blank" rel="noopener">램블러에서 ${p.m.name} 보기</a></p>`;
+  if (!p.rs) { c.innerHTML = `<h3>${p.name}</h3><p class="cap">${p.m.area} · 맞는 길 ${p.n}개 · ${label(sel)} ${p.t}팀</p>${ap}<button class="mgo" data-mapm="${p.m.id}">이 산의 길 보기</button>${foot}`; return; }
+  c.innerHTML = `<h3>${p.name}${p.sub ? ` <small class="cap">${p.sub}</small>` : ''}</h3><p class="cap">길 ${p.n}개 · ${label(sel)} ${p.t}팀</p>${ap}<div class="routes" style="margin-top:10px">${p.rs.sort(SORTS[fs][2]).slice(0, 30).map(r => routeRow(r, 0, false)).join('')}</div>${foot}`;
+}
+// 위치 알려 주기: 카드 대신 고르는 칸을 띄우고, 지도 가운데 + 자리를 보낸다. 관리자가 승인하면 핀이 그 자리로 옮겨 간다.
+function repStart() {
+  if (needLogin()) return;
+  const p = cardP, zs = [...new Set((p.rs || []).map(r => r.z))];
+  const opts = [[p.m.id, `${p.m.name} 들머리 (산 입구 · 주차장)`], ...zs.map(z => [p.m.id + '/' + z, `${z} (바위)`])];
+  $('mapCard').innerHTML = `<h3>위치 알려 주기</h3><p class="cap">지도를 움직여 가운데 + 를 그 자리에 맞춰 주세요. 확인한 뒤 지도에 반영해요.</p>
+    <select id="repK" aria-label="어느 곳의 위치인가요">${opts.map(([k, t]) => `<option value="${k}"${k === p.key ? ' selected' : ''}>${t}</option>`).join('')}</select>
+    <button class="mgo" data-repok>이 자리로 보내기</button><button class="mrep" data-repx>그만두기</button>`;
+  $('mapAim').hidden = false;
+}
+async function repSend() {
+  const k = kmap && mapKind === 'kakao', c = k ? kmap.getCenter() : lmap.getCenter();
+  if (k ? kmap.getLevel() > 4 : lmap.getZoom() < 15) return toast('조금 더 확대해서 맞춰 주세요');   // 멀리서 찍으면 수백 m 씩 틀린다
+  const {error} = await sb.from('spot_reports').insert({key: $('repK').value, lat: +(k ? c.getLat() : c.lat).toFixed(6), lng: +(k ? c.getLng() : c.lng).toFixed(6)});
+  if (error) return toast('보내지 못했어요. 잠시 뒤 다시 해 주세요');
+  $('mapAim').hidden = true; mapOff(); toast('고마워요! 확인하고 지도에 반영할게요');
 }
 async function openMap() {
   if (!mapSrc) return;
-  $('mapv').hidden = false; $('mapCard').hidden = true; history.pushState({map: 1}, '');
-  const ps = mapPins();
+  $('mapv').hidden = false; $('mapCard').hidden = true; $('mapAim').hidden = true; history.pushState({map: 1}, '');
+  await rpFind(); const ps = mapPins();
   $('mapCap').textContent = `${mapSrc.fv === 'm' ? '산' : '길'} ${ps.reduce((a, p) => a + (mapSrc.fv === 'm' ? 1 : p.n), 0)}${mapSrc.fv === 'm' ? '곳' : '개'} · ${label(sel)}`;
   if (window.JARI?.kakaoMap && mapKind !== 'osm') {
     try { await loadKakao(); mapKind = 'kakao'; await kmFind(); return drawKakao(mapPins()); } catch { mapKind = 'osm'; console.warn('카카오맵을 불러오지 못해 OpenStreetMap 으로 보여요 (키 · 사이트 주소 등록을 확인)'); }
@@ -2165,7 +2194,11 @@ addEventListener('popstate', () => { if (!history.state?.map) $('mapv').hidden =
 addEventListener('hashchange', () => { $('mapv').hidden = true; });
 $('mapBtn').addEventListener('click', openMap);
 $('mapX').addEventListener('click', closeMap);
-$('mapCard').addEventListener('click', e => { const b = e.target.closest('[data-mapm]'); if (b) { closeMap(); setTimeout(() => pickMountain(b.dataset.mapm), 60); } });
+$('mapCard').addEventListener('click', e => {
+  if (e.target.closest('[data-rep]')) return repStart();
+  if (e.target.closest('[data-repok]')) return repSend();
+  if (e.target.closest('[data-repx]')) return cardP && mapCard(cardP);
+  const b = e.target.closest('[data-mapm]'); if (b) { closeMap(); setTimeout(() => pickMountain(b.dataset.mapm), 60); } });
 // 앱으로 설치: 브라우저가 설치할 수 있다고 알려 오면 그 창을 띄운다. 아이폰은 알려 오지 않아서 방법을 글로 안내한다.
 let instEvt = null;
 navigator.serviceWorker?.register('sw.js').catch(() => {});
