@@ -458,7 +458,8 @@ html.big #vDetail #dInfo b{white-space:normal}
 .tags i.g{background:color-mix(in srgb,var(--t) 18%,transparent);color:var(--t)}
 .topo .bn{font-size:11px;font-weight:800;fill:var(--ink)}
 .origbtn{display:flex;align-items:center;justify-content:center;min-height:54px;margin-bottom:10px;border-radius:16px;background:var(--brand-soft);color:var(--brand);font-weight:800;font-size:1rem;text-decoration:none}
-.trk2{display:flex;gap:8px}.trk2 .origbtn{flex:1;font-size:.92rem}.lg{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;margin-top:8px;padding:12px 14px;border-radius:14px;background:var(--bg);font-size:.83rem;font-weight:700;color:var(--sub)}
+button.origbtn{width:100%;gap:8px;font-size:.96rem}
+.xl{display:flex;gap:8px}.xl a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);color:var(--sub);font-weight:700;font-size:.86rem;text-decoration:none}.xl a:active{background:var(--bg)}.lg{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;margin-top:8px;padding:12px 14px;border-radius:14px;background:var(--bg);font-size:.83rem;font-weight:700;color:var(--sub)}
 .lg>b{color:var(--ph);font-weight:800}
 .lg>span{display:flex;flex-wrap:wrap;gap:6px 14px}
 .lg em{font-style:normal;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -1745,10 +1746,11 @@ function renderMore(r) {
   // 다녀온 사람들의 GPS 기록(렘블러)이 있으면 가는 길 맨 위에 큰 단추로: 들머리 · 어프로치 · 바위 위치를 지도 선으로 볼 수 있다.
   // 렘블러 기록이 없으면 theCrag(암장 · 길 정보 사이트, 한국 안에서 검색)와 유튜브 등반 영상 검색으로.
   const rt = ramblrTrip(r), rq = encodeURIComponent(`${r.mt.name.replace(/\(.*?\)/g, '').split(/ · | /)[0]}${/^(암장|릿지|해벽)$/.test(r.z) ? '' : ' ' + r.z} ${r.name}`);
-  const ext = (u, t) => `<a class="origbtn" href="${u}" target="_blank" rel="noopener">${t} ↗</a>`;
-  const way = `<div class="trk2">${rt ? ext(rt[1], `램블러 ${rt[0] === '길' ? '이 길' : '이 바위'} 기록`) : ext(`https://www.thecrag.com/en/climbing/south-korea/search?S=${rq}`, 'theCrag에서 보기')}${ext(`https://www.youtube.com/results?search_query=${rq}%20%EC%95%94%EB%B2%BD`, '유튜브 영상 보기')}</div>`
-    + (a ? `<ol class="steps">${a.steps.map(x => `<li>${x}</li>`).join('')}</ol>` : `<p class="cap">가는 길 자료가 아직 없어요.</p>`)
-    + `<button class="origbtn" data-mapgo>지도에서 보기 · 길찾기</button>`   // 앱 지도에서 이 바위 핀을 열고, 카드에서 카카오맵 길찾기로
+  // 차례: 가는 길 단계 → 지도(앱 지도에서 핀 · 카카오맵 길찾기) → 다른 곳에서 보기(작은 테두리 단추) → 출처.
+  const ext = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t} ↗</a>`;
+  const way = (a ? `<ol class="steps">${a.steps.map(x => `<li>${x}</li>`).join('')}</ol>` : `<p class="cap" style="margin-bottom:12px">가는 길 자료가 아직 없어요.</p>`)
+    + `<button class="origbtn" data-mapgo><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>지도에서 보기 · 길찾기</button>`
+    + `<div class="xl">${rt ? ext(rt[1], '램블러로 보기') : ext(`https://www.thecrag.com/en/climbing/south-korea/search?S=${rq}`, 'theCrag')}${ext(`https://www.youtube.com/results?search_query=${rq}%20%EC%95%94%EB%B2%BD`, '유튜브 영상')}</div>`
     + (a ? srcOf(a.src) : '');
 
   // 남의 개념도 그림은 앱에 싣지 않고, 그 그림이 있는 원문 글로 바로 보낸다.
