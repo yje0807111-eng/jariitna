@@ -850,7 +850,7 @@ nav button[aria-current]{background:none}
 
 
     <div id="mineBox" hidden>
-      <div class="sec"><h2>내 등록</h2><button id="mineMore" onclick="location.hash='go'" hidden></button></div>
+      <div class="sec"><h2>내 일정</h2><button id="mineMore" onclick="location.hash='go'" hidden></button></div>
       <section class="card routes" id="mine"></section>
     </div>
 
@@ -868,7 +868,7 @@ nav button[aria-current]{background:none}
     <section class="card prof" id="meProf"></section>
     <div id="meRep" hidden><div class="sec"><h2>위치 제보 확인</h2><span class="cap" id="meRepCount"></span></div><section class="card set" id="meRepList"></section></div>
 
-    <div class="sec"><h2>지난 등록</h2><span class="cap" id="mePastCount"></span></div>
+    <div class="sec"><h2>지난 일정</h2><span class="cap" id="mePastCount"></span></div>
     <section class="card set" id="mePast"></section>
 
     <div class="sec"><h2>저장된 팀</h2></div>
@@ -906,7 +906,7 @@ nav button[aria-current]{background:none}
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input id="fq" type="search" placeholder="산 · 길 이름이나 지역" autocomplete="off" enterkeyhint="search">
           </label>
-          <button class="scancel">취소</button>
+          <button class="scancel">닫기</button>
         </div>
         <button class="ibtn sbtn" aria-label="이름으로 검색"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
       </header>
@@ -922,13 +922,13 @@ nav button[aria-current]{background:none}
   <!-- 등록: 갈 길을 이미 정한 사람이 바로 올리는 곳 -->
   <main id="vGo" hidden>
     <div class="fhead stick">
-      <header><h1 class="pg">등록 관리</h1>
+      <header><h1 class="pg">내 일정</h1>
         <div class="fsearch">
           <label class="search">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input id="gq" type="search" placeholder="가려는 길 이름 (예: 취나드B)" autocomplete="off" enterkeyhint="search">
           </label>
-          <button class="scancel">취소</button>
+          <button class="scancel">닫기</button>
         </div>
         <button class="ibtn sbtn" aria-label="길 이름으로 검색"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
       </header>
@@ -941,7 +941,7 @@ nav button[aria-current]{background:none}
     </div>
     <!-- 내가 올린 등록을 한곳에서 보고 고치고 취소한다 -->
     <div id="goMineBox">
-      <div class="sec"><h2>내 등록</h2><span class="cap" id="goMineCap"></span></div>
+      <div class="sec"><h2>내 일정</h2><span class="cap" id="goMineCap"></span></div>
       <section class="card routes" id="goMine"></section>
     </div>
     <div class="sec"><h2 id="goTitle"></h2></div>
@@ -972,7 +972,7 @@ nav button[aria-current]{background:none}
 
     <div class="sec"><h2>자세히 보기</h2></div>
     <div class="acc" id="dMore"></div>
-    <p class="cap note">공개 자료를 옮긴 값이에요. 등반 전에 꼭 확인하세요.</p>
+    <p class="cap note">공개된 글에서 옮긴 값이에요.</p>
     <p class="cap note" id="dCredit" style="margin-top:6px" hidden></p>
 
     <div class="cta"><button id="dGo"></button></div>
@@ -982,7 +982,7 @@ nav button[aria-current]{background:none}
   <main id="vReg" hidden>
     <header class="sub stick">
       <button class="back" onclick="history.back()">‹ 뒤로</button>
-      <h1 id="regH">등반 등록</h1>
+      <h1 id="regH">가는 팀 알리기</h1>
     </header>
 
     <section class="card">
@@ -1012,7 +1012,7 @@ nav button[aria-current]{background:none}
       <div class="seg" id="seg" role="group" aria-label="팀 수준"></div>
       <label class="check"><input type="checkbox" id="newbie"><span>처음 오는 사람이 있어요<small>천천히 오를 수 있다고 다른 팀에 알려요</small></span></label>
       <input class="field" id="teamName" placeholder="팀 이름 (안 적어도 돼요)" maxlength="20" autocomplete="off">
-      <p class="cap" style="margin-top:12px">입력한 내용은 저장돼서 다음 등록 때 그대로 채워져요</p>
+      <p class="cap" style="margin-top:12px">적은 내용은 다음에 알릴 때 그대로 채워져요</p>
     </section>
 
     <div class="cta"><button id="regGo"></button></div>
@@ -1022,13 +1022,13 @@ nav button[aria-current]{background:none}
 <nav id="nav"><div class="in">
   <button id="tabHome" onclick="location.hash=''"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5z"/></svg>홈</button>
   <button id="tabFind" onclick="location.hash='find'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>산 찾기</button>
-  <button id="tabGo" onclick="location.hash='go'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>등록 관리</button>
+  <button id="tabGo" onclick="location.hash='go'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>내 일정</button>
   <button id="tabMe" onclick="location.hash='me'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>내 정보</button>
 </div></nav>
 <dialog id="login" aria-labelledby="loginTitle" tabindex="-1">
   <span class="grab"></span>
-  <h2 id="loginTitle">카카오로 3초 만에 시작</h2>
-  <p id="loginSub">등록하려면 한 번만 로그인하면 돼요</p>
+  <h2 id="loginTitle">가는 팀끼리 미리 알려요</h2>
+  <p id="loginSub">카카오로 한 번만 로그인하면 돼요</p>
   <button class="kakao">카카오로 시작하기</button>
   <button class="close" onclick="this.closest('dialog').close()">닫기</button>
 </dialog>
@@ -1307,7 +1307,7 @@ function hol(d) {
 // 서버가 없을 때만 화면을 채우는 예시 팀 수. 서버가 붙으면 실제 등록만 센다.
 const sample = (m, i) => sb ? 0 : Math.max(0, Math.round((m.base || 3) * (isWe(dates[i]) ? 1 : .2)) + (i * 7 + m.name.length * 3) % 3 - 1);
 const teams = (m, i) => sample(m, i) + countOn('teams', i, m.id);
-const level = t => t >= 10 ? ['붐빔','b-full'] : t >= 5 ? ['보통','b-mid'] : t ? ['여유','b-ok'] : ['등록 없음','b-ok'];   // 0팀은 '비었다'가 아니라 '앱에 등록한 팀이 없다'
+const level = t => t >= 10 ? ['붐빔','b-full'] : t >= 5 ? ['보통','b-mid'] : t ? ['여유','b-ok'] : ['팀 없음','b-ok'];   // 0팀은 '비었다'가 아니라 '앱에 등록한 팀이 없다'
 // 가까운 날은 '오늘 · 내일 · 토요일', 일주일 넘게 떨어진 날은 '12월 19일'처럼 부른다.
 const label = i => { const d = dates[i], n = fromToday(d); return n === 0 ? '오늘' : n === 1 ? '내일' : n > 1 && n < 7 ? WD[d.getDay()] + '요일' : `${d.getMonth() + 1}월 ${d.getDate()}일`; };
 const MT = new Map(MOUNTAINS.map(m => [m.id, m])), byId = id => MT.get(id);
@@ -1337,7 +1337,7 @@ const routeRow = (r, no, more) => `
     <span class="info"><strong>${full(r)}</strong>
       <small>${knownH(r.grade, ...size(r), r.h && '약 ' + r.h + '시간')}</small>
       ${more ? `<small>${knownH(r.mt.name, r.z, r.ap && '어프로치 ' + r.ap + '분')}</small>` : ''}${tags(r)}</span>
-    <span class="cnt">${r.t}팀<small>${r.t ? '약 ' + r.p + '명' : '자리 있음'}</small></span>
+    <span class="cnt">${r.t}팀<small>${r.t ? '약 ' + r.p + '명' : '팀 없음'}</small></span>
   </button>`;
 
 // ── 조건 고르기 ── 단추를 누르면 아래 창에 선택지가 뜨고, 하나 고르면 바로 닫힌다.
@@ -1429,7 +1429,7 @@ function drawSheet(k) {
       <p class="tcap">오후 (5시까지)</p><div class="tgrid">${[12, 13, 14, 15, 16, 17].map(cell).join('')}</div>
       <p class="cap" style="padding:14px 2px 2px">이보다 이르거나 늦게 시작하면 가장 가까운 시각을 골라 주세요.</p>`;
   }
-  if (k === 'fs') $('sheetList').insertAdjacentHTML('beforeend', '<p class="cap" style="padding:14px 2px 2px">범위를 좁히려면 위 조건 줄의 난이도 · 길이 · 시간을 눌러 고르세요.</p>');
+  if (k === 'fs') $('sheetList').insertAdjacentHTML('beforeend', '<p class="cap" style="padding:14px 2px 2px">위의 난이도 · 길이 · 시간을 누르면 범위를 좁힐 수 있어요.</p>');
   $('sheet').dataset.key = k;
   const find = k === 'cm' || k === 'crt';                                                // 목록이 긴 산 · 길에만 검색칸
   if ($('sheetFind').hidden === find || $('sheetQ').dataset.k !== k) { $('sheetQ').value = ''; $('sheetQ').dataset.k = k; }
@@ -1449,7 +1449,7 @@ const mineRows = (max = Infinity, mini = false) => [...mineAll()].sort((a, b) =>
       <span class="dchip${isWe(dt) || hol(dt) ? ' we' : ''}"><small>${WD[dt.getDay()]}</small><b>${mo}/${dd}</b></span>
       <span class="info"><strong>${fullOf(r.m, r.route)}</strong><small class="mline">${r.name ? `<span class="tn">${esc(r.name)}</span><i>·</i>` : ''}<span>${r.people}명 · ${all}팀 예정</span></small></span>
     </button>
-    <span class="acts"><button class="edit" data-edit="${r.id}">수정</button><button class="del" data-del="${r.id}">등록 취소</button></span>
+    <span class="acts"><button class="edit" data-edit="${r.id}">고치기</button><button class="del" data-del="${r.id}">지우기</button></span>
   </div>`;                                                                                   // 홈: 날짜 · 길 · 인원 · 그날 팀 수 · 수정 · 취소만
   return `
   <div class="myreg">
@@ -1459,10 +1459,10 @@ const mineRows = (max = Infinity, mini = false) => [...mineAll()].sort((a, b) =>
         <small>${[r.name && esc(r.name), r.start != null && clock(r.start) + ' 등반 시작', r.people + '명', r.teams + '팀'].filter(Boolean).join(' · ')}</small></span>
       <span class="cnt">${all}팀<small>${all > r.teams ? '그날 모두' : '우리뿐'}</small></span>
     </button>
-    <div class="mrf"><span>${[lv(r.level), r.newbie && '처음 오는 사람 있음', r.confirmed === false && '미정'].filter(Boolean).join(' · ')}</span><span class="acts"><button class="edit" data-edit="${r.id}">수정</button><button class="del" data-del="${r.id}">등록 취소</button></span></div>
+    <div class="mrf"><span>${[lv(r.level), r.newbie && '처음 오는 사람 있음', r.confirmed === false && '미정'].filter(Boolean).join(' · ')}</span><span class="acts"><button class="edit" data-edit="${r.id}">고치기</button><button class="del" data-del="${r.id}">지우기</button></span></div>
   </div>`; }).join('');
 // 등록할 수 있는 날인지: 지난 날은 안 되고, 서버 규칙에 맞춰 30일 뒤까지만.
-const dateBlock = () => { const n = fromToday(dates[sel]); return n < 0 ? '지난 날짜에는 등록할 수 없어요' : n > 30 ? '30일 뒤까지만 등록할 수 있어요' : ''; };
+const dateBlock = () => { const n = fromToday(dates[sel]); return n < 0 ? '지난 날짜는 고를 수 없어요' : n > 30 ? '오늘부터 30일 안의 날짜만 고를 수 있어요' : ''; };
 
 function render() {
   const view = location.hash.slice(1) || 'home';
@@ -1496,8 +1496,8 @@ function render() {
   // 날짜: 칩 줄 대신 한 칸. 가운데를 누르면 달력이 열리고, 양옆 ‹ › 는 하루씩 옮긴다.
   const daysHtml = `<div class="dhero"><p class="dq">언제, 어디로 가세요?</p><div class="dfield"><button class="dstep" data-dstep="-1" aria-label="전날">‹</button>
     <button class="dmain" data-cal aria-label="${selInfo} ${d.getDate()}일, ${tSum}팀 예정. 누르면 달력이 열려요"><span><strong>${d.getMonth() + 1}월 ${d.getDate()}일 ${hol(d) || WD[d.getDay()] + '요일'}${fromToday(d) === 0 ? ' · 오늘' : ''}</strong>
-      <small><i class="bdot ${dayLv[sel][1]}"></i>${sc.rt || (sc.m ? byId(sc.m).name : sc.r || '전체')} ${tSum ? `${tSum}팀 예정 · ${dayLv[sel][0]}` : '앱에 등록한 팀 없음'}</small></span></button>
-    <button class="dstep" data-dstep="1" aria-label="다음 날">›</button></div><button class="dgo" data-cal>날짜 · 길 골라서 등록하기</button></div>`;
+      <small><i class="bdot ${dayLv[sel][1]}"></i>${sc.rt || (sc.m ? byId(sc.m).name : sc.r || '전체')} ${tSum ? `${tSum}팀 예정 · ${dayLv[sel][0]}` : '팀 없음'}</small></span></button>
+    <button class="dstep" data-dstep="1" aria-label="다음 날">›</button></div><button class="dgo" data-cal>날짜 · 길 골라서 알리기</button></div>`;
   document.querySelectorAll('.days').forEach(el => { el.innerHTML = daysHtml; });
   const ms = MOUNTAINS.map(m => ({...m, t: teams(m, sel), p: sample(m, sel) * 4 + countOn('people', sel, m.id)}));
   const rs = routesOn(sel);
@@ -1524,9 +1524,9 @@ function render() {
     $('dTeams').innerHTML = list.slice(0, 6).map(teamRow).join('')                         // 여섯 팀까지만. 나머지는 '전체 보기' 창에서 시각별로
       + (list.length > 6 ? `<button class="tmore" id="teamsAll">전체 ${list.reduce((t, x) => t + x.teams, 0)}팀 시각별로 보기 ›</button>` : '')
       + (list.some(x => x.confirmed === false) && list.some(x => x.confirmed !== false) ? `<p class="okkey"><i></i>초록 테두리는 확정한 팀, 나머지는 아직 미정이에요</p>` : '')
-      || `<p class="empty">${r.t ? '예시 숫자라 팀 목록은 없어요' : '아직 앱에 등록한 팀이 없어요.<br>앱을 안 쓰는 팀은 있을 수 있어요'}</p>`;
+      || `<p class="empty">${r.t ? '예시 숫자라 팀 목록은 없어요' : '아직 알린 팀이 없어요'}</p>`;
     renderMore(r);
-    $('dGo').textContent = `${day}에 우리 팀 등록하기`;
+    $('dGo').textContent = `${day}에 간다고 알리기`;
     return;
   }
 
@@ -1534,7 +1534,7 @@ function render() {
     const meta = user?.user_metadata || {}, nick = meta.name || meta.nickname || '회원', pic = meta.avatar_url || meta.picture;
     $('meProf').innerHTML = user
       ? `<span class="avatar"${pic ? ` style="background-image:url(${esc(JSON.stringify(pic))})"` : ''}>${pic ? '' : esc(nick[0])}</span><div><strong>${esc(nick)}님</strong><small>카카오로 로그인했어요</small></div>`
-      : sb ? `<div style="flex:1 1 100%"><strong>로그인하고 등록해 보세요</strong><small>카카오로 한 번만 로그인하면 돼요</small></div><button class="kakao">카카오로 시작하기</button>`
+      : sb ? `<div style="flex:1 1 100%"><strong>로그인하면 가는 날을 알릴 수 있어요</strong><small>카카오로 한 번만 로그인하면 돼요</small></div><button class="kakao">카카오로 시작하기</button>`
       : `<div><strong>이 휴대폰에만 저장돼요</strong><small>아직 서버에 연결하지 않았어요</small></div>`;
     const n = mineAll().length;
     // 지난 등록: 최근 것부터. 다섯 건까지 보이고 나머지는 접어 둔다. 줄을 누르면 그 길 정보로.
@@ -1550,7 +1550,7 @@ function render() {
       : `<p class="cap" style="padding:18px 0">다녀온 날이 지나면 여기에 차곡차곡 쌓여요.</p>`;
     $('meQuick').innerHTML = crews.length
       ? crews.map((c, i) => `<div class="srow"><span><strong>${esc(c.name)}</strong><small style="text-align:left">${crewLine(c)}</small></span><button class="del" data-crewdel="${i}">지우기</button></div>`).join('')
-      : `<p class="cap" style="padding:18px 0">등록할 때 적은 팀 이름으로 인원 · 수준 · 등반 시작 시각이 저장돼요. 세 팀까지 기억해요.</p>`;
+      : `<p class="cap" style="padding:18px 0">알릴 때 적은 팀 이름으로 인원 · 수준 · 등반 시작 시각을 기억해요. 세 팀까지 기억해요.</p>`;
     $('credits').innerHTML = '모두 위키미디어 공용의 사진을 잘라 썼어요.<br>' + MOUNTAINS.filter(m => PHOTO[m.id]).map(m => `${m.name}: ${PHOTO[m.id]}`).join('<br>') + '<br>북한산 숨은벽: ' + HCRED.sumeun + '<br>북한산 노적봉: ' + HCRED.nojeok + '<br>도봉산 오봉: ' + HCRED.obong;
     $('logoutGo').hidden = !user;
     // 위치 제보 확인 (관리자만). 지금 핀에서 얼마나 떨어졌는지 보고, 제보한 자리는 카카오맵에서 확인한다.
@@ -1573,7 +1573,7 @@ function render() {
     $('newbie').checked = !!f.newbie;
     { const hc = hourCnt(), hs = Array.from({length: 13}, (_, i) => i + 5), tot = hs.reduce((a, h) => a + (hc[h] || 0), 0), mx = Math.max(1, ...hs.map(h => hc[h] || 0));
       const peak = hs.find(h => (hc[h] || 0) === mx), calm = hs.filter(h => h <= 12 && (hc[h] || 0) < mx).sort((a, b) => (hc[a] || 0) - (hc[b] || 0) || Math.abs(a - peak) - Math.abs(b - peak))[0];
-      $('hChart').innerHTML = !tot ? `<p class="htip">이 날 이 길에 아직 등록한 팀이 없어요</p>` : `<p class="hhead"><span>그날 이 길의 등반 시작 시각</span><b>모두 ${tot}팀</b></p>
+      $('hChart').innerHTML = !tot ? `<p class="htip">이 날 이 길엔 아직 팀이 없어요</p>` : `<p class="hhead"><span>그날 이 길의 등반 시작 시각</span><b>모두 ${tot}팀</b></p>
         <div class="hbars">${hs.map(h => `<button data-hour="${h}" class="${h === f.start ? 'on' : ''}" aria-label="${clock(h)} ${hc[h] || 0}팀"><em>${hc[h] || ''}</em><i style="height:${(hc[h] || 0) / mx * 78}%"></i></button>`).join('')}</div>
         <div class="haxis">${hs.map(h => `<span class="${h === f.start ? 'on' : ''}">${h > 12 ? h - 12 : h}</span>`).join('')}</div>
         <p class="htip">${clock(peak)} ${mx}팀 몰림${calm != null ? ` · ${clock(calm)} ${hc[calm] || 0}팀` : ''}</p>`; }
@@ -1582,8 +1582,8 @@ function render() {
       $('regCrews').innerHTML = crews.map((c, i) => `<span class="cchip" aria-current="${same(c)}"><button data-crewpick="${i}">${esc(c.name)}<small>${c.people}명 · ${c.teams}팀 · ${clock(c.start)}</small></button><button class="cx" data-crewdel="${i}" aria-label="${esc(c.name)} 지우기">×</button></span>`).join(''); }
     document.querySelectorAll('[data-conf]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.conf === '1') === (f.confirmed !== false)));
     $('seg').innerHTML = LEVELS.map(l => `<button aria-pressed="${f.level === l}" data-level="${l}">${l}</button>`).join('');
-    $('regH').textContent = editing ? '등록 수정' : '등반 등록';
-    $('regGo').textContent = dateBlock() || (editing ? `${day} 등록 이대로 고치기` : `${day} ${full(cur)} 등록하기`);
+    $('regH').textContent = editing ? '알린 내용 고치기' : '가는 팀 알리기';
+    $('regGo').textContent = dateBlock() || (editing ? `${day} 이대로 고치기` : `${day} ${full(cur)} 간다고 알리기`);
     $('regGo').style.opacity = dateBlock() ? .5 : '';
     return;
   }
@@ -1656,9 +1656,9 @@ function render() {
     $('goQuickBox').hidden = true;                                                   // 빠른 입력은 없앴다: 홈 맨 위 달력에서 골라 등록한다
     $('goMineBox').hidden = !!gq.trim();                                              // 길을 찾는 중에는 찾은 길이 먼저 보이게 숨긴다
     $('goMineCap').textContent = mineAll().length ? `${mineAll().length}건` : '';
-    $('goMine').innerHTML = mineRows(mineOpen ? Infinity : 6) + (mineAll().length > 6 ? `<button class="tmore" id="mineFold" aria-expanded="${mineOpen}">${mineOpen ? '접기 ⌃' : `나머지 ${mineAll().length - 6}건 더 보기 ⌄`}</button>` : '') || `<p class="empty">아직 등록한 날이 없어요.<br>홈 맨 위에서 날짜와 길을 골라 등록해 보세요</p>`;
+    $('goMine').innerHTML = mineRows(mineOpen ? Infinity : 6) + (mineAll().length > 6 ? `<button class="tmore" id="mineFold" aria-expanded="${mineOpen}">${mineOpen ? '접기 ⌃' : `나머지 ${mineAll().length - 6}건 더 보기 ⌄`}</button>` : '') || `<p class="empty">아직 알린 날이 없어요.<br>홈 맨 위에서 날짜와 길을 고르면 바로 알릴 수 있어요</p>`;
     if (crews.length) {
-      $('goQuickTitle').textContent = '날짜를 고르고 길을 누르면 바로 등록돼요';
+      $('goQuickTitle').textContent = '날짜를 고르고 길을 누르면 바로 알릴 수 있어요';
       $('goQuickSub').textContent = '저장된 팀 · ' + crews.map(c => `${c.name} ${c.people}명`).join(' · ');
       $('goQuick').textContent = '길 이름으로 찾기';
     }
@@ -1669,8 +1669,8 @@ function render() {
     $('goList').innerHTML = list.map(r => `
       <button class="route" data-go="${r.m}/${r.name}">
         <span class="info"><strong>${full(r)}</strong><small>${knownH(byId(r.m).name, r.grade, r.pitch && r.pitch + '피치')}</small></span>
-        <span class="cnt" style="color:var(--brand)">등록</span>
-      </button>`).join('') || `<p class="empty">${key ? '그런 이름의 길이 없어요.<br>산 찾기에서 둘러보세요' : '위 칸에 길 이름을 적으면<br>바로 등록할 수 있어요'}</p>`;
+        <span class="cnt" style="color:var(--brand)">알리기</span>
+      </button>`).join('') || `<p class="empty">${key ? '그런 이름의 길이 없어요.<br>산 찾기에서 둘러볼 수 있어요' : '위 칸에 길 이름을 적으면<br>바로 알릴 수 있어요'}</p>`;
     return;
   }
 
@@ -1797,7 +1797,7 @@ function renderMore(r) {
   const BASE = [['헬멧', 1], ['안전벨트', 1], ['암벽화', 1], ['확보기', 1], ['잠금 카라비너', 3], ['확보줄', 1], ['슬링', 2], ['초크', 1]];
   const gear = `<h4>이 루트에서 (팀마다)</h4>` + gtab(gearRows)
     + `<h4>한 사람마다</h4><div class="per">${BASE.map(([k, n]) => `<span>${k}<b>${n}</b></span>`).join('')}</div>`
-    + `<p class="cap" style="margin-top:10px">물 · 구급약 · 여벌 옷 · 헤드랜턴도 챙기세요. 개수는 일반적인 권장이에요.</p>`;
+    + `<p class="cap" style="margin-top:10px">물 · 구급약 · 여벌 옷 · 헤드랜턴도 챙기면 좋아요. 개수는 흔히 권하는 양이에요.</p>`;
   const gearSub = gearRows.filter(x => x[1]).map(x => `${x[0]} ${x[1]}`).join(' · ') || '장비와 개수';
   const crux = (() => { const ps = d?.parts || [], g = ps.map(x => gradeNum(x[2]) ?? -1), hi = Math.max(...g); return hi > 0 && g.some(n => n >= 0 && n < hi) ? `가장 어려운 ${ps[g.indexOf(hi)][0]} ${ps[g.indexOf(hi)][2]}` : ''; })();
 
@@ -1879,7 +1879,7 @@ function openCal() { if (location.hash === '#detail' && cur) csSet({r: regionOf(
 function drawCalSum() {
   const [y, mo, d] = calPick.split('-').map(Number), x = new Date(y, mo - 1, d), c = calDay(calPick);
   const sub = calPick < iso(today0) ? '지난 날' : c.t ? `${calMtName()} ${c.t}팀 예정 · ${level(c.top)[0]}` : `${calMtName()} 0팀 예정`;
-  $('calSum').innerHTML = `<span><strong>${mo}월 ${d}일 ${hol(x) || WD[x.getDay()] + '요일'}</strong><small>${sub}</small></span><button class="go" id="calGo">등록하기</button>`;
+  $('calSum').innerHTML = `<span><strong>${mo}월 ${d}일 ${hol(x) || WD[x.getDay()] + '요일'}</strong><small>${sub}</small></span><button class="go" id="calGo">간다고 알리기</button>`;
 }
 // dir: 달을 넘길 때 판이 들어오는 방향(-1 왼쪽에서, 1 오른쪽에서, 0 그냥)
 function drawCal(dir, quiet) {
@@ -1899,7 +1899,7 @@ function drawCal(dir, quiet) {
       if (h && x.getMonth() === calM) hols.push(`${x.getDate()}일 ${h}`);
       const c = x.getMonth() === calM && k >= todayKey ? calDay(k) : {t: 0};
       const cls = [x.getMonth() !== calM && 'out', (isWe(x) || h) && 'we', k < todayKey && 'past', k === todayKey && 'today', k === calPick && 'on', c.t && level(c.top)[1]].filter(Boolean).join(' ');
-      return `<button data-cd="${k}" class="${cls}" aria-label="${x.getDate()}일${h ? ', ' + h : ''}${c.t ? `, ${c.t}팀 예정 ${level(c.top)[0]}` : x.getMonth() === calM && k >= todayKey ? ', 0팀' : ''}${mine.has(k) ? ', 내 등록 있음' : ''}"><i>${x.getDate()}</i><em>${c.t ? c.t + '팀' : x.getMonth() === calM && k >= todayKey ? '0팀' : ''}</em>${mine.has(k) ? '<u></u>' : ''}</button>`; }).join('')}</div><p class="calhol">${hols.join(' · ')}</p></div>`;
+      return `<button data-cd="${k}" class="${cls}" aria-label="${x.getDate()}일${h ? ', ' + h : ''}${c.t ? `, ${c.t}팀 예정 ${level(c.top)[0]}` : x.getMonth() === calM && k >= todayKey ? ', 0팀' : ''}${mine.has(k) ? ', 내 일정 있음' : ''}"><i>${x.getDate()}</i><em>${c.t ? c.t + '팀' : x.getMonth() === calM && k >= todayKey ? '0팀' : ''}</em>${mine.has(k) ? '<u></u>' : ''}</button>`; }).join('')}</div><p class="calhol">${hols.join(' · ')}</p></div>`;
   }
   if (calMode === 'd') drawCalSum();
   if (!old) return;
@@ -1951,7 +1951,7 @@ const payload = r => ({climb_date: r.date, mountain: r.m, route: r.route, people
 async function editReg(old, r) {
   const fail = '고치지 못했어요. 잠시 뒤 다시 눌러 주세요';
   if (dateBlock()) return toast(dateBlock()), false;
-  if (mineAll().some(x => x.id !== old.id && x.date === r.date && x.m === r.m && x.route === r.route)) return toast('그날 이 길은 이미 등록돼 있어요'), false;
+  if (mineAll().some(x => x.id !== old.id && x.date === r.date && x.m === r.m && x.route === r.route)) return toast('그날 이 길은 이미 알렸어요'), false;
   if (!sb) { regs = regs.map(x => x.id === old.id ? {...x, ...r} : x); save('regs', regs); return true; }
   if ((await sb.from('registrations').delete().eq('id', old.id)).error) return toast(fail), false;
   if ((await sb.from('registrations').insert(payload(r))).error) { await sb.from('registrations').insert(payload(old)); await load(); return toast('고치지 못했어요. 원래대로 두었어요'), false; }
@@ -1965,30 +1965,30 @@ async function crewReg(c) {
   const r = {date: dkey(sel), m: pend.m, route: pend.name, people: c.people, teams: c.teams, level: c.level, start: c.start, newbie: c.newbie, name: c.name === '우리 팀' ? '' : c.name, confirmed: true};
   busy = true; const ok = await addReg(r); busy = false;
   if (!ok) return;
-  keepCrew(r); toast(`${label(sel)} ${fullOf(r.m, r.route)} · ${c.name}으로 등록했어요`); render();
+  keepCrew(r); toast(`${label(sel)} ${fullOf(r.m, r.route)} · ${c.name} 팀으로 알렸어요`); render();
   const card = document.querySelector(`main:not([hidden]) .mr[data-date="${r.date}"][data-r="${r.m}/${r.route}"]`)?.closest('.myreg');   // 내 등록이 보이는 화면이면 방금 것을 보여 준다
   if (card) { card.scrollIntoView({behavior: still ? 'auto' : 'smooth', block: 'center'}); if (!still) card.animate([{boxShadow: '0 0 0 2px var(--brand)'}, {boxShadow: '0 0 0 2px transparent'}], {duration: 1400, easing: 'ease-out'}); }
 }
 // 같은 날 같은 루트를 두 번 올리지 않게 막는다 (버튼을 연달아 눌러도 한 번만).
 async function addReg(r) {
-  const dup = '이미 등록한 날이에요. 홈의 내 등록에서 확인하세요';
+  const dup = '이미 알린 날이에요. 내 일정에서 볼 수 있어요';
   if (dateBlock()) return toast(dateBlock()), false;
   if (mineAll().some(x => x.date === r.date && x.m === r.m && x.route === r.route)) return toast(dup), false;
   if (!sb) { regs.push({...r, id: Date.now(), mine: true}); save('regs', regs); return true; }
   const {error} = await sb.from('registrations').insert(payload(r));
-  if (error) return toast(error.code === '23505' ? dup : /start_hour|newbie|confirmed|level_check|PGRST204/.test(error.message + error.code) ? '서버 설정을 먼저 바꿔야 해요 (설정안내 참고)' : '등록하지 못했어요. 잠시 뒤 다시 눌러 주세요'), false;
+  if (error) return toast(error.code === '23505' ? dup : /start_hour|newbie|confirmed|level_check|PGRST204/.test(error.message + error.code) ? '서버 설정을 먼저 바꿔야 해요 (설정안내 참고)' : '알리지 못했어요. 잠시 뒤 다시 눌러 주세요'), false;
   await load();
   return true;
 }
 
 async function delReg(id) {
-  if (String(id).startsWith('demo-')) return toast('예시 등록이라 지울 수 없어요');
+  if (String(id).startsWith('demo-')) return toast('예시 일정이라 지울 수 없어요');
   if (sb) {
     const {error} = await sb.from('registrations').delete().eq('id', id);
     if (error) return toast('취소하지 못했어요. 잠시 뒤 다시 눌러 주세요');
     await load();
   } else { regs = regs.filter(r => r.id != id); save('regs', regs); }
-  toast('등록을 취소했어요'); render();
+  toast('가는 일정을 지웠어요'); render();
 }
 
 let timer;
@@ -2075,7 +2075,7 @@ document.addEventListener('click', async e => {
   if (el = hit('[data-del]')) return delReg(el.dataset.del);
   if (el = hit('[data-edit]')) {                                                       // 내 등록 고치기: 등록 화면을 그 등록 내용으로 연다
     const r = mineAll().find(x => String(x.id) === el.dataset.edit); if (!r) return;
-    if (String(r.id).startsWith('demo-')) return toast('예시 등록이라 고칠 수 없어요');
+    if (String(r.id).startsWith('demo-')) return toast('예시 일정이라 고칠 수 없어요');
     const [y, mo, d] = r.date.split('-').map(Number); goDate(new Date(y, mo - 1, d));
     cur = routesOn(sel).find(x => x.m === r.m && x.name === r.route); if (!cur) return toast('없어진 길이라 고칠 수 없어요');
     f = {people: r.people, teams: r.teams, level: r.level, start: Math.min(17, Math.max(5, r.start ?? 8)), newbie: !!r.newbie, confirmed: r.confirmed !== false};
@@ -2093,7 +2093,7 @@ document.addEventListener('click', async e => {
     busy = true; const ok = editing ? await editReg(editing, r) : await addReg(r); busy = false;
     if (!ok) return;
     keepCrew(r);                                                                    // 팀 이름으로 저장해 두고 다음 등록 때 쓴다
-    toast(editing ? '등록을 고쳤어요' : `${label(sel)} ${full(cur)} 등록했어요`); editing = null;
+    toast(editing ? '알린 내용을 고쳤어요' : `${label(sel)} ${full(cur)} 간다고 알렸어요`); editing = null;
     return location.hash = '';
   }
   if (hit('#quickGo')) return pickMountain('');                                       // 길을 고르러 산 찾기로. 길에서 '등록'을 누르면 팀을 고른다
