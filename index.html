@@ -459,7 +459,8 @@ html.big #vDetail #dInfo b{white-space:normal}
 .topo .bn{font-size:11px;font-weight:800;fill:var(--ink)}
 .origbtn{display:flex;align-items:center;justify-content:center;min-height:54px;margin-bottom:10px;border-radius:16px;background:var(--brand-soft);color:var(--brand);font-weight:800;font-size:1rem;text-decoration:none}
 button.origbtn{width:100%;gap:8px;font-size:.96rem}
-.xl{display:flex;gap:8px}.xl a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);color:var(--sub);font-weight:700;font-size:.86rem;text-decoration:none}.xl a:active{background:var(--bg)}.lg{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;margin-top:8px;padding:12px 14px;border-radius:14px;background:var(--bg);font-size:.83rem;font-weight:700;color:var(--sub)}
+.xl{display:flex;gap:8px}.xl a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);color:var(--sub);font-weight:700;font-size:.86rem;text-decoration:none}.xl a:active{background:var(--bg)}
+.repask{width:100%;min-height:44px;margin-top:8px;border-radius:12px;background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--sub);font-weight:700;font-size:.86rem}.lg{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;margin-top:8px;padding:12px 14px;border-radius:14px;background:var(--bg);font-size:.83rem;font-weight:700;color:var(--sub)}
 .lg>b{color:var(--ph);font-weight:800}
 .lg>span{display:flex;flex-wrap:wrap;gap:6px 14px}
 .lg em{font-style:normal;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -1751,6 +1752,7 @@ function renderMore(r) {
   const way = (a ? `<ol class="steps">${a.steps.map(x => `<li>${x}</li>`).join('')}</ol>` : `<p class="cap" style="margin-bottom:12px">가는 길 자료가 아직 없어요.</p>`)
     + `<button class="origbtn" data-mapgo><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>지도에서 보기 · 길찾기</button>`
     + `<div class="xl">${rt ? ext(rt[1], '램블러로 보기') : ext(`https://www.thecrag.com/en/climbing/south-korea/search?S=${rq}`, 'theCrag')}${ext(`https://www.youtube.com/results?search_query=${rq}%20%EC%95%94%EB%B2%BD`, '유튜브 영상')}</div>`
+    + ((window.GEO?.a || []).includes(r.m) ? `<button class="repask" data-repgo>정확한 위치를 아시나요? 알려 주기</button>` : '')   // 핀이 대략적인 자리인 산만
     + (a ? srcOf(a.src) : '');
 
   // 남의 개념도 그림은 앱에 싣지 않고, 그 그림이 있는 원문 글로 바로 보낸다.
@@ -2012,7 +2014,8 @@ document.addEventListener('click', async e => {
     if (!crews.length) { $('sheet').close(); return openReg(pend.m, pend.name); } return startReg(pend.m, pend.name); }
   if (el = hit('[data-crew]')) { $('sheet').close(); return el.dataset.crew === 'new' ? openReg(pend.m, pend.name) : crewReg(crews[+el.dataset.crew]); }
   if (el = hit('[data-crewpick]')) { const c = crews[+el.dataset.crewpick]; f = {...f, people: c.people, teams: c.teams, level: c.level, start: c.start, newbie: c.newbie}; $('teamName').value = c.name === '우리 팀' ? '' : c.name; render(); return pop(`[data-crewpick="${el.dataset.crewpick}"]`); }
-  if (hit('[data-mapgo]')) { mapSrc = {fv: 'r', hit: routesOn(sel).filter(x => x.m === cur.m), ms: []}; mapFocus = cur.m + '/' + cur.z; return openMap(); }
+  if (hit('[data-repgo]')) mapRep = true;
+  if (hit('[data-mapgo],[data-repgo]')) { mapSrc = {fv: 'r', hit: routesOn(sel).filter(x => x.m === cur.m), ms: []}; mapFocus = cur.m + '/' + cur.z; return openMap(); }
   // 위치 제보 승인 · 삭제 (관리자). 승인하면 바로 지도 핀이 그 자리로 간다.
   if (el = hit('[data-repyes],[data-repno]')) { const yes = 'repyes' in el.dataset, id = +(el.dataset.repyes || el.dataset.repno), x = reps.find(r => r.id === id);
     if (!yes && !confirm('이 제보를 지울까요? 되돌릴 수 없어요')) return;
@@ -2233,13 +2236,13 @@ async function openMap() {
   focusPin(ps);
 }
 // 길 화면의 '지도에서 보기': 그 산의 길만 핀으로 그리고, 그 바위 핀을 가운데에 놓고 카드를 연다.
-let mapFocus = null;
+let mapFocus = null, mapRep = false;   // mapRep: 핀 카드 대신 바로 '위치 알려 주기'로
 function focusPin(ps) {
   const k = mapFocus; mapFocus = null;
-  const p = k && (ps.find(x => x.key === k) || ps.find(x => x.key === k.split('/')[0] + '/*')); if (!p) return;
+  const p = k && (ps.find(x => x.key === k) || ps.find(x => x.key === k.split('/')[0] + '/*')); if (!p) return void (mapRep = false);
   const dy = $('mapc').clientHeight / 4;   // 아래쪽 카드에 가리지 않게 핀을 위로 올린다
   if (mapKind === 'kakao') { kmap.setLevel(5); kmap.setCenter(new kakao.maps.LatLng(p.ll[0], p.ll[1])); kmap.panBy(0, dy); } else { lmap.setView(p.ll, 15, {animate: false}); lmap.panBy([0, dy], {animate: false}); }
-  mapCard(p);
+  mapCard(p); if (mapRep) { mapRep = false; repStart(); }
 }
 const closeMap = () => { if (!$('mapv').hidden) { $('mapv').hidden = true; if (history.state?.map) history.back(); } };
 addEventListener('popstate', () => { if (!history.state?.map) $('mapv').hidden = true; });
