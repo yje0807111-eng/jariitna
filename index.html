@@ -548,14 +548,24 @@ html.dark #mapc .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightnes
 /* 카카오맵: 핀은 CustomOverlay 가 이미 가운데에 맞추니 옮기지 않는다. 어두운 화면에서는 바탕 지도 그림만 어둡게 뒤집는다 */
 .kpin .pin{transform:none;cursor:pointer}
 html.dark #mapc.km img{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
-#mapCard{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:500;max-height:52%;overflow-y:auto;overscroll-behavior:contain;padding:18px 18px 8px;border-radius:22px;background:var(--card);box-shadow:0 6px 24px rgba(0,0,0,.35)}
-#mapCard[hidden]{display:none}
+/* 아래 칸: 손잡이를 끌거나, 목록 맨 위에서 위아래로 밀면 높이가 바뀐다 (낮게 · 중간 · 높게 세 자리에 멈춤) */
+#mapSheet{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:500;display:flex;flex-direction:column;height:45%;border-radius:22px;background:var(--card);box-shadow:0 6px 24px rgba(0,0,0,.35);transition:height .3s cubic-bezier(.2,.8,.2,1)}
+#mapSheet.drag{transition:none}
+#mapSheet[hidden]{display:none}
+.mgrab{flex:none;height:24px;display:grid;place-items:center;cursor:grab;touch-action:none}
+.mgrab::before{content:'';width:40px;height:5px;border-radius:3px;background:var(--ph);opacity:.5}
+#mapCard{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 18px 8px}
 #mapCard h3{font-size:1.16rem}
 #mapCard .cap{margin-top:3px}
 #mapCard .mgo{width:100%;height:50px;margin:12px 0 10px;border-radius:14px;background:var(--brand);color:var(--on-brand);font-weight:800}
 #mapCard .route{margin-bottom:6px}
 #mapCard .mrep{width:100%;height:44px;margin:0 0 10px;border-radius:14px;background:var(--glass);color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1px var(--line)}
 #mapCard a.mrep{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.mlh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px;font-weight:800;font-size:.95rem}.mlh small{font-weight:600;font-size:.76rem;color:var(--ph)}
+.mli{display:flex;align-items:center;gap:10px;width:100%;padding:11px 2px;border-top:1px solid var(--line);background:none;color:inherit;text-align:left}
+.mli span{flex:1;min-width:0}.mli b{display:block;font-size:.98rem}.mli small{display:block;margin-top:2px;font-size:.8rem;font-weight:600;color:var(--sub)}
+.mli em{font-style:normal;font-weight:800;font-size:.86rem;color:var(--ph)}.mli em.t{color:var(--brand)}
+.mback{margin:-4px 0 8px -4px;padding:6px 8px;border-radius:10px;background:none;color:var(--sub);font-weight:700;font-size:.86rem}
 #repK{width:100%;height:46px;margin-top:12px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 #mapAim{position:absolute;left:50%;top:50%;z-index:450;transform:translate(-50%,-50%);pointer-events:none;color:var(--brand);filter:drop-shadow(0 0 2px rgba(0,0,0,.6))}
 #mapAim[hidden]{display:none}
@@ -894,7 +904,7 @@ nav button[aria-current]{background:none}
         <div class="fsearch">
           <label class="search">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input id="fq" type="search" placeholder="산이나 길 이름" autocomplete="off" enterkeyhint="search">
+            <input id="fq" type="search" placeholder="산 · 길 이름이나 지역" autocomplete="off" enterkeyhint="search">
           </label>
           <button class="scancel">취소</button>
         </div>
@@ -1049,7 +1059,7 @@ nav button[aria-current]{background:none}
   <div id="mapc"></div>
   <div class="maptop"><button class="ibtn" id="mapX" aria-label="지도 닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mapcap" id="mapCap"></span></div>
   <svg id="mapAim" hidden width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M22 4v12M22 28v12M4 22h12M28 22h12"/><circle cx="22" cy="22" r="2.5" fill="currentColor"/></svg>
-  <div id="mapCard" hidden></div>
+  <div id="mapSheet" hidden><div class="mgrab" id="mapGrab" aria-hidden="true"></div><div id="mapCard"></div></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
 <a class="demobar" id="demoBar" href="./" hidden>예시 팀을 보여 주는 중 · 끄기</a>
@@ -1059,6 +1069,8 @@ nav button[aria-current]{background:none}
 <script src="routes-insu.js"></script>
 <script src="routes-more.js"></script>
 <script src="routes-more2.js"></script>
+<script src="routes-add.js"></script>
+<script src="routes-add2.js"></script>
 <script src="geo.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
@@ -1295,7 +1307,7 @@ function hol(d) {
 // 서버가 없을 때만 화면을 채우는 예시 팀 수. 서버가 붙으면 실제 등록만 센다.
 const sample = (m, i) => sb ? 0 : Math.max(0, Math.round((m.base || 3) * (isWe(dates[i]) ? 1 : .2)) + (i * 7 + m.name.length * 3) % 3 - 1);
 const teams = (m, i) => sample(m, i) + countOn('teams', i, m.id);
-const level = t => t >= 10 ? ['붐빔','b-full'] : t >= 5 ? ['보통','b-mid'] : ['여유','b-ok'];
+const level = t => t >= 10 ? ['붐빔','b-full'] : t >= 5 ? ['보통','b-mid'] : t ? ['여유','b-ok'] : ['등록 없음','b-ok'];   // 0팀은 '비었다'가 아니라 '앱에 등록한 팀이 없다'
 // 가까운 날은 '오늘 · 내일 · 토요일', 일주일 넘게 떨어진 날은 '12월 19일'처럼 부른다.
 const label = i => { const d = dates[i], n = fromToday(d); return n === 0 ? '오늘' : n === 1 ? '내일' : n > 1 && n < 7 ? WD[d.getDay()] + '요일' : `${d.getMonth() + 1}월 ${d.getDate()}일`; };
 const MT = new Map(MOUNTAINS.map(m => [m.id, m])), byId = id => MT.get(id);
@@ -1329,6 +1341,10 @@ const routeRow = (r, no, more) => `
   </button>`;
 
 // ── 조건 고르기 ── 단추를 누르면 아래 창에 선택지가 뜨고, 하나 고르면 바로 닫힌다.
+// 검색어가 닿는 글: 산 · 바위 · 길 이름 + 지역(경북 영덕) + 시·도 온이름(경상북도). 띄어쓰기는 무시.
+const SIDO = {서울: '서울특별시', 경기: '경기도', 인천: '인천광역시', 강원: '강원도강원특별자치도', 충북: '충청북도충청도', 충남: '충청남도충청도', 대전: '대전광역시충청도', 세종: '세종특별자치시',
+  전북: '전라북도전북특별자치도전라도', 전남: '전라남도전라도', 광주: '광주광역시전라도', 경북: '경상북도경상도', 경남: '경상남도경상도', 대구: '대구광역시경상도', 부산: '부산광역시경상도', 울산: '울산광역시경상도', 제주: '제주특별자치도제주도'};
+const hayOf = r => r._h ??= (r.mt.name + r.z + r.name + r.mt.area + (SIDO[r.mt.area.split(' ')[0]] || '')).replace(/[\s·]/g, '').toLowerCase();
 const regionOf = m => m.area.split(' ')[0], kindOf = r => r.z === '릿지' ? '릿지' : '암벽';
 const GR = {'': ['전체', () => true], e: ['5.7 이하', n => n < 8], m: ['5.8 ~ 5.9', n => n >= 8 && n < 10], h: ['5.10', n => n >= 10 && n < 11], x: ['5.11 이상', n => n >= 11]};
 const KIND = {'': '전체', '암벽': '암벽 · 암장', '릿지': '릿지'};
@@ -1480,7 +1496,7 @@ function render() {
   // 날짜: 칩 줄 대신 한 칸. 가운데를 누르면 달력이 열리고, 양옆 ‹ › 는 하루씩 옮긴다.
   const daysHtml = `<div class="dhero"><p class="dq">언제, 어디로 가세요?</p><div class="dfield"><button class="dstep" data-dstep="-1" aria-label="전날">‹</button>
     <button class="dmain" data-cal aria-label="${selInfo} ${d.getDate()}일, ${tSum}팀 예정. 누르면 달력이 열려요"><span><strong>${d.getMonth() + 1}월 ${d.getDate()}일 ${hol(d) || WD[d.getDay()] + '요일'}${fromToday(d) === 0 ? ' · 오늘' : ''}</strong>
-      <small><i class="bdot ${dayLv[sel][1]}"></i>${sc.rt || (sc.m ? byId(sc.m).name : sc.r || '전체')} ${tSum}팀 예정 · ${dayLv[sel][0]}</small></span></button>
+      <small><i class="bdot ${dayLv[sel][1]}"></i>${sc.rt || (sc.m ? byId(sc.m).name : sc.r || '전체')} ${tSum ? `${tSum}팀 예정 · ${dayLv[sel][0]}` : '앱에 등록한 팀 없음'}</small></span></button>
     <button class="dstep" data-dstep="1" aria-label="다음 날">›</button></div><button class="dgo" data-cal>날짜 · 길 골라서 등록하기</button></div>`;
   document.querySelectorAll('.days').forEach(el => { el.innerHTML = daysHtml; });
   const ms = MOUNTAINS.map(m => ({...m, t: teams(m, sel), p: sample(m, sel) * 4 + countOn('people', sel, m.id)}));
@@ -1508,7 +1524,7 @@ function render() {
     $('dTeams').innerHTML = list.slice(0, 6).map(teamRow).join('')                         // 여섯 팀까지만. 나머지는 '전체 보기' 창에서 시각별로
       + (list.length > 6 ? `<button class="tmore" id="teamsAll">전체 ${list.reduce((t, x) => t + x.teams, 0)}팀 시각별로 보기 ›</button>` : '')
       + (list.some(x => x.confirmed === false) && list.some(x => x.confirmed !== false) ? `<p class="okkey"><i></i>초록 테두리는 확정한 팀, 나머지는 아직 미정이에요</p>` : '')
-      || `<p class="empty">${r.t ? '예시 숫자라 팀 목록은 없어요' : '아직 등록한 팀이 없어요.<br>첫 번째로 알려 주세요'}</p>`;
+      || `<p class="empty">${r.t ? '예시 숫자라 팀 목록은 없어요' : '아직 앱에 등록한 팀이 없어요.<br>앱을 안 쓰는 팀은 있을 수 있어요'}</p>`;
     renderMore(r);
     $('dGo').textContent = `${day}에 우리 팀 등록하기`;
     return;
@@ -1609,11 +1625,11 @@ function render() {
     $('fSortBtn').textContent = sortName(fs);
     const region = regionOf, kind = kindOf;
     const none = what => `<div class="empty">조건에 맞는 ${what} 없어요${anyF() || fq ? `<button class="chip" id="fReset">조건 지우기</button>` : ''}</div>`;
-    const key = fq.trim().toLowerCase();
+    const keys = fq.toLowerCase().replace(/·/g, ' ').split(/\s+/).filter(Boolean);
     const band = (k, T, v) => !F[k].length || (v != null && F[k].some(x => T[x][1](v)));     // 난이도 · 길이 · 시간: 고른 범위 가운데 하나에 들면 된다
     const hit = rs.filter(r => inF('fr', region(r.mt)) && inF('fm', r.m) && inF('fz', r.z) && inF('ft', kind(r))
       && band('fg', GR, gradeNum(r.grade)) && band('fl', GL, r.len) && band('fh', GH, r.h)
-      && (!key || (r.mt.name + r.z + r.name).toLowerCase().includes(key)));
+      && keys.every(k => hayOf(r).includes(k) || hayOf(r).includes(k.replace(/(특별자치시|특별자치도|특별시|광역시|시|군|구|도)$/, '') || k)));   // 낱말마다 다 들어 있어야 (영덕군 → 영덕)
 
     mapSrc = {fv, hit, ms};
     if (fv === 'r') {                                   // 길
@@ -2155,9 +2171,67 @@ const loadKakao = () => window.kakao?.maps?.Map ? Promise.resolve() : new Promis
   s.onload = () => window.kakao?.maps ? kakao.maps.load(ok) : no(); s.onerror = no;
   setTimeout(no, 8000);                                                                    // 키 · 사이트 주소가 틀리면 끝내 준비되지 않는다 → OpenStreetMap 으로
   document.head.append(s); });
+// + 표시는 svg 라 .hidden 속성이 듣지 않는다 → hidden 속성을 직접 붙였다 뗀다.
+const aim = on => $('mapAim').toggleAttribute('hidden', !on), aimOn = () => !$('mapAim').hasAttribute('hidden');
 const pinHtml = p => `<span class="pin${p.t ? ' t' : ''}"><i>${p.t ? p.t + '팀' : p.n}</i><b>${p.name}</b></span>`;
-const pinOn = (el, p) => { document.querySelector('.pin.on')?.classList.remove('on'); el.classList.add('on'); mapCard(p); };
-const mapOff = () => { if (!$('mapAim').hidden) return; $('mapCard').hidden = true; document.querySelector('.pin.on')?.classList.remove('on'); };
+const pinOn = (el, p) => { document.querySelector('.pin.on')?.classList.remove('on'); el?.classList.add('on'); mapCard(p); };
+const mapOff = () => { if (aimOn()) return; document.querySelector('.pin.on')?.classList.remove('on'); mapList(); };
+// 아래 칸 기본 모습: 지금 지도 화면 안에 보이는 핀 목록 (팀 많은 곳 → 길 많은 곳). 지도를 움직이면 다시 센다.
+let mapPs = [], cardMode = 'list';
+function mapList() {
+  const c = $('mapCard'); cardMode = 'list'; cardP = null; aim(false);
+  if (mapKind === 'kakao' ? !kmap : !lmap) return;
+  const W = $('mapc').clientWidth, bot = $('mapc').clientHeight - Math.min(sheetH, sheetStops()[1]) - 12;   // 아래 칸에 가린 핀은 세지 않는다 (칸을 높이 올려도 목록은 중간 높이 기준)
+  const vis = mapPs.filter(p => { const [x, y] = toPx(p.ll); return x >= 0 && x <= W && y >= 0 && y <= bot; }).sort((x, y) => y.t - x.t || y.n - x.n);
+  $('mapSheet').hidden = false; c.scrollTop = 0;
+  c.innerHTML = `<p class="mlh">화면 안 ${vis.length}곳<small>${vis.length > 40 ? '팀 많은 40곳만 · ' : ''}지도를 움직이면 바뀌어요</small></p>`
+    + (vis.slice(0, 40).map(p => `<button class="mli" data-pk="${esc(p.key)}"><span><b>${p.name}</b><small>${[p.sub || p.m.area, (mapSrc.fv === 'm' ? '맞는 길 ' : '길 ') + p.n + '개'].filter(Boolean).join(' · ')}</small></span><em${p.t ? ' class="t"' : ''}>${p.t ? p.t + '팀' : '0팀'}</em></button>`).join('')
+      || '<p class="cap" style="padding:8px 0 14px">이 화면엔 핀이 없어요. 지도를 움직이거나 줄여 보세요.</p>');
+}
+const mapIdle = () => { if (cardMode === 'list' && !$('mapv').hidden) mapList(); };
+const toPx = ll => { if (mapKind === 'kakao') { const q = kmap.getProjection().containerPointFromCoords(new kakao.maps.LatLng(ll[0], ll[1])); return [q.x, q.y]; }
+  const q = lmap.latLngToContainerPoint(ll); return [q.x, q.y]; };
+// 목록에서 고르면 그 핀을 아래 칸 위 빈 자리 가운데로 '스르륵' 옮기고 카드를 연다. 아래 칸 높이는 그대로 둔다(화면이 뛰지 않게).
+// now: 처음 열 때처럼 바로 옮긴다.
+function pinGo(p, now) {
+  const [x, y] = toPx(p.ll), dx = x - $('mapc').clientWidth / 2, dy = y - aimY();
+  if (mapKind === 'kakao') { if (now) kmap.setCenter(kmap.getProjection().coordsFromContainerPoint(new kakao.maps.Point($('mapc').clientWidth / 2 + dx, $('mapc').clientHeight / 2 + dy))); else kmap.panBy(dx, dy); }   // panBy 는 화면 크기 안이면 부드럽게 옮긴다
+  else lmap.panBy([dx, dy], now ? {animate: false} : {animate: true, duration: .35, easeLinearity: .4});
+  pinOn(p.el?.(), p);
+}
+// 아래 칸 높이: 낮게(목록 한 줄) · 중간 · 높게. 끌다 놓으면 가까운 자리로, 빠르게 튕기면 그 방향 자리로 간다.
+let sheetH = 0;
+const sheetStops = () => { const H = $('mapv').clientHeight; return [150, Math.round(H * .45), H - 84]; };
+function sheetTo(h, snap) {
+  const st = sheetStops(), cur = sheetH;
+  if (snap) h = st.reduce((a, b) => Math.abs(b - h) < Math.abs(a - h) ? b : a);
+  sheetH = Math.max(st[0], Math.min(st[2], h)); $('mapSheet').style.height = sheetH + 'px';
+  if (snap && sheetH !== cur) { const ll = aimOn() && aimLL(cur);
+    setTimeout(() => { if (ll) aimAt(ll); else if (cardMode === 'list') mapList(); }, 320); }   // 빈 자리가 바뀌었으니 + 자리 · 목록을 다시 맞춘다
+}
+(() => {
+  const sh = $('mapSheet'), c = $('mapCard'); let y0 = 0, h0 = 0, t0 = 0, mode = null, ly = 0, lt = 0, v = 0;
+  const start = y => { y0 = ly = y; h0 = sheetH; t0 = lt = performance.now(); mode = null; v = 0; };
+  const move = (y, e, grab) => {
+    const dy = y - y0;
+    if (!mode) { if (Math.abs(dy) < 6) return;
+      mode = grab || (dy < 0 && sheetH < sheetStops()[2] - 1) || (dy > 0 && c.scrollTop <= 0) ? 'sheet' : 'scroll'; if (mode === 'sheet') sh.classList.add('drag'); }
+    if (mode !== 'sheet') return; e.cancelable && e.preventDefault();
+    const now = performance.now(); v = (y - ly) / Math.max(1, now - lt); ly = y; lt = now;
+    sheetH = Math.max(110, Math.min(sheetStops()[2], h0 - dy)); sh.style.height = sheetH + 'px';
+  };
+  const end = () => { if (mode !== 'sheet') return void (mode = null); mode = null; sh.classList.remove('drag');
+    const st = sheetStops(); let to = sheetH;
+    if (Math.abs(v) > .5) to = v < 0 ? st.find(s => s > sheetH + 1) ?? st[2] : [...st].reverse().find(s => s < sheetH - 1) ?? st[0];   // 튕긴 방향으로
+    sheetH = h0; sheetTo(to, true); };   // 끌기 전 높이를 기준으로 + 자리를 다시 맞춘다
+  sh.addEventListener('touchstart', e => start(e.touches[0].clientY), {passive: true});
+  sh.addEventListener('touchmove', e => move(e.touches[0].clientY, e, e.target.closest('.mgrab')), {passive: false});
+  sh.addEventListener('touchend', end); sh.addEventListener('touchcancel', end);
+  const g = $('mapGrab');   // 마우스는 손잡이로만 끈다
+  g.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; g.setPointerCapture(e.pointerId); start(e.clientY);
+    const mv = ev => move(ev.clientY, ev, true), up = () => { end(); g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); };
+    g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); });
+})();
 // 카카오맵으로 그리기. 핀은 CustomOverlay, 많이 축소하면(레벨 9 이상) 이름을 숨긴다.
 function drawKakao(ps) {
   $('mapc').classList.add('km');   // 'kakao' 는 로그인 버튼 클래스라 쓰지 않는다
@@ -2166,9 +2240,10 @@ function drawKakao(ps) {
     const zc = () => $('mapc').classList.toggle('zlo', kmap.getLevel() >= 9);
     kakao.maps.event.addListener(kmap, 'zoom_changed', zc); zc();
     kakao.maps.event.addListener(kmap, 'click', mapOff);
+    kakao.maps.event.addListener(kmap, 'idle', mapIdle);
   }
   kmap.relayout(); kover.forEach(o => o.setMap(null));
-  kover = ps.map(p => { const el = document.createElement('div'); el.className = 'kpin'; el.innerHTML = pinHtml(p);
+  kover = ps.map(p => { const el = document.createElement('div'); el.className = 'kpin'; el.innerHTML = pinHtml(p); p.el = () => el.firstChild;
     el.addEventListener('click', e => { e.stopPropagation(); pinOn(el.firstChild, p); });
     return new kakao.maps.CustomOverlay({map: kmap, position: new kakao.maps.LatLng(p.ll[0], p.ll[1]), content: el, xAnchor: .5, yAnchor: .5, zIndex: p.t ? 2 : 1, clickable: true}); });
   if (!ps.length) return toast('조건에 맞는 곳이 없어요');
@@ -2189,70 +2264,92 @@ function mapPins() {
   return [...by.values()].map(p => ({...p, n: p.rs.length}));
 }
 function mapCard(p) {
-  const c = $('mapCard'); c.hidden = false; c.scrollTop = 0; $('mapAim').hidden = true; cardP = p;
+  const c = $('mapCard'); $('mapSheet').hidden = false; c.scrollTop = 0; aim(false); cardP = p; cardMode = 'card';
+  const back = '<button class="mback" data-maplist>‹ 화면 안 목록</button>';
   const ap = (window.GEO?.a || []).includes(p.m.id) && !KM.has(p.m.id) && !RP.has(p.m.id) ? '<p class="cap" style="color:var(--mid)">정확한 위치를 아직 몰라서 대략적인 자리에 표시했어요</p>' : '';
   // 길찾기는 핀 자리로. 시·군 자리에 임시로 꽂은 핀(ap)은 틀린 곳으로 안내하니 뺀다.
   const nav = ap ? '' : `<a class="mrep" href="https://map.kakao.com/link/to/${encodeURIComponent(p.name)},${p.ll[0]},${p.ll[1]}" target="_blank" rel="noopener">카카오맵 길찾기 ↗</a>`;
   const foot = `<button class="mrep" data-rep>핀이 틀렸나요? 위치 알려 주기</button>`;
-  if (!p.rs) { c.innerHTML = `<h3>${p.name}</h3><p class="cap">${p.m.area} · 맞는 길 ${p.n}개 · ${label(sel)} ${p.t}팀</p>${ap}<button class="mgo" data-mapm="${p.m.id}">이 산의 길 보기</button>${nav}${foot}`; return; }
-  c.innerHTML = `<h3>${p.name}${p.sub ? ` <small class="cap">${p.sub}</small>` : ''}</h3><p class="cap">길 ${p.n}개 · ${label(sel)} ${p.t}팀</p>${ap}${nav && `<div style="margin-top:12px">${nav}</div>`}<div class="routes" style="margin-top:10px">${p.rs.sort(SORTS[fs][2]).slice(0, 30).map(r => routeRow(r, 0, false)).join('')}</div>${foot}`;
+  if (!p.rs) { c.innerHTML = `${back}<h3>${p.name}</h3><p class="cap">${p.m.area} · 맞는 길 ${p.n}개 · ${label(sel)} ${p.t}팀</p>${ap}<button class="mgo" data-mapm="${p.m.id}">이 산의 길 보기</button>${nav}${foot}`; return; }
+  c.innerHTML = `${back}<h3>${p.name}${p.sub ? ` <small class="cap">${p.sub}</small>` : ''}</h3><p class="cap">길 ${p.n}개 · ${label(sel)} ${p.t}팀</p>${ap}${nav && `<div style="margin-top:12px">${nav}</div>`}<div class="routes" style="margin-top:10px">${p.rs.sort(SORTS[fs][2]).slice(0, 30).map(r => routeRow(r, 0, false)).join('')}</div>${foot}`;
 }
 // 위치 알려 주기: 카드 대신 고르는 칸을 띄우고, 지도 가운데 + 자리를 보낸다. 관리자가 승인하면 핀이 그 자리로 옮겨 간다.
 function repStart() {
   if (needLogin()) return;
   const p = cardP, zs = [...new Set((p.rs || []).map(r => r.z))];
   const opts = [[p.m.id, `${p.m.name} 들머리 (산 입구 · 주차장)`], ...zs.map(z => [p.m.id + '/' + z, `${z} (바위)`])];
-  $('mapCard').innerHTML = `<h3>위치 알려 주기</h3><p class="cap">지도를 움직여 가운데 + 를 그 자리에 맞춰 주세요. 확인한 뒤 지도에 반영해요.</p>
+  cardMode = 'rep';
+  $('mapCard').innerHTML = `<h3>위치 알려 주기</h3><p class="cap">지도를 끌어서 + 를 정확한 자리에 맞춘 뒤 보내 주세요. 지금 핀은 + 자리에서 시작해요. 확인한 뒤 지도에 반영해요.</p>
     <select id="repK" aria-label="어느 곳의 위치인가요">${opts.map(([k, t]) => `<option value="${k}"${k === p.key ? ' selected' : ''}>${t}</option>`).join('')}</select>
-    <button class="mgo" data-repok>이 자리로 보내기</button><button class="mrep" data-repx>그만두기</button>`;
-  $('mapAim').hidden = false;
+    <button class="mrep" data-repme style="margin-top:10px">지금 내 위치로 옮기기</button>
+    <button class="mgo" data-repok style="margin-top:0">이 자리로 보내기</button><button class="mrep" data-repx>그만두기</button>`;
+  $('mapCard').scrollTop = 0; const need = $('mapCard').scrollHeight + 34;   // 버튼이 다 보이게만 키운다
+  if (sheetH < need) sheetTo(Math.min(need, sheetStops()[2]));
+  aimAt(p.ll, true);
 }
+// + 표시는 아래 카드에 가리지 않게 '카드 위 빈 자리'의 가운데에 둔다. aimAt: 그 + 아래로 좌표를 옮긴다 (zoom 이면 확대도).
+const aimY = (h = sheetH) => Math.max(60, ($('mapc').clientHeight - h - 12) / 2);
+function aimAt(ll, zoom) {
+  const a = $('mapAim'); aim(true); a.style.top = aimY() + 'px';
+  const dy = $('mapc').clientHeight / 2 - aimY();
+  if (mapKind === 'kakao') { if (zoom && kmap.getLevel() > 4) kmap.setLevel(4); kmap.setCenter(new kakao.maps.LatLng(ll[0], ll[1]));
+    kmap.setCenter(kmap.getProjection().coordsFromContainerPoint(new kakao.maps.Point($('mapc').clientWidth / 2, $('mapc').clientHeight / 2 + dy))); }   // panBy 는 움직이며 가서 + 자리가 잠깐 어긋난다 → 바로 놓는다
+  else { lmap.setView(ll, zoom ? Math.max(lmap.getZoom(), 16) : lmap.getZoom(), {animate: false}); lmap.panBy([0, dy], {animate: false}); }
+}
+const aimLL = h => { const x = $('mapc').clientWidth / 2, y = aimY(h);
+  if (mapKind === 'kakao') { const c = kmap.getProjection().coordsFromContainerPoint(new kakao.maps.Point(x, y)); return [c.getLat(), c.getLng()]; }
+  const c = lmap.containerPointToLatLng([x, y]); return [c.lat, c.lng]; };
 async function repSend() {
-  const k = kmap && mapKind === 'kakao', c = k ? kmap.getCenter() : lmap.getCenter();
+  const k = mapKind === 'kakao', [lat, lng] = aimLL();
   if (k ? kmap.getLevel() > 4 : lmap.getZoom() < 15) return toast('조금 더 확대해서 맞춰 주세요');   // 멀리서 찍으면 수백 m 씩 틀린다
-  const {error} = await sb.from('spot_reports').insert({key: $('repK').value, lat: +(k ? c.getLat() : c.lat).toFixed(6), lng: +(k ? c.getLng() : c.lng).toFixed(6)});
+  const {error} = await sb.from('spot_reports').insert({key: $('repK').value, lat: +lat.toFixed(6), lng: +lng.toFixed(6)});
   if (error) return toast('보내지 못했어요. 잠시 뒤 다시 해 주세요');
-  $('mapAim').hidden = true; mapOff(); toast('고마워요! 확인하고 지도에 반영할게요');
+  aim(false); mapList(); toast('고마워요! 확인하고 지도에 반영할게요');
 }
 async function openMap() {
   if (!mapSrc) return;
-  $('mapv').hidden = false; $('mapCard').hidden = true; $('mapAim').hidden = true; history.pushState({map: 1}, '');
+  $('mapv').hidden = false; $('mapSheet').hidden = true; aim(false); sheetTo(sheetStops()[1]); history.pushState({map: MAPTOK}, '');
   await rpFind(); const ps = mapPins();
   $('mapCap').textContent = `${mapSrc.fv === 'm' ? '산' : '길'} ${ps.reduce((a, p) => a + (mapSrc.fv === 'm' ? 1 : p.n), 0)}${mapSrc.fv === 'm' ? '곳' : '개'} · ${label(sel)}`;
   if (window.JARI?.kakaoMap && mapKind !== 'osm') {
-    try { await loadKakao(); mapKind = 'kakao'; await kmFind(); const kp = mapPins(); drawKakao(kp); return focusPin(kp); } catch { mapKind = 'osm'; console.warn('카카오맵을 불러오지 못해 OpenStreetMap 으로 보여요 (키 · 사이트 주소 등록을 확인)'); }
+    try { await loadKakao(); mapKind = 'kakao'; await kmFind(); const kp = mapPs = mapPins(); drawKakao(kp); mapList(); return focusPin(kp); } catch { mapKind = 'osm'; console.warn('카카오맵을 불러오지 못해 OpenStreetMap 으로 보여요 (키 · 사이트 주소 등록을 확인)'); }
   }
   try { await loadLeaflet(); } catch { $('mapv').hidden = true; return toast('지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요'); }
   if (!lmap) {
     lmap = L.map('mapc', {zoomControl: false, attributionControl: true}).setView([36.4, 127.8], 7);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution: '© OpenStreetMap'}).addTo(lmap);
     const zc = () => $('mapc').classList.toggle('zlo', lmap.getZoom() < 10); lmap.on('zoomend', zc); zc();
-    lmap.on('click', mapOff);
+    lmap.on('click', mapOff); lmap.on('moveend', mapIdle);
   }
   lmap.invalidateSize(); mlayer?.remove();
-  mlayer = L.layerGroup(ps.map(p => L.marker(p.ll, {icon: L.divIcon({className: '', iconSize: null, html: pinHtml(p)})})
-    .on('click', e => pinOn(e.target.getElement().firstChild, p)))).addTo(lmap);
+  mlayer = L.layerGroup(ps.map(p => { const mk = L.marker(p.ll, {icon: L.divIcon({className: '', iconSize: null, html: pinHtml(p)})})
+    .on('click', () => pinOn(p.el(), p)); p.el = () => mk.getElement()?.firstChild; return mk; })).addTo(lmap);
   if (ps.length) lmap.fitBounds(L.latLngBounds(ps.map(p => p.ll)).pad(.15), {maxZoom: 13}); else toast('조건에 맞는 곳이 없어요');
-  focusPin(ps);
+  mapPs = ps; mapList(); focusPin(ps);
 }
 // 길 화면의 '지도에서 보기': 그 산의 길만 핀으로 그리고, 그 바위 핀을 가운데에 놓고 카드를 연다.
+const MAPTOK = Date.now();   // 이 페이지에서 연 지도만 뒤로 가기로 다시 연다 (새로 고침 전 기록은 무시)
 let mapFocus = null, mapRep = false;   // mapRep: 핀 카드 대신 바로 '위치 알려 주기'로
 function focusPin(ps) {
   const k = mapFocus; mapFocus = null;
   const p = k && (ps.find(x => x.key === k) || ps.find(x => x.key === k.split('/')[0] + '/*')); if (!p) return void (mapRep = false);
-  const dy = $('mapc').clientHeight / 4;   // 아래쪽 카드에 가리지 않게 핀을 위로 올린다
-  if (mapKind === 'kakao') { kmap.setLevel(5); kmap.setCenter(new kakao.maps.LatLng(p.ll[0], p.ll[1])); kmap.panBy(0, dy); } else { lmap.setView(p.ll, 15, {animate: false}); lmap.panBy([0, dy], {animate: false}); }
-  mapCard(p); if (mapRep) { mapRep = false; repStart(); }
+  if (mapKind === 'kakao') kmap.setLevel(5); else lmap.setZoom(15, {animate: false});
+  pinGo(p, true); if (mapRep) { mapRep = false; repStart(); }
 }
-const closeMap = () => { if (!$('mapv').hidden) { $('mapv').hidden = true; if (history.state?.map) history.back(); } };
-addEventListener('popstate', () => { if (!history.state?.map) $('mapv').hidden = true; });
-addEventListener('hashchange', () => { $('mapv').hidden = true; });
+const closeMap = () => { if (!$('mapv').hidden) { $('mapv').hidden = true; if (history.state?.map === MAPTOK) history.back(); } };
+addEventListener('popstate', () => { const on = history.state?.map === MAPTOK; $('mapv').hidden = !on;
+  if (on) setTimeout(() => { mapKind === 'kakao' ? kmap?.relayout() : lmap?.invalidateSize(); }, 0); });   // 숨겼던 지도는 크기를 다시 잰다
+addEventListener('hashchange', () => { if (history.state?.map !== MAPTOK) $('mapv').hidden = true; });
 $('mapBtn').addEventListener('click', openMap);
 $('mapX').addEventListener('click', closeMap);
 $('mapCard').addEventListener('click', e => {
   if (e.target.closest('[data-rep]')) return repStart();
   if (e.target.closest('[data-repok]')) return repSend();
   if (e.target.closest('[data-repx]')) return cardP && mapCard(cardP);
+  if (e.target.closest('[data-maplist]')) { document.querySelector('.pin.on')?.classList.remove('on'); return mapList(); }
+  const pk = e.target.closest('[data-pk]'); if (pk) { const p = mapPs.find(x => x.key === pk.dataset.pk); return p && pinGo(p); }
+  if (e.target.closest('[data-repme]')) return navigator.geolocation ? navigator.geolocation.getCurrentPosition(g => aimAt([g.coords.latitude, g.coords.longitude], true),
+    () => toast('내 위치를 알 수 없어요. 위치 권한을 확인해 주세요'), {enableHighAccuracy: true, timeout: 10000}) : toast('이 기기에선 내 위치를 쓸 수 없어요');
   const b = e.target.closest('[data-mapm]'); if (b) { closeMap(); setTimeout(() => pickMountain(b.dataset.mapm), 60); } });
 // 앱으로 설치: 브라우저가 설치할 수 있다고 알려 오면 그 창을 띄운다. 아이폰은 알려 오지 않아서 방법을 글로 안내한다.
 let instEvt = null;

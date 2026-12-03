@@ -20,7 +20,13 @@ window.GEO.q = {
   "halmae": "고창 할매바위", "janghoe": "단양 장회나루", "jeopdo": "진도 접도 웰빙등산로", "jinneol": "사천 진널전망대",
   "kmou": "국립한국해양대학교", "muhak": "창원 무학산", "musucheon": "제주 광령계곡", "muui": "무의도 하나개해수욕장",
   "obong2": "함양 오봉산", "okma": "보령 옥마산", "samcheon": "완주 삼천바위", "suri2": "고령 우곡수리암장",
-  "uksu": "대구 욱수골", "yeongyeong": "연경도약대암장", "yongam": "대구 용암산", "yongseo": "순천 용서폭포"
+  "uksu": "대구 욱수골", "yeongyeong": "연경도약대암장", "yongam": "대구 용암산", "yongseo": "순천 용서폭포",
+  // 2026-12-03: 산 꼭대기에 꽂혀 있던 곳 가운데, 카카오 검색으로 암장 · 들머리가 바로 잡히는 22곳
+  "deureum": "춘천 의암암장", "gahak": "광명동굴", "gangcheon": "순창병풍폭포", "hwassibong": "고창 화시봉", "mani": "강화 함허동천",
+  "ttukbawi": "여주 예솔암", "palbong": "충주 수주팔봉", "cheontae": "양산 천태사", "baegun2": "밀양 호박소", "naeyeon": "포항 보경사",
+  "gaya": "가야산국립공원 백운동주차장", "oedolgae": "서귀포 외돌개", "wolchul": "영암 월출산 천황사", "waryong": "와룡산 상사바위",
+  "sori": "소리산 삼형제바위", "gaemyeong": "두루봉암장", "myeongseong": "산정호수 상동주차장", "yudal": "유달산 노적봉주차장",
+  "palgong": "팔공산 수태골", "hwangmae": "모산재", "dongseok": "동석산 종성교회", "songni": "보은 묘봉"
 };
 
 // t = 렘블러 회원 기록(트립) 검색이 실제로 그 길 · 그 바위 등반 기록을 보여 주는 것만 (2026-12-03 길 810개 모두 검색해 확인).
