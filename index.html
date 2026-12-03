@@ -853,7 +853,7 @@ nav button[aria-current]{background:none}
   <main id="vMe" hidden>
     <header class="stick"><h1 class="pg">내 정보</h1></header>
     <section class="card prof" id="meProf"></section>
-
+    <div id="meRep" hidden><div class="sec"><h2>위치 제보 확인</h2><span class="cap" id="meRepCount"></span></div><section class="card set" id="meRepList"></section></div>
 
     <div class="sec"><h2>지난 등록</h2><span class="cap" id="mePastCount"></span></div>
     <section class="card set" id="mePast"></section>
@@ -1210,7 +1210,7 @@ const dkey = i => iso(dates[i]);
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 // regs: 화면에서 세는 모든 등록. 서버가 있으면 모두의 것(mine 으로 내 것 표시), 없으면 내 휴대폰 것뿐.
 let regs = sb ? [] : JSON.parse(localStorage.getItem('regs') || '[]').map(r => ({...r, mine: true}));
-let myRegs = [], dayRegs = [], myPast = [];                    // myPast = 날짜가 지난 내 등록 (내 정보에서 본다)
+let myRegs = [], dayRegs = [], myPast = [], reps = null;   // reps = 승인 기다리는 위치 제보 (관리자만, 아니면 null)                    // myPast = 날짜가 지난 내 등록 (내 정보에서 본다)
 // 시험용 예시 팀: 주소 끝에 ?demo 를 붙이면 날짜마다 가짜 팀을 지어내 화면에만 섞어 보여 준다. 같은 날짜는 늘 같은 팀이 나온다.
 const DEMO = new URLSearchParams(location.search).has('demo');
 // 예시 모드의 내 등록: 다가오는 것 여섯 건(확정 · 미정 · 처음 오는 사람 · 2주 밖)과 지난 것 일곱 건. 화면에만 있고 고치거나 지울 수 없다.
@@ -1534,6 +1534,16 @@ function render() {
       : `<p class="cap" style="padding:18px 0">등록할 때 적은 팀 이름으로 인원 · 수준 · 등반 시작 시각이 저장돼요. 세 팀까지 기억해요.</p>`;
     $('credits').innerHTML = '모두 위키미디어 공용의 사진을 잘라 썼어요.<br>' + MOUNTAINS.filter(m => PHOTO[m.id]).map(m => `${m.name}: ${PHOTO[m.id]}`).join('<br>') + '<br>북한산 숨은벽: ' + HCRED.sumeun + '<br>북한산 노적봉: ' + HCRED.nojeok + '<br>도봉산 오봉: ' + HCRED.obong;
     $('logoutGo').hidden = !user;
+    // 위치 제보 확인 (관리자만). 지금 핀에서 얼마나 떨어졌는지 보고, 제보한 자리는 카카오맵에서 확인한다.
+    $('meRep').hidden = !reps;
+    if (reps) {
+      $('meRepCount').textContent = reps.length ? `${reps.length}건` : '';
+      $('meRepList').innerHTML = reps.map(x => { const [id, z] = x.key.split('/'), nm = `${byId(id)?.name || id} ${z || '들머리'}`;
+        const now = RP.get(x.key) || window.GEO?.z?.[x.key] || window.GEO?.m?.[id], d = now && kmDist(now, [x.lat, x.lng]);
+        return `<div class="srow"><span><strong>${esc(nm)}</strong><small style="text-align:left">${x.created_at.slice(5, 10).replace('-', '.')} · ${d == null ? '지금 핀 없음' : `지금 핀에서 ${d < 1 ? Math.round(d * 1000) + 'm' : d.toFixed(1) + 'km'}`} · <a href="https://map.kakao.com/link/map/${encodeURIComponent(nm)},${x.lat},${x.lng}" target="_blank" rel="noopener">지도 ↗</a></small></span>
+          <span style="display:flex;gap:6px"><button class="chip" data-repyes="${x.id}">승인</button><button class="del" data-repno="${x.id}">지우기</button></span></div>`; }).join('')
+        || `<p class="cap" style="padding:18px 0">확인할 제보가 없어요.</p>`;
+    }
     return;
   }
 
@@ -1803,6 +1813,9 @@ async function load() {
   const days = [...new Set(myRegs.map(r => r.date))];
   dayRegs = days.length ? ((await sb.from('registrations').select(cols).in('climb_date', days)).data || []).map(row) : [];
   if (DEMO) dayRegs.push(...days.flatMap(demoFor), ...demoMine().filter(r => days.includes(r.date)));
+  // 관리자면 승인 안 된 위치 제보를 받아 둔다 (내 정보에서 승인 · 삭제). 관리자가 아니면 admins 에서 아무것도 안 온다.
+  reps = user && (await sb.from('admins').select('user_id').maybeSingle()).data
+    ? (await sb.from('spot_reports').select('id,key,lat,lng,created_at').eq('approved', false).order('created_at')).data || [] : null;
   render();
 }
 // ── 달력 창 ── calY·calM = 지금 펼친 달, calMode = 'd'(날짜 판) | 'm'(달 고르기)
@@ -1993,6 +2006,13 @@ document.addEventListener('click', async e => {
     if (!crews.length) { $('sheet').close(); return openReg(pend.m, pend.name); } return startReg(pend.m, pend.name); }
   if (el = hit('[data-crew]')) { $('sheet').close(); return el.dataset.crew === 'new' ? openReg(pend.m, pend.name) : crewReg(crews[+el.dataset.crew]); }
   if (el = hit('[data-crewpick]')) { const c = crews[+el.dataset.crewpick]; f = {...f, people: c.people, teams: c.teams, level: c.level, start: c.start, newbie: c.newbie}; $('teamName').value = c.name === '우리 팀' ? '' : c.name; render(); return pop(`[data-crewpick="${el.dataset.crewpick}"]`); }
+  // 위치 제보 승인 · 삭제 (관리자). 승인하면 바로 지도 핀이 그 자리로 간다.
+  if (el = hit('[data-repyes],[data-repno]')) { const yes = 'repyes' in el.dataset, id = +(el.dataset.repyes || el.dataset.repno), x = reps.find(r => r.id === id);
+    if (!yes && !confirm('이 제보를 지울까요? 되돌릴 수 없어요')) return;
+    const q = sb.from('spot_reports'), {error} = await (yes ? q.update({approved: true}) : q.delete()).eq('id', id);
+    if (error) return toast('처리하지 못했어요. 잠시 뒤 다시 해 주세요');
+    reps = reps.filter(r => r !== x); if (yes) RP.set(x.key, [x.lat, x.lng]);
+    toast(yes ? '승인했어요. 지도 핀이 옮겨 갔어요' : '제보를 지웠어요'); return render(); }
   if (el = hit('[data-crewdel]')) { crews.splice(+el.dataset.crewdel, 1); save('crews', crews); toast('저장된 팀을 지웠어요'); return render(); }
   if (el = hit('[data-opt]')) { const k = $('sheet').dataset.key; setF(k, el.dataset.opt);
     if (k in F) { render(); return drawSheet(k); }                                      // 여러 개 고르는 조건: 창은 그대로 두고 뒤의 목록만 바뀐다
