@@ -1728,7 +1728,7 @@ function renderMore(r) {
   const a = window.APPROACH?.[id] || window.APPROACH?.[r.m + '/' + r.z];
   const mapQ = encodeURIComponent(a?.map || full(r).trim());
   const way = (a ? `<ol class="steps">${a.steps.map(x => `<li>${x}</li>`).join('')}</ol>` : `<p class="cap">가는 길 자료가 아직 없어요.</p>`)
-    + mini('지도', [['네이버 지도', `https://map.naver.com/p/search/${mapQ}`], ['카카오맵', `https://map.kakao.com/?q=${mapQ}`], ['램블러 등산로', ramblr(r.mt.name)]])
+    + mini('지도', [['네이버 지도', `https://map.naver.com/p/search/${mapQ}`], ['카카오맵', `https://map.kakao.com/?q=${mapQ}`], ['램블러 등산로', ramblr(r.mt, r.z)]])
     + (a ? mini('출처', a.src) : '');
 
   // 남의 개념도 그림은 앱에 싣지 않고, 그 그림이 있는 원문 글로 바로 보낸다.
@@ -2099,8 +2099,13 @@ let KM = new Map(), kmLoad = null;
 let RP = new Map(), rpLoad = null, cardP = null;
 const rpFind = () => rpLoad ||= sb ? Promise.race([new Promise(r => setTimeout(r, 3000)),
   sb.from('spot_reports').select('key,lat,lng').eq('approved', true).order('created_at').then(({data}) => (data || []).forEach(x => RP.set(x.key, [x.lat, x.lng])), () => {})]) : Promise.resolve();
-// 렘블러(등산로 기록 사이트)에서 그 산 이름으로 찾은 화면. 내용은 가져오지 않고 링크만 건다.
-const ramblr = name => `https://www.ramblr.com/web/certification#country=1&st=${encodeURIComponent(name)}`;
+// 렘블러(등산로 기록 사이트) 링크. 내용은 가져오지 않고 링크만 건다.
+// geo.js 의 GEO.r 에 그 바위('산/구역') → 산 순으로 맞춰 둔 등산로 번호('지역/번호')가 있으면 그 등산로로, 없으면 바위 · 산 이름으로 찾은 목록으로.
+const ramblr = (m, z) => {
+  const id = window.GEO?.r?.[m.id + '/' + z] || window.GEO?.r?.[m.id];
+  if (id) { const [s, t] = id.split('/'); return `https://www.ramblr.com/web/certification#country=1&state=${s}&trail=${t}`; }
+  const w = z && !/^(암장|릿지|해벽|\*)$/.test(z) ? z : m.name.replace(/\(.*?\)/g, '').split(/ · | /)[0];
+  return `https://www.ramblr.com/web/certification#country=1&st=${encodeURIComponent(w)}`; };
 const kmDist = (a, b) => Math.hypot((a[0] - b[0]) * 111, (a[1] - b[1]) * 89);   // 대략 km
 const kmFind = () => kmLoad ||= Promise.race([new Promise(r => setTimeout(r, 4000)),   // 늦으면 기다리지 않고 원래 위치로
   Promise.all(Object.entries(window.GEO?.q || {}).map(([k, q]) => new Promise(ok => new kakao.maps.services.Places().keywordSearch(q, (d, st) => {
@@ -2148,7 +2153,7 @@ function mapPins() {
 function mapCard(p) {
   const c = $('mapCard'); c.hidden = false; c.scrollTop = 0; $('mapAim').hidden = true; cardP = p;
   const ap = (window.GEO?.a || []).includes(p.m.id) && !KM.has(p.m.id) && !RP.has(p.m.id) ? '<p class="cap" style="color:var(--mid)">정확한 위치를 아직 몰라서 시·군 자리에 표시했어요</p>' : '';
-  const foot = `<button class="mrep" data-rep>핀이 틀렸나요? 위치 알려 주기</button><p class="srcs"><b>등산로</b><a href="${ramblr(p.m.name)}" target="_blank" rel="noopener">램블러에서 ${p.m.name} 보기</a></p>`;
+  const foot = `<button class="mrep" data-rep>핀이 틀렸나요? 위치 알려 주기</button><p class="srcs"><b>등산로</b><a href="${ramblr(p.m, p.key.split('/')[1])}" target="_blank" rel="noopener">램블러에서 ${p.rs && p.sub ? p.name : p.m.name} 등산로 보기</a></p>`;
   if (!p.rs) { c.innerHTML = `<h3>${p.name}</h3><p class="cap">${p.m.area} · 맞는 길 ${p.n}개 · ${label(sel)} ${p.t}팀</p>${ap}<button class="mgo" data-mapm="${p.m.id}">이 산의 길 보기</button>${foot}`; return; }
   c.innerHTML = `<h3>${p.name}${p.sub ? ` <small class="cap">${p.sub}</small>` : ''}</h3><p class="cap">길 ${p.n}개 · ${label(sel)} ${p.t}팀</p>${ap}<div class="routes" style="margin-top:10px">${p.rs.sort(SORTS[fs][2]).slice(0, 30).map(r => routeRow(r, 0, false)).join('')}</div>${foot}`;
 }
