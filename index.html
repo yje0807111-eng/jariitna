@@ -623,6 +623,18 @@ nav .nextc::before{content:"";position:absolute;inset:0;z-index:-1;pointer-event
 @keyframes fxFlow{to{background-position:-300% 0}}
 @media (prefers-reduced-motion:reduce){nav .nextc::before{animation:none}}
 
+/* 주의 제보: 길 정보의 사진 카드 아래 한 줄 단추와 창 */
+.rptgo{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:10px;padding:0 14px;border-radius:16px;font-size:.89rem;font-weight:700;color:var(--sub);background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);text-align:left}
+.rptgo i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--mid)}
+.rptgo span{flex:1}.rptgo::after{content:"›";font-size:1.3rem;color:var(--ph)}
+.rptk{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.rptk .chip{min-height:40px;padding:0 14px;background:var(--bg)}
+.rptk .chip[aria-pressed=true]{background:var(--inv-bg);color:var(--inv-fg)}
+#rptDlg textarea.field{height:auto;padding:14px 16px;resize:vertical;line-height:1.5;font:inherit;font-weight:500;border:0;color:var(--ink)}
+#rptDlg .rptnote{margin-top:10px;font-size:.8rem}
+#rptDlg .ntsave{background:var(--brand);color:var(--on-brand)}
+.ntrow.pend small{display:block;text-align:left}.ntrow.pend .chip{white-space:nowrap;min-height:38px}
+.ntrow.pend{background:color-mix(in srgb,var(--mid-bg) 60%,transparent);margin:0 -10px;padding:0 10px;border-radius:12px}
+
 /* 로그인 창 (아래에서 올라오는 창) */
 dialog{border:0;border-radius:26px 26px 0 0;padding:28px 24px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:480px;margin:auto auto 0;color:var(--ink);background:var(--card)}
 dialog:focus{outline:0}
@@ -963,7 +975,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
   <main id="vMe" hidden>
     <header class="stick"><h1 class="pg">내 정보</h1></header>
     <section class="card prof" id="meProf"></section>
-    <div class="blk" id="meNtc" hidden><div class="sec"><h2>공지 관리</h2><button class="chip" id="ntcNew">새 공지 쓰기</button></div><section class="card set" id="meNtcList"></section></div>
+    <div class="blk" id="meNtc" hidden><div class="sec"><h2>공지 관리<small class="cap" id="meNtcCount" style="margin-left:8px;color:var(--mid)"></small></h2><button class="chip" id="ntcNew">새 공지 쓰기</button></div><section class="card set" id="meNtcList"></section></div>
     <div class="blk" id="meRep" hidden><div class="sec"><h2>위치 제보 확인</h2><span class="cap" id="meRepCount"></span></div><section class="card set" id="meRepList"></section></div>
 
     <div class="blk">
@@ -1077,6 +1089,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
         <button class="pts" id="dPitch" hidden aria-label="피치별 정보 자세히 보기"></button>
       </div>
     </section>
+    <button class="rptgo" id="dRpt"><i></i><span>낙석 · 사고 · 통제 같은 주의할 일 알리기</span></button>
 
 
     <div class="sec"><h2 id="dTitle"></h2><span class="cap" id="dCap"></span></div>
@@ -1147,6 +1160,16 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
   <input class="field" id="ntZ" list="ntZs" maxlength="40" placeholder="구역 (선택, 비우면 산 전체)" autocomplete="off"><datalist id="ntZs"></datalist>
   <label class="ntend">끝나는 날<input class="field" type="date" id="ntE"></label>
   <button class="close ntsave" id="ntSave">올리기</button>
+  <button class="close" onclick="this.closest('dialog').close()">닫기</button>
+</dialog>
+<dialog id="rptDlg" aria-labelledby="rptH" tabindex="-1">
+  <span class="grab"></span>
+  <h2 id="rptH">주의할 일 알리기</h2>
+  <p id="rptSub"></p>
+  <div class="rptk" role="group" aria-label="종류"><button class="chip" data-rptk="낙석">낙석</button><button class="chip" data-rptk="사고">사고</button><button class="chip" data-rptk="통제">통제 · 공사</button><button class="chip" data-rptk="시설">볼트 · 시설</button><button class="chip" data-rptk="기타">기타</button></div>
+  <textarea class="field" id="rptB" maxlength="500" rows="4" placeholder="언제, 어디서, 무엇이 있었는지 적어 주세요 (예: 12/6 오전, 3피치 위쪽에서 주먹만 한 돌이 떨어짐)"></textarea>
+  <p class="cap rptnote">관리자가 확인하면 공지로 올라가 모두에게 보여요. 이름은 나오지 않아요.</p>
+  <button class="close ntsave" id="rptSend">알리기</button>
   <button class="close" onclick="this.closest('dialog').close()">닫기</button>
 </dialog>
 <dialog id="login" aria-labelledby="loginTitle" tabindex="-1">
@@ -2224,10 +2247,10 @@ document.addEventListener('click', async e => {
   if (hit('#goQuick')) { const h = document.querySelector('#vGo .fhead'); h.classList.add('q'); return h.querySelector('input').focus(); }
   if (el = hit('[data-soon]')) toast(`'${el.dataset.soon}' 화면은 다음 단계에서 만들어요`);
 });
-for (const d of [$('login'), $('sheet'), $('cal'), $('ntcDlg')]) d.addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right)) e.currentTarget.close(); });   // 창 안의 단추를 누른 것은 닫는 것으로 치지 않는다
+for (const d of [$('login'), $('sheet'), $('cal'), $('ntcDlg'), $('rptDlg')]) d.addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right)) e.currentTarget.close(); });   // 창 안의 단추를 누른 것은 닫는 것으로 치지 않는다
 // 아래에서 올라온 창 끌어내려 닫기: 위쪽 손잡이 줄을 잡고 아래로 끌 때만 창이 손가락을 따라 내려온다. (안의 내용을 끄는 것은 스크롤로만)
 // 손을 떼면 창 높이의 1/4 넘게 내렸거나 아래로 빠르게 튕긴 경우 끝까지 내려가며 닫히고, 아니면 제자리로 돌아간다.
-for (const d of [$('login'), $('sheet'), $('cal'), $('ntcDlg')]) {
+for (const d of [$('login'), $('sheet'), $('cal'), $('ntcDlg'), $('rptDlg')]) {
   let y0, x0, pts, mode, eat = false;
   const set = dy => { d.style.transform = dy ? `translateY(${dy}px)` : ''; d.style.setProperty('--drag', Math.max(0, Math.min(1, dy / d.offsetHeight))); };
   d.addEventListener('touchstart', e => {
@@ -2514,7 +2537,7 @@ $('mapCard').addEventListener('click', e => {
 const NLV = {urgent: ['긴급', 0], warn: ['주의', 1], rain: ['비 예보', 2], snow: ['눈 예보', 2], wind: ['강풍', 2], cold: ['한파', 2], heat: ['폭염', 2], info: ['알림', 3]};
 const ntcKey = n => n.id + '@' + (n.updated_at || '');
 const ntcGone = () => { try { return JSON.parse(localStorage.getItem('ntcGone') || '[]'); } catch { return []; } };
-const ntcLive = () => { const t = iso(today0); return notices.filter(n => n.ends >= t); };
+const ntcLive = () => { const t = iso(today0); return notices.filter(n => n.ends >= t && n.approved !== false); };   // 승인 안 된 제보는 빼고
 const ntcSort = (a, b) => NLV[a.level][1] - NLV[b.level][1] || (b.created_at || '').localeCompare(a.created_at || '');
 const mmdd = k => { const [, m, d] = k.split('-').map(Number); return `${m}/${d}`; };
 function ntcItem(n, x) {
@@ -2590,14 +2613,19 @@ function rainNotes(r) {
 function drawNtcAdmin() {
   $('meNtc').hidden = !isAdmin; if (!isAdmin) return;
   const t = iso(today0);
-  $('meNtcList').innerHTML = [...notices].sort((a, b) => (b.ends >= t) - (a.ends >= t) || ntcSort(a, b)).map(n => `<div class="srow ntrow"><span><strong><span class="ntl" style="color:var(--${{urgent: 'full', warn: 'mid', info: 'sub'}[n.level]})">${NLV[n.level][0]}</span>${esc(n.title)}</strong>
+  const pend = notices.filter(n => n.approved === false);
+  $('meNtcCount').textContent = pend.length ? `제보 ${pend.length}건 확인 필요` : '';
+  $('meNtcList').innerHTML = pend.map(n => `<div class="srow ntrow pend"><span><strong><span class="ntl" style="color:var(--mid)">제보</span>${esc(n.title)}</strong>
+    <small>${esc(n.body || '')}</small><small>${(n.created_at || '').slice(5, 10).replace('-', '.')} 들어옴</small></span>
+    <span style="display:flex;flex-direction:column;gap:4px"><button class="chip" data-ntok="${n.id}">승인</button><button class="chip" data-ntedit="${n.id}">고쳐서 승인</button><button class="del" data-ntdel="${n.id}">지우기</button></span></div>`).join('')
+    + [...notices].filter(n => n.approved !== false).sort((a, b) => (b.ends >= t) - (a.ends >= t) || ntcSort(a, b)).map(n => `<div class="srow ntrow"><span><strong><span class="ntl" style="color:var(--${{urgent: 'full', warn: 'mid', info: 'sub'}[n.level]})">${NLV[n.level][0]}</span>${esc(n.title)}</strong>
     <small>${[n.mountain && [byId(n.mountain)?.name, n.zone].filter(Boolean).join(' '), n.ends >= t ? `${mmdd(n.ends)}까지` : '끝남'].filter(Boolean).join(' · ')}</small></span>
     <span style="display:flex;gap:6px"><button class="chip" data-ntedit="${n.id}">고치기</button><button class="del" data-ntdel="${n.id}">내리기</button></span></div>`).join('')
     || `<p class="cap" style="padding:18px 0">올린 공지가 없어요. 사고 · 통제 · 주의할 일이 생기면 여기서 올려요.</p>`;
 }
 function ntcForm(n) {
   ntcEdit = n || null; ntcLv = n?.level || 'warn';
-  $('ntcH').textContent = n ? '공지 고치기' : '새 공지'; $('ntSave').textContent = n ? '이대로 고치기' : '올리기';
+  $('ntcH').textContent = n?.approved === false ? '제보 고쳐서 승인' : n ? '공지 고치기' : '새 공지'; $('ntSave').textContent = n?.approved === false ? '이대로 승인해서 올리기' : n ? '이대로 고치기' : '올리기';
   $('ntT').value = n?.title || ''; $('ntB').value = n?.body || ''; $('ntZ').value = n?.zone || '';
   $('ntM').innerHTML = `<option value="">산 지정 안 함 (홈에만)</option>` + [...MOUNTAINS].sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(m => `<option value="${m.id}">${esc(m.name)} · ${esc(m.area)}</option>`).join('');
   $('ntM').value = n?.mountain || ''; ntcZones();
@@ -2609,7 +2637,7 @@ const ntcZones = () => { const m = $('ntM').value; $('ntZ').disabled = !m; $('nt
 async function ntcSave() {
   const title = $('ntT').value.trim(); if (!title) return toast('제목을 적어 주세요'), $('ntT').focus();
   if (!$('ntE').value) return toast('끝나는 날을 골라 주세요');
-  const v = {level: ntcLv, title, body: $('ntB').value.trim() || null, mountain: $('ntM').value || null, zone: $('ntM').value && $('ntZ').value.trim() || null, ends: $('ntE').value, updated_at: new Date().toISOString()};
+  const v = {...(ntcEdit?.approved === false && {approved: true}), level: ntcLv, title, body: $('ntB').value.trim() || null, mountain: $('ntM').value || null, zone: $('ntM').value && $('ntZ').value.trim() || null, ends: $('ntE').value, updated_at: new Date().toISOString()};
   const q = sb.from('notices'), {error} = await (ntcEdit ? q.update(v).eq('id', ntcEdit.id) : q.insert(v));
   if (error) return toast('올리지 못했어요. 서버에 공지 표(notices)가 있는지 확인해 주세요');
   $('ntcDlg').close(); toast(ntcEdit ? '공지를 고쳤어요' : '공지를 올렸어요'); await loadNotices(); render();
@@ -2619,9 +2647,12 @@ $('ntSave').addEventListener('click', ntcSave);
 $('ntM').addEventListener('change', ntcZones);
 $('ntcDlg').addEventListener('click', e => { const b = e.target.closest('[data-ntlv]'); if (b) { ntcLv = b.dataset.ntlv; ntcLvDraw(); } });
 $('meNtcList').addEventListener('click', async e => {
-  const ed = e.target.closest('[data-ntedit]'), dl = e.target.closest('[data-ntdel]');
+  const ed = e.target.closest('[data-ntedit]'), dl = e.target.closest('[data-ntdel]'), ok = e.target.closest('[data-ntok]');
+  if (ok) { const n = notices.find(x => x.id === +ok.dataset.ntok); if (!n) return;
+    if ((await sb.from('notices').update({approved: true, updated_at: new Date().toISOString()}).eq('id', n.id)).error) return toast('승인하지 못했어요. 잠시 뒤 다시 해 주세요');
+    n.approved = true; toast('승인했어요. 이제 모두에게 공지로 보여요'); return render(); }
   if (ed) return ntcForm(notices.find(n => n.id === +ed.dataset.ntedit));
-  if (dl) { const n = notices.find(x => x.id === +dl.dataset.ntdel); if (!n || !confirm(`'${n.title}' 공지를 내릴까요? 모두에게서 사라져요.`)) return;
+  if (dl) { const n = notices.find(x => x.id === +dl.dataset.ntdel); if (!n || !confirm(n.approved === false ? `'${n.title}' 제보를 지울까요?` : `'${n.title}' 공지를 내릴까요? 모두에게서 사라져요.`)) return;
     if ((await sb.from('notices').delete().eq('id', n.id)).error) return toast('내리지 못했어요. 잠시 뒤 다시 해 주세요');
     notices = notices.filter(x => x !== n); toast('공지를 내렸어요'); render(); }
 });
@@ -2636,6 +2667,26 @@ for (const id of ['ntc', 'dNtc', 'rNtc']) $(id).addEventListener('click', e => {
 });
 for (const id of ['ntc', 'dNtc', 'rNtc']) $(id).addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-ntopen]')) { e.preventDefault(); e.target.click(); } });
 loadWx();
+// ── 주의 제보 ── 길 정보에서 누구나(로그인) 낙석 · 사고 · 통제 · 시설 문제를 알린다. notices 표에 approved = false 로 들어가고,
+// 관리자가 내 정보 > 공지 관리에서 '승인'을 한 번 누르면 그 산 · 구역의 '주의' 공지가 된다 (끝나는 날은 올린 날에서 7일 뒤, 고쳐서 승인할 때 바꿀 수 있다).
+let rptK = '낙석';
+$('dRpt').addEventListener('click', () => {
+  if (!sb) return toast('서버에 연결해야 알릴 수 있어요');
+  if (needLogin()) return;
+  rptK = '낙석'; $('rptB').value = ''; $('rptSub').textContent = `${full(cur)} · ${byId(cur.m).name}`;
+  document.querySelectorAll('[data-rptk]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rptk === rptK));
+  $('rptDlg').showModal(); $('rptDlg').focus();
+});
+$('rptDlg').addEventListener('click', e => { const b = e.target.closest('[data-rptk]'); if (b) { rptK = b.dataset.rptk; document.querySelectorAll('[data-rptk]').forEach(x => x.setAttribute('aria-pressed', x === b)); } });
+$('rptSend').addEventListener('click', async () => {
+  const body = $('rptB').value.trim(); if (body.length < 4) return toast('무슨 일인지 조금만 더 적어 주세요'), $('rptB').focus();
+  const where = cur.z && !['암장', '릿지', '해벽'].includes(cur.z) ? cur.z : byId(cur.m).name;
+  const title = `${where} ${{낙석: '낙석', 사고: '사고', 통제: '통제 · 공사', 시설: '볼트 · 시설 문제', 기타: '주의'}[rptK]} 제보`.slice(0, 60);
+  const {error} = await sb.from('notices').insert({level: 'warn', approved: false, title, body: `[${full(cur)}] ${body}`.slice(0, 500), mountain: cur.m, zone: cur.z || null, ends: iso(addDay(today0, 7))});
+  if (error) return toast('보내지 못했어요. 잠시 뒤 다시 해 주세요');
+  $('rptDlg').close(); toast('고마워요. 관리자가 확인하면 공지로 올라가요');
+  if (isAdmin) { await loadNotices(); render(); }
+});
 // 앱으로 설치: 브라우저가 설치할 수 있다고 알려 오면 그 창을 띄운다. 아이폰은 알려 오지 않아서 방법을 글로 안내한다.
 let instEvt = null;
 navigator.serviceWorker?.register('sw.js').catch(() => {});
