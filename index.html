@@ -610,23 +610,11 @@ html.dark #mapc.km img{filter:invert(1) hue-rotate(180deg) brightness(.85) contr
 .ntrow small{text-align:left}.ntrow .ntl{margin-right:6px;font-size:.72rem;font-weight:800}
 
 
-/* 다음 일정 칩 효과 (시험 중): 주소에 ?chip=1~4 를 붙이면 그 효과로 바뀌고 이 휴대폰에 기억한다. ?chip=0 이면 끈다.
-   1 빛 지나가기 · 2 숨 쉬는 테두리 · 3 흐르는 노을빛 · 4 D-day 맥박 점 */
-.nextc .dday{display:none}
-html[data-chipfx] nav .nextc{position:relative;isolation:isolate;overflow:hidden}
-html[data-chipfx="1"] nav .nextc::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent 35%,color-mix(in srgb,var(--brand) 22%,transparent) 50%,transparent 65%);background-size:250% 100%;animation:fxSweep 4.8s cubic-bezier(.4,0,.2,1) infinite}
-@keyframes fxSweep{0%,55%{background-position:130% 0}100%{background-position:-30% 0}}
-html[data-chipfx="2"] nav .nextc{overflow:visible;animation:fxBreath 3.2s ease-in-out infinite}
-@keyframes fxBreath{0%,100%{box-shadow:0 8px 28px rgba(10,20,15,.14),0 0 0 1px var(--line),0 0 0 0 transparent}50%{box-shadow:0 8px 28px rgba(10,20,15,.14),0 0 0 1.5px color-mix(in srgb,var(--brand) 70%,transparent),0 0 18px 2px color-mix(in srgb,var(--brand) 28%,transparent)}}
-html[data-chipfx="3"] nav .nextc::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.9;background:linear-gradient(100deg,transparent 0%,var(--brand-soft) 25%,color-mix(in srgb,var(--brand) 16%,transparent) 45%,transparent 60%,var(--brand-soft) 80%,transparent 100%);background-size:300% 100%;animation:fxFlow 9s linear infinite}
+/* 다음 일정 칩: 바탕에 옅은 노을빛이 천천히 흘러 가만히 있어도 눈에 띄게 한다. 동작 줄이기를 켜면 멈춘다. */
+nav .nextc{position:relative;isolation:isolate;overflow:hidden}
+nav .nextc::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.9;background:linear-gradient(100deg,transparent 0%,var(--brand-soft) 25%,color-mix(in srgb,var(--brand) 16%,transparent) 45%,transparent 60%,var(--brand-soft) 80%,transparent 100%);background-size:300% 100%;animation:fxFlow 9s linear infinite}
 @keyframes fxFlow{to{background-position:-300% 0}}
-html[data-chipfx="4"] .nextc .dday{display:inline;margin-left:5px;font-style:normal}
-html[data-chipfx="4"] .nextc small{position:relative;padding-left:20px}
-html[data-chipfx="4"] .nextc small::before,html[data-chipfx="4"] .nextc small::after{content:"";position:absolute;left:8px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--brand)}
-html[data-chipfx="4"] .nextc.today small::before,html[data-chipfx="4"] .nextc.today small::after{background:var(--on-brand)}
-html[data-chipfx="4"] .nextc small::after{animation:fxPing 2.2s cubic-bezier(0,0,.2,1) infinite}
-@keyframes fxPing{0%{transform:scale(1);opacity:.75}70%,100%{transform:scale(3.2);opacity:0}}
-@media (prefers-reduced-motion:reduce){html[data-chipfx] nav .nextc,html[data-chipfx] nav .nextc::before,html[data-chipfx] .nextc small::after{animation:none}}
+@media (prefers-reduced-motion:reduce){nav .nextc::before{animation:none}}
 
 /* 로그인 창 (아래에서 올라오는 창) */
 dialog{border:0;border-radius:26px 26px 0 0;padding:28px 24px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:480px;margin:auto auto 0;color:var(--ink);background:var(--card)}
@@ -1598,7 +1586,7 @@ function render() {
     if (r) { const [, mo, dd] = r.date.split('-').map(Number), dt = new Date(+r.date.slice(0, 4), mo - 1, dd), name = fullOf(r.m, r.route);
       const today = r.date === iso(today0), go = `data-r="${r.m}/${r.route}" data-date="${r.date}"`;
       el.classList.toggle('today', today);
-      if (!today) el.innerHTML = `<button class="nxm" ${go} aria-label="다음 일정 ${mo}월 ${dd}일 ${name}. 눌러서 가는 팀 보기"><small>다음 일정<i class="dday">D-${fromToday(dt)}</i></small><span>${mo}/${dd}(${WD[dt.getDay()]}) ${name}</span></button>`;
+      if (!today) el.innerHTML = `<button class="nxm" ${go} aria-label="다음 일정 ${mo}월 ${dd}일 ${name}. 눌러서 가는 팀 보기"><small>다음 일정</small><span>${mo}/${dd}(${WD[dt.getDay()]}) ${name}</span></button>`;
       else { const i = dates.findIndex((_, k) => dkey(k) === r.date), t = (i < 0 ? null : routesOn(i).find(x => x.m === r.m && x.name === r.route))?.t || r.teams;   // 당일: 그날 이 길에 오는 팀 수까지
         const line = [r.start != null && clock(r.start) + ' 시작', `오늘 ${t}팀`, r.confirmed === false && '미정'].filter(Boolean).join(' · ');
         el.innerHTML = `<button class="nxm" ${go} aria-label="오늘 일정 ${name}, ${line}. 눌러서 가는 팀 보기"><small>오늘</small><span><b>${name}</b><em>${line}</em></span></button>`
@@ -2625,9 +2613,6 @@ for (const id of ['ntc', 'dNtc', 'rNtc']) $(id).addEventListener('click', e => {
 });
 for (const id of ['ntc', 'dNtc', 'rNtc']) $(id).addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-ntopen]')) { e.preventDefault(); e.target.click(); } });
 loadWx();
-// 다음 일정 칩 효과 고르기 (시험용): ?chip=1~4 / ?chip=0
-{ const q = new URLSearchParams(location.search).get('chip'); try { if (q != null) q === '0' ? localStorage.removeItem('chipfx') : localStorage.setItem('chipfx', q); } catch {}
-  let v = q; try { v = v ?? localStorage.getItem('chipfx'); } catch {} if (/^[1-4]$/.test(v || '')) document.documentElement.dataset.chipfx = v; }
 // 앱으로 설치: 브라우저가 설치할 수 있다고 알려 오면 그 창을 띄운다. 아이폰은 알려 오지 않아서 방법을 글로 안내한다.
 let instEvt = null;
 navigator.serviceWorker?.register('sw.js').catch(() => {});
