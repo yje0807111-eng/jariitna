@@ -543,6 +543,9 @@ html.dark #mapc .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightnes
 .maptop{position:absolute;left:14px;right:14px;top:calc(12px + env(safe-area-inset-top));z-index:500;display:flex;align-items:center;gap:10px;pointer-events:none}
 .maptop>*{pointer-events:auto}
 .maptop .ibtn{background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.mapme{position:absolute;right:2px;top:-56px;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.25)}.mapme.busy svg{animation:mespin 1s linear infinite}@keyframes mespin{to{transform:rotate(360deg)}}
+.medot{width:18px;height:18px;border-radius:50%;background:#3b82f6;border:3px solid #fff;box-shadow:0 0 0 7px rgba(59,130,246,.25),0 1px 4px rgba(0,0,0,.3)}
+.leaflet-marker-icon .medot{transform:translate(-50%,-50%)}
 .mapcap{padding:10px 14px;border-radius:99px;background:var(--card);font-weight:800;font-size:.83rem;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .pin{display:flex;align-items:center;gap:5px;transform:translate(-50%,-50%);width:max-content;padding:5px 9px 5px 6px;border-radius:99px;background:var(--card);color:var(--ink);font:800 .78rem/1 Pretendard Variable,Pretendard,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35);white-space:nowrap}
 .pin i{flex:none;min-width:18px;height:18px;padding:0 4px;border-radius:99px;display:grid;place-items:center;font-style:normal;font-size:.7rem;background:var(--hair);color:var(--ink)}
@@ -1120,7 +1123,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
   <div id="mapc"></div>
   <div class="maptop"><button class="ibtn" id="mapX" aria-label="지도 닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mapcap" id="mapCap"></span></div>
   <svg id="mapAim" hidden width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M22 4v12M22 28v12M4 22h12M28 22h12"/><circle cx="22" cy="22" r="2.5" fill="currentColor"/></svg>
-  <div id="mapSheet" hidden><div class="mgrab" id="mapGrab" aria-hidden="true"></div><div id="mapCard"></div></div>
+  <div id="mapSheet" hidden><button class="ibtn mapme" id="mapMe" aria-label="내 위치 근처 보기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><div class="mgrab" id="mapGrab" aria-hidden="true"></div><div id="mapCard"></div></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
 <a class="demobar" id="demoBar" href="./" hidden>예시 팀을 보여 주는 중 · 끄기</a>
@@ -2256,10 +2259,10 @@ function mapList() {
   const c = $('mapCard'); cardMode = 'list'; cardP = null; aim(false);
   if (mapKind === 'kakao' ? !kmap : !lmap) return;
   const W = $('mapc').clientWidth, bot = $('mapc').clientHeight - Math.min(sheetH, sheetStops()[1]) - 12;   // 아래 칸에 가린 핀은 세지 않는다 (칸을 높이 올려도 목록은 중간 높이 기준)
-  const vis = mapPs.filter(p => { const [x, y] = toPx(p.ll); return x >= 0 && x <= W && y >= 0 && y <= bot; }).sort((x, y) => y.t - x.t || y.n - x.n);
+  const vis = mapPs.filter(p => { const [x, y] = toPx(p.ll); return x >= 0 && x <= W && y >= 0 && y <= bot; }).sort(meLL ? (x, y) => kmDist(meLL, x.ll) - kmDist(meLL, y.ll) : (x, y) => y.t - x.t || y.n - x.n);   // 내 위치를 알면 가까운 순
   $('mapSheet').hidden = false; c.scrollTop = 0;
   c.innerHTML = `<p class="mlh">화면 안 ${vis.length}곳${vis.length > 40 ? '<small>팀 많은 40곳</small>' : ''}</p>`
-    + (vis.slice(0, 40).map(p => `<button class="mli" data-pk="${esc(p.key)}"><span><b>${p.name}</b><small>${[p.sub || p.m.area, (mapSrc.fv === 'm' ? '맞는 길 ' : '길 ') + p.n + '개'].filter(Boolean).join(' · ')}</small></span><em${p.t ? ' class="t"' : ''}>${p.t ? p.t + '팀' : '0팀'}</em></button>`).join('')
+    + (vis.slice(0, 40).map(p => `<button class="mli" data-pk="${esc(p.key)}"><span><b>${p.name}</b><small>${[meLL && fmtKm(kmDist(meLL, p.ll)), p.sub || p.m.area, (mapSrc.fv === 'm' ? '맞는 길 ' : '길 ') + p.n + '개'].filter(Boolean).join(' · ')}</small></span><em${p.t ? ' class="t"' : ''}>${p.t ? p.t + '팀' : '0팀'}</em></button>`).join('')
       || '<p class="cap" style="padding:8px 0 14px">이 화면엔 핀이 없어요. 지도를 움직이거나 줄여 보세요.</p>');
 }
 const mapIdle = () => { if (cardMode === 'list' && !$('mapv').hidden) mapList(); };
@@ -2362,9 +2365,23 @@ function repStart() {
   aimAt(p.ll, true);
 }
 // + 표시는 아래 카드에 가리지 않게 '카드 위 빈 자리'의 가운데에 둔다. aimAt: 그 + 아래로 좌표를 옮긴다 (zoom 이면 확대도).
+// 지도 '내 위치 근처': 내 자리에 파란 점을 찍고 반경 십여 km가 보이게 옮긴다. 목록은 가까운 순으로 바뀐다. 위치는 이 화면에서만 쓰고 어디에도 보내지 않는다.
+let meLL = null, meMk = null;
+const fmtKm = d => d < 1 ? Math.round(d * 1000) + 'm' : (d < 10 ? d.toFixed(1) : Math.round(d)) + 'km';
+function goMe() {
+  if (!navigator.geolocation) return toast('이 기기에선 내 위치를 쓸 수 없어요');
+  const b = $('mapMe'); b.classList.add('busy');
+  navigator.geolocation.getCurrentPosition(g => { b.classList.remove('busy'); if ($('mapv').hidden) return;
+    const ll = meLL = [g.coords.latitude, g.coords.longitude];
+    if (mapKind === 'kakao') { meMk?.setMap?.(null); meMk = new kakao.maps.CustomOverlay({map: kmap, position: new kakao.maps.LatLng(ll[0], ll[1]), content: '<div class="medot"></div>', zIndex: 3}); kmap.setLevel(9); }
+    else { meMk?.remove?.(); meMk = L.marker(ll, {interactive: false, icon: L.divIcon({className: '', iconSize: null, html: '<div class="medot"></div>'})}).addTo(lmap); lmap.setZoom(11, {animate: false}); }
+    document.querySelector('.pin.on')?.classList.remove('on'); centerAt(ll); mapList(); },
+    () => { b.classList.remove('busy'); toast('내 위치를 알 수 없어요. 위치 권한을 확인해 주세요'); }, {timeout: 10000, maximumAge: 60000});
+}
+$('mapMe').addEventListener('click', goMe);
 const aimY = (h = sheetH) => Math.max(60, ($('mapc').clientHeight - h - 12) / 2);
-function aimAt(ll, zoom) {
-  const a = $('mapAim'); aim(true); a.style.top = aimY() + 'px';
+function aimAt(ll, zoom) { const a = $('mapAim'); aim(true); a.style.top = aimY() + 'px'; centerAt(ll, zoom); }
+function centerAt(ll, zoom) {   // 아래 칸에 가리지 않게 보이는 자리 가운데에 놓는다
   const dy = $('mapc').clientHeight / 2 - aimY();
   if (mapKind === 'kakao') { if (zoom && kmap.getLevel() > 4) kmap.setLevel(4); kmap.setCenter(new kakao.maps.LatLng(ll[0], ll[1]));
     kmap.setCenter(kmap.getProjection().coordsFromContainerPoint(new kakao.maps.Point($('mapc').clientWidth / 2, $('mapc').clientHeight / 2 + dy))); }   // panBy 는 움직이며 가서 + 자리가 잠깐 어긋난다 → 바로 놓는다
