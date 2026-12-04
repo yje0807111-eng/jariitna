@@ -14,6 +14,14 @@
 <link rel="preload" href="img/intro.jpg" as="image">
 <link rel="preload" href="font/paperlogy-intro.woff2" as="font" type="font/woff2" crossorigin>
 <title>자리있나</title>
+<script>
+// 첫 그림부터 저장된 밝기 · 글자 크기로 그린다 (맨 아래에서 바꾸면 한 번 번쩍인다).
+// 카카오 로그인에서 돌아온 직후(?code=)에는 내 일정까지 받을 때까지 화면을 감췄다가 부드럽게 보여 준다. 4초가 지나면 그냥 보여 준다.
+(() => { const h = document.documentElement, ls = localStorage;
+  h.classList.toggle('dark', (ls.getItem('dark') ?? 'true') === 'true'); h.classList.toggle('big', ls.getItem('big') === 'true');
+  if (/[?&]code=/.test(location.search)) { h.classList.add('auth'); setTimeout(() => h.classList.remove('auth'), 4000); }
+  addEventListener('pageshow', e => e.persisted && h.classList.remove('auth')); })();   // 카카오에서 뒤로 왔을 때
+</script>
 <style>
 :root{
   /* 밝은 화면: 새하얀 색 대신 따뜻한 종이 빛(미색). 카드도 순백이 아니라 한 단계 밝은 미색. */
@@ -76,7 +84,7 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic
 button,input{font:inherit;color:inherit;border:0;background:none}
 button{cursor:pointer}
 [hidden]{display:none!important}
-.app{position:relative;z-index:1;max-width:480px;margin:0 auto;min-height:100dvh;padding:0 20px calc(110px + env(safe-area-inset-bottom))}
+.app{transition:opacity .35s ease;position:relative;z-index:1;max-width:480px;margin:0 auto;min-height:100dvh;padding:0 20px calc(110px + env(safe-area-inset-bottom))}
 
 header{display:flex;align-items:center;justify-content:space-between;padding:18px 0 6px}
 /* 인트로: 늘 어두운 새벽 그림 위 (화면 밝기 설정과 상관없이) */
@@ -160,15 +168,27 @@ html:not(.dark) .dmore .b-ok{background:#8FE3BD} html:not(.dark) .dmore .b-mid{b
 
 .card{background:var(--card);border-radius:var(--r);padding:24px;margin-top:14px}
 h2{font-size:1.11rem;font-weight:800;letter-spacing:-.03em}
-.hot{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:0 14px;margin-top:4px;border-radius:18px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;text-align:left}
+.hot{display:flex;flex-wrap:wrap;align-items:center;width:100%;min-height:50px;padding:0 4px 0 14px;margin-top:4px;border-radius:18px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;text-align:left}
 .hot[hidden]{display:none}
-.hot>small{flex:none;font-size:.72rem;font-weight:800;color:var(--brand);background:var(--brand-soft);padding:4px 9px;border-radius:99px}
+.hotm{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:50px;text-align:left}
+.hotm>small{flex:none;font-size:.72rem;font-weight:800;color:var(--brand);background:var(--brand-soft);padding:4px 9px;border-radius:99px}
 .hot .hr{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-weight:800;font-size:1rem}
 .hot .hr b{flex:none;color:var(--brand)}
 .hot .hr span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hot .hr em{flex:none;font-style:normal;font-size:.72rem;font-weight:700;color:var(--sub)}
-.hot::after{content:"›";color:var(--ph);font-size:1.11rem;font-weight:700}
+.hotx{flex:none;width:42px;height:42px;display:grid;place-items:center}
+.hotx::before{content:"";width:8px;height:8px;border:solid var(--sub);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .25s}
+.hot.open .hotx::before{transform:translateY(2px) rotate(-135deg)}
+.hotl{flex-basis:100%;display:grid;grid-template-rows:0fr;transition:grid-template-rows .34s cubic-bezier(.2,.8,.2,1)}
+.hotl>div{min-height:0;overflow:hidden;display:grid;padding-right:10px}
+.hotl>div::after{content:"";height:8px}
+.hot.open .hotl{grid-template-rows:1fr}
+.hotl .hr{min-height:40px;text-align:left;box-shadow:inset 0 1px 0 var(--line);opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .2s}
+.hot.open .hotl .hr{opacity:1;transform:none;transition:opacity .3s calc(.04s*var(--i) + .06s),transform .3s cubic-bezier(.2,.8,.2,1) calc(.04s*var(--i) + .06s)}
+.hotm .hr{transition:opacity .2s}
+.hot.open .hotm .hr{opacity:0;pointer-events:none}
 .hot+.days{margin-top:14px}
+html.big .hot .hr em{display:none}
 .sec{display:flex;align-items:center;justify-content:space-between;margin:30px 2px 0;min-height:44px}
 .sec button{color:var(--sub);font-size:.83rem;font-weight:500;min-height:44px;padding:0 4px}
 
@@ -340,7 +360,7 @@ a.route{color:inherit;text-decoration:none}
 #vDetail .hero-card .art,#vDetail .hero-card .art.photo{grid-row:1/3;width:76px;height:76px;border-radius:18px;overflow:hidden;background-size:cover!important}
 #vDetail .hero-card .art.photo::after{display:none}
 #vDetail .hero-card .art.photo+.hc-body{margin-top:0}
-#vDetail #dMeta{grid-column:2;align-self:end;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vDetail #dMeta{grid-column:2;align-self:end}
 #vDetail #dName{grid-column:2;align-self:start;font-size:1.11rem;line-height:1.25}
 #vDetail #dInfo{grid-column:1/-1;margin-top:14px;padding-top:12px;display:grid;grid-template-columns:1fr 1.45fr 1.15fr;gap:0;text-align:center}
 #vDetail #dInfo div+div{border-left:1px solid var(--line)}
@@ -627,7 +647,12 @@ header.stick{padding-top:10px;padding-bottom:8px}
 .fhead .days{margin-top:4px}
 .fhead .fbar{display:block;margin:14px 0 0}
 .fscroll{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.fgrid{display:grid;grid-template-columns:1fr 1fr 1fr auto auto;gap:6px;align-items:stretch}
+.fgrid{display:flex;gap:6px;align-items:stretch}
+.fsc{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
+.fsc .cfc{flex:1 0 auto}
+.fmap{flex:none;align-self:flex-start;height:42px}
+.rhl{display:flex;align-items:center;gap:10px}
+.frst[hidden]{display:none}
 .fgrid .cfc{background:var(--glass);box-shadow:inset 0 0 0 1px var(--line)}
 .fgrid .cfc[aria-pressed=true]{background:var(--brand-soft);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--brand) 45%,transparent)}
 .frst{padding:0 6px;font-size:.83rem;font-weight:700;color:var(--sub);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
@@ -785,6 +810,7 @@ main.in-fwd .hero-card .art.photo,main.in-back .hero-card .art.photo{animation:k
 /* 아래 탭: 지금 탭 표시가 옆으로 미끄러지고, 탭이 없는 화면에서는 아래로 내려감 */
 nav{transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s}
 nav.off{transform:translateY(130%);opacity:0}
+html.auth .app,html.auth nav{opacity:0}
 nav.off .in{pointer-events:none}
 nav .in{position:relative}
 nav .in::before{content:"";position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 24px) / 4);border-radius:18px;background:var(--dim);
@@ -821,8 +847,8 @@ nav .nextc.today button.nxm{min-height:62px}
 .nxm span em{display:block;font-style:normal;font-size:.83rem;font-weight:500;color:var(--sub)}
 nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;background:var(--brand);color:var(--on-brand);font-size:.83rem;font-weight:800}
 .app:has(~nav .nextc:not([hidden])){padding-bottom:calc(166px + env(safe-area-inset-bottom))}
-.fgrid .cfc{justify-content:center;min-height:42px;padding:7px 22px 7px 10px}
-.fgrid .cfc::after{right:9px}
+.fgrid .cfc{justify-content:center;min-height:42px;padding:7px 26px 7px 12px}
+.fgrid .cfc::after{right:11px}
 .fgrid .cfc:not([aria-pressed=true]) span{font-weight:700;color:var(--sub)}
 .pitch{background:none;border-radius:0;padding:0 2px;margin:0}
 .pitch+.pitch{border-top:1px solid var(--line)}
@@ -868,7 +894,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
     </header>
 
     <!-- 요즘 인기: 앞으로 2주 동안 팀이 가장 많은 길 다섯 곳이 한 줄씩 돌아가며 나온다. 누르면 그 길 정보로 -->
-    <button class="hot" id="hot" hidden></button>
+    <div class="hot" id="hot" hidden></div>
 
     <div class="days" role="group" aria-label="날짜 선택"></div>
 
@@ -948,7 +974,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
     </div>
 
     <div class="blk">
-      <div class="rhead"><span class="cap" id="mtTitle"></span><button class="sortb" id="fSortBtn" data-sheet="fs"></button></div>
+      <div class="rhead"><span class="rhl"><span class="cap" id="mtTitle"></span><button class="frst" id="fClear" hidden>조건 지우기</button></span><button class="sortb" id="fSortBtn" data-sheet="fs"></button></div>
       <section class="card routes" id="mtList"></section>
     </div>
   </main>
@@ -1299,16 +1325,19 @@ crews.forEach(c => { c.level = OLDLV[c.level] || c.level || '5.9 이하'; c.star
 const crewLine = c => `${c.people}명 · ${c.teams}팀 · ${teamLine(c)}`;
 const keepCrew = r => { const c = {name: r.name || '우리 팀', people: r.people, teams: r.teams, level: r.level, start: r.start, newbie: !!r.newbie, edu: !!r.edu};
   crews = [c, ...crews.filter(x => x.name !== c.name)].slice(0, 3); save('crews', crews); };
-let hotList = [], hotI = 0;                                    // 홈 '요즘 인기': 길 다섯 곳과 지금 보여 주는 순서
+let hotList = [], hotI = 0, hotOpen = false;                                    // 홈 '요즘 인기': 길 다섯 곳과 지금 보여 주는 순서
 function drawHot(next) {
   const el = $('hot'); el.hidden = !hotList.length; if (!hotList.length) return;
   if (next) hotI++; hotI %= hotList.length;
   const [k, t] = hotList[hotI], [m, ...n] = k.split('/');
-  el.dataset.r = k;
-  el.innerHTML = `<small>요즘 인기</small><span class="hr"><b>${hotI + 1}</b><span>${fullOf(m, n.join('/'))}</span><em>2주간 ${t}팀</em></span>`;
-  if (next && !still) el.lastElementChild.animate([{opacity: 0, transform: 'translateY(14px)'}, {opacity: 1, transform: 'none'}], {duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)'});
+  const row = (k, t, i) => { const [m, ...n] = k.split('/'); return `<b>${i + 1}</b><span>${fullOf(m, n.join('/'))}</span><em>2주간 ${t}팀</em>`; };
+  el.classList.toggle('open', hotOpen);
+  el.innerHTML = `<button class="hotm" data-r="${k}"><small>요즘 인기</small><span class="hr">${row(k, t, hotI)}</span></button>`
+    + `<button class="hotx" id="hotX" aria-label="${hotOpen ? '접기' : '펼치기'}" aria-expanded="${hotOpen}"></button>`
+    + `<div class="hotl"${hotOpen ? '' : ' inert'}><div>${hotList.map(([k, t], i) => `<button class="hr" data-r="${k}" style="--i:${i}">${row(k, t, i)}</button>`).join('')}</div></div>`;
+  if (next && !still) el.querySelector('.hotm .hr').animate([{opacity: 0, transform: 'translateY(14px)'}, {opacity: 1, transform: 'none'}], {duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)'});
 }
-setInterval(() => { if (!$('vHome').hidden && hotList.length > 1 && !document.hidden && !document.querySelector('dialog[open]')) drawHot(true); }, 3200);
+setInterval(() => { if (!$('vHome').hidden && hotList.length > 1 && !hotOpen && !document.hidden && !document.querySelector('dialog[open]')) drawHot(true); }, 3200);
 let mineOpen = false;                                          // 등록 관리: 내 등록을 여섯 건 넘게 펼쳤는지
 let pend = null;                                               // 팀을 고르는 창을 띄운 길
 const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -1646,8 +1675,9 @@ function render() {
     // 조건 단추들은 넘치면 옆으로 밀고, 초기화는 늘 오른쪽 끝에 보인다
     const lab = (k, of = x => x) => F[k].length ? of(F[k][0]) + (F[k].length > 1 ? ` 외 ${F[k].length - 1}` : '') : '';      // 고른 것이 여럿이면 '강원 외 1'
     const fcell = (k, name, val) => `<button class="cfc" data-sheet="${k}" aria-pressed="${!!val}" aria-label="${name} ${val || '전체'}"><span>${val || name}</span></button>`;
-    $('fbar').innerHTML = `<div class="fgrid">` + fcell('fg', '난이도', lab('fg', x => GR[x][0])) + fcell('fl', '길이', lab('fl', x => GL[x][0])) + fcell('fh', '소요시간', lab('fh', x => GH[x][0])) + `<button class="fmap" id="mapBtn" aria-label="지도로 보기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button>`
-      + (anyF() ? `<button class="frst" id="fReset" aria-label="조건 초기화">초기화</button>` : '') + `</div>`;   // 지역 · 산 · 길은 위 날짜 칸의 달력에서 고른다
+    $('fbar').innerHTML = `<div class="fgrid"><div class="fsc">` + fcell('fg', '난이도', lab('fg', x => GR[x][0])) + fcell('fl', '길이', lab('fl', x => GL[x][0])) + fcell('fh', '소요시간', lab('fh', x => GH[x][0])) + `</div><button class="fmap" id="mapBtn" aria-label="지도로 보기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button>`
+      + `</div>`;
+    $('fClear').hidden = !anyF();   // 지역 · 산 · 길은 위 날짜 칸의 달력에서 고른다
     $('fSortBtn').textContent = sortName(fs);
     const region = regionOf, kind = kindOf;
     const none = what => `<div class="empty">조건에 맞는 ${what} 없어요${anyF() || fq ? `<button class="chip" id="fReset">조건 지우기</button>` : ''}</div>`;
@@ -2072,9 +2102,11 @@ document.addEventListener('click', async e => {
     if (instEvt) { instEvt.prompt(); return; }
     return toast(/iPhone|iPad/.test(navigator.userAgent) ? '아래 공유 단추 → 홈 화면에 추가를 눌러 주세요' : '브라우저 메뉴(⋮) → 홈 화면에 추가 또는 앱 설치를 눌러 주세요'); }
   if (hit('#fMoreBtn')) { fmax += 60; return render(); }
+  if (el = hit('#hotX')) { hotOpen = !hotOpen; $('hot').classList.toggle('open', hotOpen); $('hot').querySelector('.hotl').inert = !hotOpen;
+    el.ariaExpanded = hotOpen; el.ariaLabel = hotOpen ? '접기' : '펼치기'; return; }
   if (hit('#mapBtn')) return openMap();
   if (hit('#mlistMore')) { mapSrc = {fv: 'r', hit: routesOn(sel), ms: []}; mapFocus = null; return openMap(); }   // 홈 '산 전체 보기'는 지도로
-  if (hit('#fReset')) { for (const k in F) F[k] = []; csFromF(); fq = ''; $('fq').value = ''; $('fhead').classList.remove('q'); return render(); }
+  if (hit('#fReset, #fClear')) { for (const k in F) F[k] = []; csFromF(); fq = ''; $('fq').value = ''; $('fhead').classList.remove('q'); return render(); }
   // 제목 줄의 돋보기: 그 자리에서 검색칸이 펼쳐진다. 취소: 검색어를 지우고 닫는다. (산 찾기 · 등록 함께)
   if (el = hit('.sbtn')) { const h = el.closest('.fhead'); h.classList.add('q'); return h.querySelector('input').focus(); }
   if (el = hit('.scancel')) { const h = el.closest('.fhead'), i = h.querySelector('input'); h.classList.remove('q'); i.blur(); i.value = ''; return i.dispatchEvent(new Event('input')); }
@@ -2099,6 +2131,8 @@ document.addEventListener('click', async e => {
     $('teamName').value = r.name || ''; editing = r; return location.hash = 'reg'; }
   if (el = hit('[data-big]')) { const on = el.dataset.big === '1'; document.documentElement.classList.toggle('big', on); save('big', on); render(); return pop(`[data-big="${el.dataset.big}"]`); }
   if (el = hit('[data-dark]')) return setTheme(el.dataset.dark === '1');
+  if (hit('.kakao')) { $('login').close(); document.documentElement.classList.add('auth');   // 카카오로 넘어가기 전에 화면을 살며시 감춘다
+    setTimeout(() => document.documentElement.classList.remove('auth'), 4000); }
   if (hit('.kakao')) return sb.auth.signInWithOAuth({provider: 'kakao', options: {redirectTo: location.origin + location.pathname,
     queryParams: {scope: 'profile_nickname profile_image'}}}); // 이메일 동의는 비즈 앱만 가능해 요청에서 뺀다
   if (hit('#logoutGo')) { await sb.auth.signOut(); return toast('로그아웃했어요'); }
@@ -2178,7 +2212,8 @@ const ramblrTrip = r => {
   const fb = `${named ? r.z.replace(/ ?\d+구역| OB슬랩/g, '') : place} ${r.z === '릿지' ? '릿지' : '암벽'}`;
   const key = r.m + '/' + r.name, c = Object.entries(t?.c || {}).find(([, ks]) => ks.includes(key))?.[0];
   const [q, k] = t?.a.includes(key) ? [`${place} ${r.name}`, '길'] : t?.b.includes(fb) ? [fb, '바위'] : c ? [c, c === r.name ? '길' : '바위'] : [];
-  return q && [k, `https://www.ramblr.com/web/explore#h=1&text_srch=${encodeURIComponent(q)}&sort=1&zoom=2&center=0,0&page=1&mode=0`]; };
+  return q && [k, (/Mobi|Android/.test(navigator.userAgent) ? `https://www.ramblr.com/mobile/explore?search=${encodeURIComponent(q)}`   // 휴대폰용 화면. 램블러 앱이 있으면 그 화면 위 '앱으로 보기'로 열린다
+    : `https://www.ramblr.com/web/explore#h=1&text_srch=${encodeURIComponent(q)}&sort=1&zoom=2&center=0,0&page=1&mode=0`)]; };
 const kmDist = (a, b) => Math.hypot((a[0] - b[0]) * 111, (a[1] - b[1]) * 89);   // 대략 km
 const kmFind = () => kmLoad ||= Promise.race([new Promise(r => setTimeout(r, 4000)),   // 늦으면 기다리지 않고 원래 위치로
   Promise.all(Object.entries(window.GEO?.q || {}).map(([k, q]) => new Promise(ok => new kakao.maps.services.Places().keywordSearch(q, (d, st) => {
@@ -2401,12 +2436,12 @@ function setTheme(on) {
 }
 // 고른 단추가 살짝 튀어 오르며 '눌렸다'는 것을 알려 준다. 화면을 다시 그린 뒤에 부른다.
 const pop = q => { if (!still) document.querySelectorAll(q).forEach(e => e.animate([{transform: 'scale(.92)'}, {transform: 'scale(1.05)'}, {transform: 'scale(1)'}], {duration: 260, easing: 'ease-out'})); };
-document.documentElement.classList.toggle('big', localStorage.getItem('big') === 'true');
-// 고른 적이 없으면 어두운 화면('새벽 능선')으로 연다.
-document.documentElement.classList.toggle('dark', (localStorage.getItem('dark') ?? 'true') === 'true');
 if (sb) {
   // 콜백 안에서 바로 서버를 부르면 멈출 수 있어 한 박자 뒤에 부른다.
-  sb.auth.onAuthStateChange((_e, s) => { user = s?.user || null; setTimeout(load, 0); });
+  // 같은 사람의 알림(토큰 새로 받기 · 로그인 직후 두 번 오는 알림)은 다시 받지 않는다. 화면이 두 번 바뀌어 튀지 않게.
+  let authUid;
+  sb.auth.onAuthStateChange((_e, s) => { user = s?.user || null; if ((user?.id || '') === authUid) return; authUid = user?.id || '';
+    setTimeout(() => load().finally(() => document.documentElement.classList.remove('auth')), 0); });
   document.addEventListener('visibilitychange', () => document.hidden || load()); // 앱으로 돌아오면 새로 받는다
   if (new URLSearchParams(location.search).get('error')) setTimeout(() => toast('카카오 로그인이 안 됐어요. 다시 눌러 주세요'), 300);
 }
