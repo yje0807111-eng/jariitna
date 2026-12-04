@@ -471,7 +471,7 @@ html.big #vDetail #dInfo b{white-space:normal}
 .tags i.wn{background:var(--full-bg);color:var(--full)}
 .tags i.g{background:color-mix(in srgb,var(--t) 18%,transparent);color:var(--t)}
 .topo .bn{font-size:11px;font-weight:800;fill:var(--ink)}
-.origbtn{display:flex;align-items:center;justify-content:center;min-height:54px;margin-bottom:10px;border-radius:18px;background:var(--brand-soft);color:var(--brand);font-weight:800;font-size:1rem;text-decoration:none}
+.origbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;margin-bottom:10px;border-radius:18px;background:var(--brand-soft);color:var(--brand);font-weight:800;font-size:1rem;text-decoration:none}
 button.origbtn{width:100%;gap:8px;font-size:1rem}
 .xl{display:flex;gap:8px}.xl a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);color:var(--sub);font-weight:700;font-size:.83rem;text-decoration:none}.xl a:active{background:var(--bg)}
 .repask{width:100%;min-height:44px;margin-top:8px;border-radius:12px;background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--sub);font-weight:700;font-size:.83rem}.lg{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;margin-top:8px;padding:12px 14px;border-radius:12px;background:var(--bg);font-size:.83rem;font-weight:700;color:var(--sub)}
@@ -1810,11 +1810,11 @@ function renderMore(r) {
   // 다녀온 사람들의 GPS 기록(렘블러)이 있으면 가는 길 맨 위에 큰 단추로: 들머리 · 어프로치 · 바위 위치를 지도 선으로 볼 수 있다.
   // 렘블러 기록이 없으면 theCrag(암장 · 길 정보 사이트, 한국 안에서 검색)와 유튜브 등반 영상 검색으로.
   const rt = ramblrTrip(r), rq = encodeURIComponent(`${r.mt.name.replace(/\(.*?\)/g, '').split(/ · | /)[0]}${/^(암장|릿지|해벽)$/.test(r.z) ? '' : ' ' + r.z} ${r.name}`);
-  // 차례: 가는 길 단계 → 지도(앱 지도에서 핀 · 카카오맵 길찾기) → 다른 곳에서 보기(작은 테두리 단추) → 출처.
+  // 차례: 가는 길 단계 → 큰 단추(램블러 기록, 없으면 지도) → 작은 테두리 단추(지도 · theCrag · 유튜브) → 출처. 지도는 휴대폰의 네이버 → 카카오 지도 앱으로 연다.
   const ext = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t} ↗</a>`;
   const way = (a ? `<ol class="steps">${a.steps.map(x => `<li>${x}</li>`).join('')}</ol>` : `<p class="cap" style="margin-bottom:12px">가는 길 자료가 아직 없어요.</p>`)
-    + `<button class="origbtn" data-mapgo><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>지도에서 보기 · 길찾기</button>`
-    + `<div class="xl">${rt ? ext(rt[1], '램블러로 보기') : ext(`https://www.thecrag.com/en/climbing/south-korea/search?S=${rq}`, 'theCrag')}${ext(`https://www.youtube.com/results?search_query=${rq}%20%EC%95%94%EB%B2%BD`, '유튜브 영상')}</div>`
+    + (rt ? `<a class="origbtn" href="${rt[1]}" target="_blank" rel="noopener">램블러로 보기 ↗</a>` : `<button class="origbtn" data-navmap><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>지도에서 보기 · 길찾기</button>`)
+    + `<div class="xl">${rt ? '<a href="#" data-navmap>지도에서 보기 ↗</a>' : ext(`https://www.thecrag.com/en/climbing/south-korea/search?S=${rq}`, 'theCrag')}${ext(`https://www.youtube.com/results?search_query=${rq}%20%EC%95%94%EB%B2%BD`, '유튜브 영상')}</div>`
     + ((window.GEO?.a || []).includes(r.m) ? `<button class="repask" data-repgo>정확한 위치를 아시나요? 알려 주기</button>` : '')   // 핀이 대략적인 자리인 산만
     + (a ? srcOf(a.src) : '');
 
@@ -2078,7 +2078,8 @@ document.addEventListener('click', async e => {
   if (el = hit('[data-crew]')) { $('sheet').close(); return el.dataset.crew === 'new' ? openReg(pend.m, pend.name) : crewReg(crews[+el.dataset.crew]); }
   if (el = hit('[data-crewpick]')) { const c = crews[+el.dataset.crewpick]; f = {...f, people: c.people, teams: c.teams, level: c.level, start: c.start, newbie: c.newbie, edu: c.edu}; $('teamName').value = c.name === '우리 팀' ? '' : c.name; render(); return pop(`[data-crewpick="${el.dataset.crewpick}"]`); }
   if (hit('[data-repgo]')) mapRep = true;
-  if (hit('[data-mapgo],[data-repgo]')) { mapSrc = {fv: 'r', hit: routesOn(sel).filter(x => x.m === cur.m), ms: []}; mapFocus = cur.m + '/' + cur.z; return openMap(); }
+  if (hit('[data-navmap]')) { e.preventDefault(); return navMap(cur); }
+  if (hit('[data-repgo]')) { mapSrc = {fv: 'r', hit: routesOn(sel).filter(x => x.m === cur.m), ms: []}; mapFocus = cur.m + '/' + cur.z; return openMap(); }
   // 위치 제보 승인 · 삭제 (관리자). 승인하면 바로 지도 핀이 그 자리로 간다.
   if (el = hit('[data-repyes],[data-repno]')) { const yes = 'repyes' in el.dataset, id = +(el.dataset.repyes || el.dataset.repno), x = reps.find(r => r.id === id);
     if (!yes && !confirm('이 제보를 지울까요? 되돌릴 수 없어요')) return;
@@ -2214,6 +2215,25 @@ const ramblrTrip = r => {
   const [q, k] = t?.a.includes(key) ? [`${place} ${r.name}`, '길'] : t?.b.includes(fb) ? [fb, '바위'] : c ? [c, c === r.name ? '길' : '바위'] : [];
   return q && [k, (/Mobi|Android/.test(navigator.userAgent) ? `https://www.ramblr.com/mobile/explore?search=${encodeURIComponent(q)}`   // 휴대폰용 화면. 램블러 앱이 있으면 그 화면 위 '앱으로 보기'로 열린다
     : `https://www.ramblr.com/web/explore#h=1&text_srch=${encodeURIComponent(q)}&sort=1&zoom=2&center=0,0&page=1&mode=0`)]; };
+// 길 화면 '지도에서 보기': 휴대폰이면 네이버 지도 앱 → 없으면 카카오맵 앱 → 둘 다 없으면 네이버 지도 설치를 묻는다. 컴퓨터는 네이버 지도 웹.
+// 앱이 열렸는지는 이 화면이 가려졌는지(visibilitychange)로 안다. 위치가 대략적인 산은 좌표 대신 이름으로 찾는다.
+function navMap(r) {
+  const G = window.GEO || {m: {}, z: {}}, zk = r.m + '/' + r.z, rough = (G.a || []).includes(r.m) && !KM.has(r.m) && !RP.has(r.m);
+  const ll = RP.get(zk) || KM.get(zk) || G.z[zk] || (!rough && (RP.get(r.m) || KM.get(r.m) || G.m[r.m]));
+  const mt = r.mt.name.replace(/\(.*?\)/g, '').split(/ · | /)[0], name = /^(암장|릿지|해벽)$/.test(r.z) ? mt : `${mt} ${r.z}`, q = encodeURIComponent(name);
+  const web = `https://map.naver.com/p/search/${q}`, ios = /iPhone|iPad/.test(navigator.userAgent);
+  if (!/Android|iPhone|iPad/.test(navigator.userAgent)) return void open(web, '_blank', 'noopener');
+  const apps = ll ? [`nmap://place?lat=${ll[0]}&lng=${ll[1]}&name=${q}&appname=${location.hostname}`, `kakaomap://look?p=${ll[0]},${ll[1]}`]
+    : [`nmap://search?query=${q}&appname=${location.hostname}`, `kakaomap://search?q=${q}`];
+  let gone = false; const seen = () => { if (document.hidden) gone = true; };
+  document.addEventListener('visibilitychange', seen);
+  const tryApp = i => { if (gone) return document.removeEventListener('visibilitychange', seen);
+    if (i < apps.length) { location.href = apps[i]; return setTimeout(() => tryApp(i + 1), 1500); }
+    document.removeEventListener('visibilitychange', seen);
+    if (confirm('네이버 지도 앱이 없어요. 설치할까요?\n(취소하면 웹에서 열어요)')) location.href = ios ? 'https://apps.apple.com/app/id311867728' : 'market://details?id=com.nhn.android.nmap';
+    else open(web, '_blank', 'noopener'); };
+  tryApp(0);
+}
 const kmDist = (a, b) => Math.hypot((a[0] - b[0]) * 111, (a[1] - b[1]) * 89);   // 대략 km
 const kmFind = () => kmLoad ||= Promise.race([new Promise(r => setTimeout(r, 4000)),   // 늦으면 기다리지 않고 원래 위치로
   Promise.all(Object.entries(window.GEO?.q || {}).map(([k, q]) => new Promise(ok => new kakao.maps.services.Places().keywordSearch(q, (d, st) => {
