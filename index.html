@@ -32,7 +32,7 @@
   --sky:linear-gradient(180deg,#C6D3DB 0%,#D6DCDB 20%,#E3DACD 31%,#EBD3BC 39.5%,#E4E1D8 41%,#E9E5DC 100%);
   --r2:#AEBDC6; --r1:#C0C8C2; --sun:.7; --mist:1; --sh0:rgba(233,229,220,.25); --sh1:rgba(233,229,220,.5); --sh2:rgba(233,229,220,.86); --nav:rgba(244,241,233,.93); --art-end:#E6E2D8;
   --inv-bg:#1E2622; --inv-fg:#F4F1E9; --inv-sub:#B4BDB7; --on-brand:#FFF7EE;
-  --r:18px; --rain:#2F6EA8; --rain-bg:#D6E2EC;
+  --r:18px;
 }
 /* 다크 화면: 색 이름은 그대로 두고 값만 바꾼다 */
 html.dark{
@@ -41,7 +41,7 @@ html.dark{
   --brand:#FFB86B; --brand-soft:rgba(255,184,107,.14);
   --ok:#8FE3BD; --ok-bg:rgba(122,220,170,.14); --mid:#FFD27A; --mid-bg:rgba(255,200,100,.14); --full:#FF8A7E; --full-bg:rgba(255,120,110,.16);
   --press:#232D29; --hair:rgba(255,255,255,.16); --ph:#7F8A85; --dim:rgba(255,255,255,.08); --out:#020403; --nav:rgba(14,20,18,.78); --art-end:#161E1B;
-  --inv-bg:#F3F1EC; --inv-fg:#101816; --inv-sub:#5B6762; --on-brand:#2A1A08; --rain:#8EC3F2; --rain-bg:rgba(120,180,240,.15);
+  --inv-bg:#F3F1EC; --inv-fg:#101816; --inv-sub:#5B6762; --on-brand:#2A1A08;
   --sky:linear-gradient(180deg,#04060B 0%,#08101A 20%,#141624 31%,#3B2A2A 39.5%,#0A100E 41%,#070A09 100%);
   --r2:#1A2530; --r1:#0B110F; --sun:.5; --mist:.6; --sh0:rgba(7,10,9,.5); --sh1:rgba(7,10,9,.62); --sh2:rgba(7,10,9,.86);
 }
@@ -580,61 +580,6 @@ html.dark #mapc.km img{filter:invert(1) hue-rotate(180deg) brightness(.85) contr
 #mapAim[hidden]{display:none}
 .leaflet-control-attribution{font-size:9px!important}
 
-
-/* 공지 칸: 긴급(빨강) · 주의(주황) · 비 예보(파랑) · 알림(회색). 누르면 내용이 펼쳐진다 */
-.ntc{display:flex;flex-direction:column;gap:12px;margin:6px 0 4px}
-.ntc[hidden]{display:none}
-#dNtc,#rNtc{margin:4px 0 10px}
-.nt{--c:var(--sub);position:relative;display:flex;align-items:flex-start;gap:10px;padding:2px 0 2px 4px;text-align:left;cursor:pointer}
-.nt-urgent{--c:var(--full)}
-.nt-warn{--c:var(--mid)}
-.nt-rain,.nt-snow,.nt-cold{--c:var(--rain)}
-.nt-wind{--c:var(--mid)}
-.nt-heat{--c:var(--full)}
-/* 칸 없이 배경 위에 글만. 앞의 점이 공지 색으로 퍼지듯 깜박인다 (동작 줄이기면 멈춤) */
-.nt .ndot{position:relative;flex:none;width:9px;height:9px;margin-top:.55em;border-radius:50%;background:var(--c)}
-.nt .ndot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--c);animation:ntPing 2.4s cubic-bezier(0,0,.2,1) infinite}
-.nt:nth-child(2n) .ndot::after{animation-delay:-1.2s}
-@keyframes ntPing{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(3);opacity:0}}
-@media (prefers-reduced-motion:reduce){.nt .ndot::after{animation:none;opacity:0}}
-.nt .ntl{margin-right:6px;font-weight:800;color:var(--c)}
-.nt .ntb{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.nt .ntb b{font-weight:800;line-height:1.35}
-.nt .ntd{font-size:.89rem;font-weight:500;color:var(--sub);line-height:1.45;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-.nt.open .ntd{-webkit-line-clamp:unset;display:block}
-.nt small{font-size:.75rem;font-weight:600;color:var(--ph)}
-.nt .ntgo{align-self:flex-start;margin-top:4px;padding:6px 10px;border-radius:10px;font-size:.8rem;font-weight:800;color:var(--ink);background:var(--dim)}
-.nt:not(.open) .ntgo{display:none}
-.nt .ntx{flex:none;width:36px;height:36px;margin:-6px -2px -6px 0;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;color:var(--ph)}
-.ntmore{align-self:flex-start;margin-left:14px;min-height:36px;padding:0 6px;font-size:.83rem;font-weight:700;color:var(--sub)}
-.ntlv{margin-top:16px}.ntlv button{flex:1}
-#ntcDlg textarea.field{height:auto;padding:14px 16px;resize:vertical;line-height:1.5}
-#ntcDlg select.field{appearance:auto}
-#ntcDlg textarea.field,#ntcDlg select.field{font:inherit;font-weight:500;border:0;color:var(--ink)}
-#ntc .nt:not(.open) small{display:none}
-.ntend{display:block;margin-top:14px;font-size:.83rem;font-weight:700;color:var(--sub)}.ntend .field{margin-top:6px}
-#ntcDlg .ntsave{background:var(--brand);color:var(--on-brand)}
-.ntrow small{text-align:left}.ntrow .ntl{margin-right:6px;font-size:.72rem;font-weight:800}
-
-
-/* 다음 일정 칩: 바탕에 옅은 노을빛이 천천히 흘러 가만히 있어도 눈에 띄게 한다. 동작 줄이기를 켜면 멈춘다. */
-nav .nextc{position:relative;isolation:isolate;overflow:hidden}
-nav .nextc::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.9;background:linear-gradient(100deg,transparent 0%,var(--brand-soft) 25%,color-mix(in srgb,var(--brand) 16%,transparent) 45%,transparent 60%,var(--brand-soft) 80%,transparent 100%);background-size:300% 100%;animation:fxFlow 9s linear infinite}
-@keyframes fxFlow{to{background-position:-300% 0}}
-@media (prefers-reduced-motion:reduce){nav .nextc::before{animation:none}}
-
-/* 주의 제보: 길 정보의 사진 카드 아래 한 줄 단추와 창 */
-.rptgo{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:10px;padding:0 14px;border-radius:16px;font-size:.89rem;font-weight:700;color:var(--sub);background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);text-align:left}
-.rptgo i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--mid)}
-.rptgo span{flex:1}.rptgo::after{content:"›";font-size:1.3rem;color:var(--ph)}
-.rptk{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.rptk .chip{min-height:40px;padding:0 14px;background:var(--bg)}
-.rptk .chip[aria-pressed=true]{background:var(--inv-bg);color:var(--inv-fg)}
-#rptDlg textarea.field{height:auto;padding:14px 16px;resize:vertical;line-height:1.5;font:inherit;font-weight:500;border:0;color:var(--ink)}
-#rptDlg .rptnote{margin-top:10px;font-size:.8rem}
-#rptDlg .ntsave{background:var(--brand);color:var(--on-brand)}
-.ntrow.pend small{display:block;text-align:left}.ntrow.pend .chip{white-space:nowrap;min-height:38px}
-.ntrow.pend{background:color-mix(in srgb,var(--mid-bg) 60%,transparent);margin:0 -10px;padding:0 10px;border-radius:12px}
-
 /* 로그인 창 (아래에서 올라오는 창) */
 dialog{border:0;border-radius:26px 26px 0 0;padding:28px 24px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:480px;margin:auto auto 0;color:var(--ink);background:var(--card)}
 dialog:focus{outline:0}
@@ -952,8 +897,6 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
     </header>
 
     <!-- 요즘 인기: 앞으로 2주 동안 팀이 가장 많은 길 다섯 곳이 한 줄씩 돌아가며 나온다. 누르면 그 길 정보로 -->
-    <!-- 공지: 긴급 · 주의 · 알림(관리자가 씀)과 비 예보(자동). 없으면 칸 자체가 안 보인다 -->
-    <div class="ntc" id="ntc" hidden></div>
     <div class="hot" id="hot" hidden></div>
 
     <div class="days" role="group" aria-label="날짜 선택"></div>
@@ -975,7 +918,6 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
   <main id="vMe" hidden>
     <header class="stick"><h1 class="pg">내 정보</h1></header>
     <section class="card prof" id="meProf"></section>
-    <div class="blk" id="meNtc" hidden><div class="sec"><h2>공지 관리<small class="cap" id="meNtcCount" style="margin-left:8px;color:var(--mid)"></small></h2><button class="chip" id="ntcNew">새 공지 쓰기</button></div><section class="card set" id="meNtcList"></section></div>
     <div class="blk" id="meRep" hidden><div class="sec"><h2>위치 제보 확인</h2><span class="cap" id="meRepCount"></span></div><section class="card set" id="meRepList"></section></div>
 
     <div class="blk">
@@ -1079,7 +1021,6 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
     </header>
 
     <div class="days" style="margin-top:4px" role="group" aria-label="날짜 선택"></div>
-    <div class="ntc" id="dNtc" hidden></div>
     <section class="hero-card">
       <div class="art" id="dArt"></div>
       <div class="hc-body">
@@ -1089,7 +1030,6 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
         <button class="pts" id="dPitch" hidden aria-label="피치별 정보 자세히 보기"></button>
       </div>
     </section>
-    <button class="rptgo" id="dRpt"><i></i><span>낙석 · 사고 · 통제 같은 주의할 일 알리기</span></button>
 
 
     <div class="sec"><h2 id="dTitle"></h2><span class="cap" id="dCap"></span></div>
@@ -1109,7 +1049,6 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
       <button class="back" onclick="history.back()">‹ 뒤로</button>
       <h1 id="regH">일정 등록하기</h1>
     </header>
-    <div class="ntc" id="rNtc" hidden></div>
 
     <section class="card">
       <div class="row" style="padding:0">
@@ -1150,28 +1089,6 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
   <button id="tabGo" onclick="location.hash='go'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>내 일정</button>
   <button id="tabMe" onclick="location.hash='me'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>내 정보</button>
 </div></nav>
-<dialog id="ntcDlg" aria-labelledby="ntcH" tabindex="-1">
-  <span class="grab"></span>
-  <h2 id="ntcH">새 공지</h2>
-  <div class="segc ntlv" role="group" aria-label="종류"><button data-ntlv="urgent">긴급</button><button data-ntlv="warn">주의</button><button data-ntlv="info">알림</button></div>
-  <input class="field" id="ntT" maxlength="60" placeholder="제목 (예: 인수봉 낙석 주의)" autocomplete="off">
-  <textarea class="field" id="ntB" maxlength="500" rows="3" placeholder="내용 (선택)"></textarea>
-  <select class="field" id="ntM" aria-label="산"></select>
-  <input class="field" id="ntZ" list="ntZs" maxlength="40" placeholder="구역 (선택, 비우면 산 전체)" autocomplete="off"><datalist id="ntZs"></datalist>
-  <label class="ntend">끝나는 날<input class="field" type="date" id="ntE"></label>
-  <button class="close ntsave" id="ntSave">올리기</button>
-  <button class="close" onclick="this.closest('dialog').close()">닫기</button>
-</dialog>
-<dialog id="rptDlg" aria-labelledby="rptH" tabindex="-1">
-  <span class="grab"></span>
-  <h2 id="rptH">주의할 일 알리기</h2>
-  <p id="rptSub"></p>
-  <div class="rptk" role="group" aria-label="종류"><button class="chip" data-rptk="낙석">낙석</button><button class="chip" data-rptk="사고">사고</button><button class="chip" data-rptk="통제">통제 · 공사</button><button class="chip" data-rptk="시설">볼트 · 시설</button><button class="chip" data-rptk="기타">기타</button></div>
-  <textarea class="field" id="rptB" maxlength="500" rows="4" placeholder="언제, 어디서, 무엇이 있었는지 적어 주세요 (예: 12/6 오전, 3피치 위쪽에서 주먹만 한 돌이 떨어짐)"></textarea>
-  <p class="cap rptnote">관리자가 확인하면 공지로 올라가 모두에게 보여요. 이름은 나오지 않아요.</p>
-  <button class="close ntsave" id="rptSend">알리기</button>
-  <button class="close" onclick="this.closest('dialog').close()">닫기</button>
-</dialog>
 <dialog id="login" aria-labelledby="loginTitle" tabindex="-1">
   <span class="grab"></span>
   <h2 id="loginTitle">가는 팀끼리 미리 알려요</h2>
@@ -1219,6 +1136,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
 <script src="routes-add.js"></script>
 <script src="routes-add2.js"></script>
 <script src="geo.js"></script>
+<script src="routes-fill.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 // 예시 데이터 — 서버 붙이면 이 세 덩어리만 실제 값으로 바꾼다.
@@ -1314,6 +1232,14 @@ MOUNTAINS.push(...(window.MORE?.mountains || []));
 { const at = new Map(ROUTES.map(r => [r.m + '/' + r.name, r]));
   for (const r of window.MORE?.routes || []) { const o = at.get(r.m + '/' + r.name); if (o) { if (r.n) o.n = r.n; } else { ROUTES.push(r); at.set(r.m + '/' + r.name, r); } } }
 Object.assign(window.DETAIL, window.MORE?.detail);
+// routes-fill.js: 인기 길의 빈 칸 보충. 길 값은 빈 것만 채우고, 피치 · 장비 · 하강은 있으면 바꿔 쓴다. 출처는 길의 links 뒤에 붙인다.
+for (const r of ROUTES) { const f = window.FILL?.[r.m + '/' + r.name]; if (!f) continue;
+  for (const [k, v] of Object.entries(f.route || {})) if (r[k] == null) r[k] = v;
+  const have = new Set(r.links.map(l => l[1])); r.links.push(...f.src.filter(l => !have.has(l[1])));
+  const d = window.DETAIL[r.m + '/' + r.name] || window.DETAIL[r.name], n = {gear: [], down: null, src: [], parts: [], ...d};
+  if (f.parts) n.parts = f.parts.map((p, i) => d?.parts?.[i]?.[6] ? [...p, d.parts[i][6]] : p);   // 그림용 칸은 그대로
+  if (f.gear) n.gear = f.gear; if (f.down) n.down = f.down; if (f.note) n.note = f.note; if ('warn' in f) n.warn = f.warn;
+  window.DETAIL[r.m + '/' + r.name] = n; }
 
 // 사진: 조건 없이 쓸 수 있거나 출처 표시 조건인 것만 쓴다. 산 아이콘은 MOUNTAINS 의 img, 루트 정보 위 사진은 '산/구역'으로 찾는다.
 // PHOTO: 산 아이콘(img/산-icon.jpg)이 있는 산과 찍은 사람·이용 조건. 모두 위키미디어 공용에서 받아 잘라 썼다.
@@ -1372,7 +1298,6 @@ const dkey = i => iso(dates[i]);
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 // regs: 화면에서 세는 모든 등록. 서버가 있으면 모두의 것(mine 으로 내 것 표시), 없으면 내 휴대폰 것뿐.
 let regs = sb ? [] : JSON.parse(localStorage.getItem('regs') || '[]').map(r => ({...r, mine: true}));
-let notices = [], isAdmin = false, ntcOpen = false, ntcEdit = null, ntcLv = 'warn', wx = null;   // 공지 · 관리자인지 · 비 예보(산 id → 날짜 → [비 올 확률 %, 강수량 mm])
 let myRegs = [], dayRegs = [], myPast = [], reps = null;   // reps = 승인 기다리는 위치 제보 (관리자만, 아니면 null)                    // myPast = 날짜가 지난 내 등록 (내 정보에서 본다)
 // 시험용 예시 팀: 주소 끝에 ?demo 를 붙이면 날짜마다 가짜 팀을 지어내 화면에만 섞어 보여 준다. 같은 날짜는 늘 같은 팀이 나온다.
 const DEMO = new URLSearchParams(location.search).has('demo');
@@ -1650,7 +1575,6 @@ function render() {
 
   if (view === 'detail') {
     const r = rs.find(x => x.m === cur.m && x.name === cur.name);
-    drawNtcFor('dNtc', r);
     const hero = HERO[r.m + '/' + r.z] || HERO[r.m];
     $('dArt').classList.toggle('photo', !!hero);
     $('dArt').style.background = hero ? `url(img/${hero}-hero.jpg) center/cover` : `linear-gradient(180deg,${r.mt.c[1]},var(--card))`;
@@ -1703,7 +1627,6 @@ function render() {
     $('credits').innerHTML = '모두 위키미디어 공용의 사진을 잘라 썼어요.<br>' + MOUNTAINS.filter(m => PHOTO[m.id]).map(m => `${m.name}: ${PHOTO[m.id]}`).join('<br>') + '<br>북한산 숨은벽: ' + HCRED.sumeun + '<br>북한산 노적봉: ' + HCRED.nojeok + '<br>도봉산 오봉: ' + HCRED.obong;
     $('logoutGo').hidden = !user;
     // 위치 제보 확인 (관리자만). 지금 핀에서 얼마나 떨어졌는지 보고, 제보한 자리는 카카오맵에서 확인한다.
-    drawNtcAdmin();
     $('meRep').hidden = !reps;
     if (reps) {
       $('meRepCount').textContent = reps.length ? `${reps.length}건` : '';
@@ -1717,7 +1640,6 @@ function render() {
   }
 
   if (view === 'reg') {
-    drawNtcFor('rNtc', {...cur, mt: byId(cur.m)});
     $('regRoute').textContent = full(cur);
     $('regMeta').textContent = brief(cur);
     $('oPeople').textContent = f.people + '명'; $('oTeams').textContent = f.teams + '팀'; $('oStart').textContent = clock(f.start);
@@ -1744,7 +1666,6 @@ function render() {
       for (const r of regs) if (r.date >= t0) sum.set(r.m + '/' + r.route, (sum.get(r.m + '/' + r.route) || 0) + r.teams);
       hotList = [...sum].filter(([k]) => { const [m, ...n] = k.split('/'); return routeOf(m, n.join('/')); }).sort((a, b) => b[1] - a[1]).slice(0, 5);
       drawHot(); }
-    drawNtc();
     { const seenRs = seen.map(k => rs.find(r => r.m + '/' + r.name === k)).filter(Boolean).slice(0, 3);   // 최근 본 길 세 곳
       $('seenBox').hidden = !seenRs.length; $('seenList').innerHTML = seenRs.map((r, i) => routeRow(r, i + 1)).join(''); }
 
@@ -1945,6 +1866,7 @@ function renderMore(r) {
     + sect('<rect x="5" y="8" width="14" height="12" rx="3"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>', '필요한 장비', gearSub, gear)
     + (d?.warn ? sect('<path d="M12 4 3 20h18z"/><path d="M12 10v5M12 17.5v.5"/>', '출입 제한 · 주의', '가기 전에 꼭 확인', `<p style="font-weight:500;font-size:1rem;line-height:1.55">${d.warn}</p>`) : '')
     + (d?.down ? sect('<path d="M12 4v14M6 12l6 6 6-6"/>', unit === '피치' ? '하강' : '주의할 점', d.down.split(/[.。]/)[0].slice(0, 40), `<p style="font-weight:500;font-size:1rem;line-height:1.55">${d.down}</p>`) : '')
+    + (d?.note ? sect('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>', '알아 둘 점', '글끼리 다른 점 · 바위 정보', `<p style="font-weight:500;font-size:1rem;line-height:1.55">${d.note}</p>`) : '')   // routes-fill.js 조사 메모
     + sect('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', '참고 글', `${refs.length}개`, refs.map(([k, u, note], i) => link([`${i + 1}. ${k}`, u, note])).join('') + mini('더 찾기', search.map(([k, u]) => [k.replace('에서 찾기', ''), u])));
 }
 
@@ -1976,9 +1898,7 @@ async function load() {
   dayRegs = days.length ? ((await sb.from('registrations').select(cols).in('climb_date', days)).data || []).map(row) : [];
   if (DEMO) dayRegs.push(...days.flatMap(demoFor), ...demoMine().filter(r => days.includes(r.date)));
   // 관리자면 승인 안 된 위치 제보를 받아 둔다 (내 정보에서 승인 · 삭제). 관리자가 아니면 admins 에서 아무것도 안 온다.
-  isAdmin = !!(user && (await sb.from('admins').select('user_id').maybeSingle()).data);
-  await loadNotices();
-  reps = isAdmin
+  reps = user && (await sb.from('admins').select('user_id').maybeSingle()).data
     ? (await sb.from('spot_reports').select('id,key,lat,lng,created_at').eq('approved', false).order('created_at')).data || [] : null;
   render();
 }
@@ -2247,10 +2167,10 @@ document.addEventListener('click', async e => {
   if (hit('#goQuick')) { const h = document.querySelector('#vGo .fhead'); h.classList.add('q'); return h.querySelector('input').focus(); }
   if (el = hit('[data-soon]')) toast(`'${el.dataset.soon}' 화면은 다음 단계에서 만들어요`);
 });
-for (const d of [$('login'), $('sheet'), $('cal'), $('ntcDlg'), $('rptDlg')]) d.addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right)) e.currentTarget.close(); });   // 창 안의 단추를 누른 것은 닫는 것으로 치지 않는다
+for (const d of [$('login'), $('sheet'), $('cal')]) d.addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right)) e.currentTarget.close(); });   // 창 안의 단추를 누른 것은 닫는 것으로 치지 않는다
 // 아래에서 올라온 창 끌어내려 닫기: 위쪽 손잡이 줄을 잡고 아래로 끌 때만 창이 손가락을 따라 내려온다. (안의 내용을 끄는 것은 스크롤로만)
 // 손을 떼면 창 높이의 1/4 넘게 내렸거나 아래로 빠르게 튕긴 경우 끝까지 내려가며 닫히고, 아니면 제자리로 돌아간다.
-for (const d of [$('login'), $('sheet'), $('cal'), $('ntcDlg'), $('rptDlg')]) {
+for (const d of [$('login'), $('sheet'), $('cal')]) {
   let y0, x0, pts, mode, eat = false;
   const set = dy => { d.style.transform = dy ? `translateY(${dy}px)` : ''; d.style.setProperty('--drag', Math.max(0, Math.min(1, dy / d.offsetHeight))); };
   d.addEventListener('touchstart', e => {
@@ -2531,162 +2451,6 @@ $('mapCard').addEventListener('click', e => {
   if (e.target.closest('[data-repme]')) return navigator.geolocation ? navigator.geolocation.getCurrentPosition(g => aimAt([g.coords.latitude, g.coords.longitude], true),
     () => toast('내 위치를 알 수 없어요. 위치 권한을 확인해 주세요'), {enableHighAccuracy: true, timeout: 10000}) : toast('이 기기에선 내 위치를 쓸 수 없어요');
   const b = e.target.closest('[data-mapm]'); if (b) { closeMap(); setTimeout(() => pickMountain(b.dataset.mapm), 60); } });
-// ── 공지 ── notices 표(supabase/migrate-notices.sql)에서 끝나는 날이 안 지난 것만 받는다. 관리자는 지난 30일 것까지 받아서 내 정보에서 고친다.
-// 홈: 닫은 공지는 이 휴대폰에 기억해 두고 안 보인다. 공지를 고치면(updated_at 이 바뀌면) 다시 뜬다. 두 개까지 보이고 나머지는 접는다.
-// 길 정보 · 등록 화면: 그 산(구역을 적었으면 그 구역)의 공지와 그날 그 산의 비 예보를 닫을 수 없게 보여 준다.
-const NLV = {urgent: ['긴급', 0], warn: ['주의', 1], rain: ['비 예보', 2], snow: ['눈 예보', 2], wind: ['강풍', 2], cold: ['한파', 2], heat: ['폭염', 2], info: ['알림', 3]};
-const ntcKey = n => n.id + '@' + (n.updated_at || '');
-const ntcGone = () => { try { return JSON.parse(localStorage.getItem('ntcGone') || '[]'); } catch { return []; } };
-const ntcLive = () => { const t = iso(today0); return notices.filter(n => n.ends >= t && n.approved !== false); };   // 승인 안 된 제보는 빼고
-const ntcSort = (a, b) => NLV[a.level][1] - NLV[b.level][1] || (b.created_at || '').localeCompare(a.created_at || '');
-const mmdd = k => { const [, m, d] = k.split('-').map(Number); return `${m}/${d}`; };
-function ntcItem(n, x) {
-  const where = n.mountain ? [byId(n.mountain)?.name, n.zone].filter(Boolean).join(' ') : '';
-  const foot = n.foot || [where, n.ends && `${mmdd(n.ends)}까지`].filter(Boolean).join(' · ');
-  return `<div class="nt nt-${n.level}" data-ntopen role="button" tabindex="0" aria-expanded="false"><i class="ndot"></i>
-    <span class="ntb"><b><span class="ntl">${NLV[n.level][0]}</span>${esc(n.title)}</b>${n.body ? `<span class="ntd">${esc(n.body)}</span>` : ''}${foot ? `<small>${esc(foot)}</small>` : ''}${x && n.mountain && byId(n.mountain) ? `<button class="ntgo" data-m="${n.mountain}">${esc(byId(n.mountain).name)} 길 보기 ›</button>` : ''}</span>
-    ${x ? `<button class="ntx" data-ntx="${esc(ntcKey(n))}" aria-label="이 공지 닫기">×</button>` : ''}</div>`;
-}
-function drawNtc() {
-  const gone = ntcGone(), list = [...rainNotes(), ...ntcLive()].filter(n => !gone.includes(ntcKey(n))).sort(ntcSort), el = $('ntc');
-  el.hidden = !list.length; if (!list.length) return void (el.innerHTML = '');
-  el.innerHTML = (ntcOpen ? list : list.slice(0, 2)).map(n => ntcItem(n, true)).join('')
-    + (list.length > 2 ? `<button class="ntmore" id="ntMore">${ntcOpen ? '접기 ⌃' : `공지 ${list.length - 2}개 더 보기 ⌄`}</button>` : '');
-}
-function drawNtcFor(id, r) {
-  const list = [...rainNotes(r), ...ntcLive().filter(n => n.mountain === r.m && (!n.zone || n.zone === r.z))].sort(ntcSort), el = $(id);
-  el.hidden = !list.length; el.innerHTML = list.map(n => ntcItem(n, false)).join('');
-}
-async function loadNotices() {
-  if (!sb) return;
-  const {data, error} = await sb.from('notices').select('*').gte('ends', iso(addDay(today0, isAdmin ? -30 : 0))).order('created_at', {ascending: false});
-  if (!error) notices = data || [];                                                  // 표가 아직 없으면 조용히 넘어간다
-}
-// ── 날씨 공지 ── Open-Meteo(무료, 키 없음)에서 지도 핀 자리마다 16일 예보를 한 번에 받는다. 한 시간 동안은 다시 받지 않는다.
-// 받는 것: 비 올 확률(하루 최고) · 강수량 · 최대 돌풍(m/s) · 최저 · 최고 기온 · 적설.
-// 고른 날에 아래 기준을 넘는 산이 있으면 알린다. 홈은 그날 팀이 가는 산(없으면 서울의 산)과 내 일정의 산, 길 화면은 그 산만.
-// 기준: 비 60% 이상 · 눈 1cm 이상 · 돌풍 초속 14m 이상 · 최저 영하 5도 이하(바위 결빙) · 최고 33도 이상.
-const HZ = [   // [이름, 맞는지, 짧은 말, 세기(지역 묶을 때 큰 값)]
-  ['rain', v => v.p != null && v.p >= 60, v => `${v.p}%${v.mm >= 1 ? ` · ${Math.round(v.mm)}mm` : ''}`, v => v.p],
-  ['snow', v => v.sn >= 1, v => `${Math.round(v.sn)}cm`, v => v.sn],
-  ['wind', v => v.g >= 14, v => `돌풍 초속 ${Math.round(v.g)}m`, v => v.g],
-  ['cold', v => v.lo != null && v.lo <= -5, v => `영하 ${Math.round(-v.lo)}도 · 결빙 주의`, v => -v.lo],
-  ['heat', v => v.hi >= 33, v => `낮 ${Math.round(v.hi)}도`, v => v.hi],
-];
-async function loadWx() {
-  try { const c = JSON.parse(sessionStorage.getItem('wx2') || 'null'); if (c && Date.now() - c.at < 36e5) { wx = c.wx; return render(); } } catch {}
-  const G = window.GEO?.m || {}, ids = MOUNTAINS.map(m => m.id).filter(id => G[id]);
-  if (!ids.length) return;
-  try {
-    const u = `https://api.open-meteo.com/v1/forecast?latitude=${ids.map(id => G[id][0]).join(',')}&longitude=${ids.map(id => G[id][1]).join(',')}`
-      + `&daily=precipitation_probability_max,precipitation_sum,wind_gusts_10m_max,temperature_2m_min,temperature_2m_max,snowfall_sum&wind_speed_unit=ms&timezone=Asia%2FSeoul&forecast_days=16`;
-    const j = await (await fetch(u)).json(), arr = Array.isArray(j) ? j : [j]; if (j.error) return;
-    wx = {}; arr.forEach((o, i) => { const d = o?.daily; if (d) wx[ids[i]] = Object.fromEntries(d.time.map((t, k) => [t, {p: d.precipitation_probability_max?.[k], mm: d.precipitation_sum?.[k],
-      g: d.wind_gusts_10m_max?.[k], lo: d.temperature_2m_min?.[k], hi: d.temperature_2m_max?.[k], sn: d.snowfall_sum?.[k]}])); });
-    try { sessionStorage.setItem('wx2', JSON.stringify({at: Date.now(), wx})); } catch {}
-    render();
-  } catch {}                                                                          // 못 받으면 날씨 공지 없이 그대로
-}
-function rainNotes(r) {
-  if (!wx || sel == null || !dates[sel]) return [];
-  const d = dates[sel], k = iso(d), n = fromToday(d), when = n === 0 ? '오늘' : n === 1 ? '내일' : `${d.getMonth() + 1}/${d.getDate()}(${WD[d.getDay()]})`;
-  const hz = id => { const v = wx[id]?.[k]; return v ? HZ.filter(h => h[1](v)).map(h => [h[0], h[2](v), h[3](v)]) : []; };   // 그 산 그날의 위험들
-  const foot = 'Open-Meteo 예보 · 바뀔 수 있어요';
-  const note = (list, title, body, key) => ({level: list[0][0], id: 'wx-' + key, updated_at: title + body, title, body, foot});
-  if (r) { const h = hz(r.m); return h.length ? [note(h, `${when} ${r.mt?.name || ''} ${h[0][1]}`, h.slice(1).map(x => `${NLV[x[0]][0]} ${x[1]}`).join(' · '), k)] : []; }
-  const mine = [...new Set(mineAll().filter(x => x.date === k).map(x => x.m))].map(id => [id, hz(id)]).find(x => x[1].length);
-  let ids = MOUNTAINS.filter(m => teams(m, sel) > 0).map(m => m.id);
-  if (!ids.length) ids = MOUNTAINS.filter(m => regionOf(m) === '서울').map(m => m.id);
-  // 위험마다 한 줄: 걸린 지역(센 순서로 세 곳까지)과 가장 센 값. 예) '서울·강원 외 1 돌풍 초속 17m'
-  const by = new Map();
-  for (const id of ids) for (const [t, , w] of hz(id)) { const g = regionOf(byId(id)), m = by.get(t) || new Map(); m.set(g, Math.max(m.get(g) ?? -1e9, w)); by.set(t, m); }
-  const FMT = {rain: w => `최고 ${Math.round(w)}%`, snow: w => `${Math.round(w)}cm`, wind: w => `돌풍 초속 ${Math.round(w)}m`, cold: w => `최저 영하 ${Math.round(w)}도`, heat: w => `낮 ${Math.round(w)}도`};
-  const parts = HZ.map(h => h[0]).filter(t => by.has(t)).map(t => { const gs = [...by.get(t)].sort((a, b) => b[1] - a[1]);
-    return [t, `${gs.slice(0, 3).map(x => x[0]).join('·')}${gs.length > 3 ? ` 외 ${gs.length - 3}` : ''} ${FMT[t](gs[0][1])}`]; });
-  if (!parts.length && !mine) return [];
-  const lines = ps => ps.map(([t, s]) => `${NLV[t][0]} ${s}`).join('\n');
-  if (mine) { const [id, h] = mine;
-    return [note(h, `${when} 내 일정 ${byId(id).name} ${h.map(x => h.length > 1 ? `${NLV[x[0]][0]} ${x[1]}` : x[1]).join(' · ')}`, parts.length ? '팀이 가는 산\n' + lines(parts) : '', k)]; }
-  return [note(parts, `${when} ${parts[0][1]}`, lines(parts.slice(1)), k)];
-}
-// ── 공지 관리 (관리자만, 내 정보) ──
-function drawNtcAdmin() {
-  $('meNtc').hidden = !isAdmin; if (!isAdmin) return;
-  const t = iso(today0);
-  const pend = notices.filter(n => n.approved === false);
-  $('meNtcCount').textContent = pend.length ? `제보 ${pend.length}건 확인 필요` : '';
-  $('meNtcList').innerHTML = pend.map(n => `<div class="srow ntrow pend"><span><strong><span class="ntl" style="color:var(--mid)">제보</span>${esc(n.title)}</strong>
-    <small>${esc(n.body || '')}</small><small>${(n.created_at || '').slice(5, 10).replace('-', '.')} 들어옴</small></span>
-    <span style="display:flex;flex-direction:column;gap:4px"><button class="chip" data-ntok="${n.id}">승인</button><button class="chip" data-ntedit="${n.id}">고쳐서 승인</button><button class="del" data-ntdel="${n.id}">지우기</button></span></div>`).join('')
-    + [...notices].filter(n => n.approved !== false).sort((a, b) => (b.ends >= t) - (a.ends >= t) || ntcSort(a, b)).map(n => `<div class="srow ntrow"><span><strong><span class="ntl" style="color:var(--${{urgent: 'full', warn: 'mid', info: 'sub'}[n.level]})">${NLV[n.level][0]}</span>${esc(n.title)}</strong>
-    <small>${[n.mountain && [byId(n.mountain)?.name, n.zone].filter(Boolean).join(' '), n.ends >= t ? `${mmdd(n.ends)}까지` : '끝남'].filter(Boolean).join(' · ')}</small></span>
-    <span style="display:flex;gap:6px"><button class="chip" data-ntedit="${n.id}">고치기</button><button class="del" data-ntdel="${n.id}">내리기</button></span></div>`).join('')
-    || `<p class="cap" style="padding:18px 0">올린 공지가 없어요. 사고 · 통제 · 주의할 일이 생기면 여기서 올려요.</p>`;
-}
-function ntcForm(n) {
-  ntcEdit = n || null; ntcLv = n?.level || 'warn';
-  $('ntcH').textContent = n?.approved === false ? '제보 고쳐서 승인' : n ? '공지 고치기' : '새 공지'; $('ntSave').textContent = n?.approved === false ? '이대로 승인해서 올리기' : n ? '이대로 고치기' : '올리기';
-  $('ntT').value = n?.title || ''; $('ntB').value = n?.body || ''; $('ntZ').value = n?.zone || '';
-  $('ntM').innerHTML = `<option value="">산 지정 안 함 (홈에만)</option>` + [...MOUNTAINS].sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(m => `<option value="${m.id}">${esc(m.name)} · ${esc(m.area)}</option>`).join('');
-  $('ntM').value = n?.mountain || ''; ntcZones();
-  $('ntE').value = n?.ends || iso(addDay(today0, 7)); $('ntE').min = iso(today0);
-  ntcLvDraw(); $('ntcDlg').showModal(); $('ntcDlg').focus();
-}
-const ntcLvDraw = () => document.querySelectorAll('[data-ntlv]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ntlv === ntcLv));
-const ntcZones = () => { const m = $('ntM').value; $('ntZ').disabled = !m; $('ntZs').innerHTML = [...new Set(ROUTES.filter(r => r.m === m).map(r => r.z))].map(z => `<option value="${esc(z)}">`).join(''); };
-async function ntcSave() {
-  const title = $('ntT').value.trim(); if (!title) return toast('제목을 적어 주세요'), $('ntT').focus();
-  if (!$('ntE').value) return toast('끝나는 날을 골라 주세요');
-  const v = {...(ntcEdit?.approved === false && {approved: true}), level: ntcLv, title, body: $('ntB').value.trim() || null, mountain: $('ntM').value || null, zone: $('ntM').value && $('ntZ').value.trim() || null, ends: $('ntE').value, updated_at: new Date().toISOString()};
-  const q = sb.from('notices'), {error} = await (ntcEdit ? q.update(v).eq('id', ntcEdit.id) : q.insert(v));
-  if (error) return toast('올리지 못했어요. 서버에 공지 표(notices)가 있는지 확인해 주세요');
-  $('ntcDlg').close(); toast(ntcEdit ? '공지를 고쳤어요' : '공지를 올렸어요'); await loadNotices(); render();
-}
-$('ntcNew').addEventListener('click', () => ntcForm());
-$('ntSave').addEventListener('click', ntcSave);
-$('ntM').addEventListener('change', ntcZones);
-$('ntcDlg').addEventListener('click', e => { const b = e.target.closest('[data-ntlv]'); if (b) { ntcLv = b.dataset.ntlv; ntcLvDraw(); } });
-$('meNtcList').addEventListener('click', async e => {
-  const ed = e.target.closest('[data-ntedit]'), dl = e.target.closest('[data-ntdel]'), ok = e.target.closest('[data-ntok]');
-  if (ok) { const n = notices.find(x => x.id === +ok.dataset.ntok); if (!n) return;
-    if ((await sb.from('notices').update({approved: true, updated_at: new Date().toISOString()}).eq('id', n.id)).error) return toast('승인하지 못했어요. 잠시 뒤 다시 해 주세요');
-    n.approved = true; toast('승인했어요. 이제 모두에게 공지로 보여요'); return render(); }
-  if (ed) return ntcForm(notices.find(n => n.id === +ed.dataset.ntedit));
-  if (dl) { const n = notices.find(x => x.id === +dl.dataset.ntdel); if (!n || !confirm(n.approved === false ? `'${n.title}' 제보를 지울까요?` : `'${n.title}' 공지를 내릴까요? 모두에게서 사라져요.`)) return;
-    if ((await sb.from('notices').delete().eq('id', n.id)).error) return toast('내리지 못했어요. 잠시 뒤 다시 해 주세요');
-    notices = notices.filter(x => x !== n); toast('공지를 내렸어요'); render(); }
-});
-// 공지 누르기: 내용 펼치기 · 접기. × 는 이 휴대폰에서 닫기. '더 보기'는 나머지 공지까지.
-for (const id of ['ntc', 'dNtc', 'rNtc']) $(id).addEventListener('click', e => {
-  const x = e.target.closest('[data-ntx]');
-  if (x) { save('ntcGone', [...ntcGone(), x.dataset.ntx].slice(-60)); const it = x.closest('.nt');
-    return still ? drawNtc() : it.animate([{opacity: 1}, {opacity: 0, transform: 'translateX(24px)'}], {duration: 180, easing: 'ease-in'}).onfinish = drawNtc; }
-  if (e.target.closest('#ntMore')) { ntcOpen = !ntcOpen; return drawNtc(); }
-  const it = !e.target.closest('[data-m]') && e.target.closest('[data-ntopen]');
-  if (it) { it.classList.toggle('open'); it.setAttribute('aria-expanded', it.classList.contains('open')); }
-});
-for (const id of ['ntc', 'dNtc', 'rNtc']) $(id).addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-ntopen]')) { e.preventDefault(); e.target.click(); } });
-loadWx();
-// ── 주의 제보 ── 길 정보에서 누구나(로그인) 낙석 · 사고 · 통제 · 시설 문제를 알린다. notices 표에 approved = false 로 들어가고,
-// 관리자가 내 정보 > 공지 관리에서 '승인'을 한 번 누르면 그 산 · 구역의 '주의' 공지가 된다 (끝나는 날은 올린 날에서 7일 뒤, 고쳐서 승인할 때 바꿀 수 있다).
-let rptK = '낙석';
-$('dRpt').addEventListener('click', () => {
-  if (!sb) return toast('서버에 연결해야 알릴 수 있어요');
-  if (needLogin()) return;
-  rptK = '낙석'; $('rptB').value = ''; $('rptSub').textContent = `${full(cur)} · ${byId(cur.m).name}`;
-  document.querySelectorAll('[data-rptk]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rptk === rptK));
-  $('rptDlg').showModal(); $('rptDlg').focus();
-});
-$('rptDlg').addEventListener('click', e => { const b = e.target.closest('[data-rptk]'); if (b) { rptK = b.dataset.rptk; document.querySelectorAll('[data-rptk]').forEach(x => x.setAttribute('aria-pressed', x === b)); } });
-$('rptSend').addEventListener('click', async () => {
-  const body = $('rptB').value.trim(); if (body.length < 4) return toast('무슨 일인지 조금만 더 적어 주세요'), $('rptB').focus();
-  const where = cur.z && !['암장', '릿지', '해벽'].includes(cur.z) ? cur.z : byId(cur.m).name;
-  const title = `${where} ${{낙석: '낙석', 사고: '사고', 통제: '통제 · 공사', 시설: '볼트 · 시설 문제', 기타: '주의'}[rptK]} 제보`.slice(0, 60);
-  const {error} = await sb.from('notices').insert({level: 'warn', approved: false, title, body: `[${full(cur)}] ${body}`.slice(0, 500), mountain: cur.m, zone: cur.z || null, ends: iso(addDay(today0, 7))});
-  if (error) return toast('보내지 못했어요. 잠시 뒤 다시 해 주세요');
-  $('rptDlg').close(); toast('고마워요. 관리자가 확인하면 공지로 올라가요');
-  if (isAdmin) { await loadNotices(); render(); }
-});
 // 앱으로 설치: 브라우저가 설치할 수 있다고 알려 오면 그 창을 띄운다. 아이폰은 알려 오지 않아서 방법을 글로 안내한다.
 let instEvt = null;
 navigator.serviceWorker?.register('sw.js').catch(() => {});
