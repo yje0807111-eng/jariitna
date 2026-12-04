@@ -585,10 +585,10 @@ html.dark #mapc.km img{filter:invert(1) hue-rotate(180deg) brightness(.85) contr
 .ntc{display:flex;flex-direction:column;gap:8px;margin-top:4px}
 .ntc[hidden]{display:none}
 #dNtc,#rNtc{margin:4px 0 10px}
-.nt{--c:var(--sub);--cb:var(--dim);position:relative;display:flex;align-items:flex-start;gap:10px;padding:12px 8px 12px 14px;border-radius:18px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--line),inset 4px 0 0 var(--c);text-align:left;cursor:pointer}
+.nt{--c:var(--sub);--cb:var(--dim);position:relative;display:flex;align-items:flex-start;gap:10px;padding:12px 8px 12px 14px;border-radius:18px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);text-align:left;cursor:pointer}
 .nt-urgent{--c:var(--full);--cb:var(--full-bg);background:color-mix(in srgb,var(--full-bg) 70%,var(--glass))}
 .nt-warn{--c:var(--mid);--cb:var(--mid-bg)}
-.nt-rain{--c:var(--rain);--cb:var(--rain-bg);box-shadow:inset 0 0 0 1px var(--line)}   /* 비 예보는 왼쪽 색 선 없이 */
+.nt-rain{--c:var(--rain);--cb:var(--rain-bg)}
 .nt .ntl{flex:none;margin-top:1px;padding:3px 8px;border-radius:99px;font-size:.72rem;font-weight:800;color:var(--c);background:var(--cb);white-space:nowrap}
 .nt-urgent .ntl{color:var(--on-brand);background:var(--full)}
 .nt .ntb{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
