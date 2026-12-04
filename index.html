@@ -582,15 +582,20 @@ html.dark #mapc.km img{filter:invert(1) hue-rotate(180deg) brightness(.85) contr
 
 
 /* 공지 칸: 긴급(빨강) · 주의(주황) · 비 예보(파랑) · 알림(회색). 누르면 내용이 펼쳐진다 */
-.ntc{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.ntc{display:flex;flex-direction:column;gap:12px;margin:6px 0 4px}
 .ntc[hidden]{display:none}
 #dNtc,#rNtc{margin:4px 0 10px}
-.nt{--c:var(--sub);--cb:var(--dim);position:relative;display:flex;align-items:flex-start;gap:10px;padding:12px 8px 12px 14px;border-radius:18px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);text-align:left;cursor:pointer}
-.nt-urgent{--c:var(--full);--cb:var(--full-bg);background:color-mix(in srgb,var(--full-bg) 70%,var(--glass))}
-.nt-warn{--c:var(--mid);--cb:var(--mid-bg)}
-.nt-rain{--c:var(--rain);--cb:var(--rain-bg)}
-.nt .ntl{flex:none;margin-top:1px;padding:3px 8px;border-radius:99px;font-size:.72rem;font-weight:800;color:var(--c);background:var(--cb);white-space:nowrap}
-.nt-urgent .ntl{color:var(--on-brand);background:var(--full)}
+.nt{--c:var(--sub);position:relative;display:flex;align-items:flex-start;gap:10px;padding:2px 0 2px 4px;text-align:left;cursor:pointer}
+.nt-urgent{--c:var(--full)}
+.nt-warn{--c:var(--mid)}
+.nt-rain{--c:var(--rain)}
+/* 칸 없이 배경 위에 글만. 앞의 점이 공지 색으로 퍼지듯 깜박인다 (동작 줄이기면 멈춤) */
+.nt .ndot{position:relative;flex:none;width:9px;height:9px;margin-top:.55em;border-radius:50%;background:var(--c)}
+.nt .ndot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--c);animation:ntPing 2.4s cubic-bezier(0,0,.2,1) infinite}
+.nt:nth-child(2n) .ndot::after{animation-delay:-1.2s}
+@keyframes ntPing{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(3);opacity:0}}
+@media (prefers-reduced-motion:reduce){.nt .ndot::after{animation:none;opacity:0}}
+.nt .ntl{margin-right:6px;font-weight:800;color:var(--c)}
 .nt .ntb{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .nt .ntb b{font-weight:800;line-height:1.35}
 .nt .ntd{font-size:.89rem;font-weight:500;color:var(--sub);line-height:1.45;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
@@ -599,7 +604,7 @@ html.dark #mapc.km img{filter:invert(1) hue-rotate(180deg) brightness(.85) contr
 .nt .ntgo{align-self:flex-start;margin-top:4px;padding:6px 10px;border-radius:10px;font-size:.8rem;font-weight:800;color:var(--ink);background:var(--dim)}
 .nt:not(.open) .ntgo{display:none}
 .nt .ntx{flex:none;width:36px;height:36px;margin:-6px -2px -6px 0;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;color:var(--ph)}
-.ntmore{align-self:center;min-height:36px;padding:0 12px;font-size:.83rem;font-weight:700;color:var(--sub)}
+.ntmore{align-self:flex-start;margin-left:14px;min-height:36px;padding:0 6px;font-size:.83rem;font-weight:700;color:var(--sub)}
 .ntlv{margin-top:16px}.ntlv button{flex:1}
 #ntcDlg textarea.field{height:auto;padding:14px 16px;resize:vertical;line-height:1.5}
 #ntcDlg select.field{appearance:auto}
@@ -2513,8 +2518,8 @@ const mmdd = k => { const [, m, d] = k.split('-').map(Number); return `${m}/${d}
 function ntcItem(n, x) {
   const where = n.mountain ? [byId(n.mountain)?.name, n.zone].filter(Boolean).join(' ') : '';
   const foot = n.foot || [where, n.ends && `${mmdd(n.ends)}까지`].filter(Boolean).join(' · ');
-  return `<div class="nt nt-${n.level}" data-ntopen role="button" tabindex="0" aria-expanded="false"><span class="ntl">${NLV[n.level][0]}</span>
-    <span class="ntb"><b>${esc(n.title)}</b>${n.body ? `<span class="ntd">${esc(n.body)}</span>` : ''}${foot ? `<small>${esc(foot)}</small>` : ''}${x && n.mountain && byId(n.mountain) ? `<button class="ntgo" data-m="${n.mountain}">${esc(byId(n.mountain).name)} 길 보기 ›</button>` : ''}</span>
+  return `<div class="nt nt-${n.level}" data-ntopen role="button" tabindex="0" aria-expanded="false"><i class="ndot"></i>
+    <span class="ntb"><b><span class="ntl">${NLV[n.level][0]}</span>${esc(n.title)}</b>${n.body ? `<span class="ntd">${esc(n.body)}</span>` : ''}${foot ? `<small>${esc(foot)}</small>` : ''}${x && n.mountain && byId(n.mountain) ? `<button class="ntgo" data-m="${n.mountain}">${esc(byId(n.mountain).name)} 길 보기 ›</button>` : ''}</span>
     ${x ? `<button class="ntx" data-ntx="${esc(ntcKey(n))}" aria-label="이 공지 닫기">×</button>` : ''}</div>`;
 }
 function drawNtc() {
