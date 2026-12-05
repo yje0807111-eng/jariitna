@@ -2075,8 +2075,8 @@ document.addEventListener('submit', async e => {
   const [m, ...rest] = f.dataset.dmkey.split('/'), date = rest.pop(), route = rest.join('/');
   i.value = '';
   const {data, error} = await sb.from('direct_messages').insert({recipient: f.dataset.dmto, mountain: m, route, climb_date: date, body}).select(DMCOLS).single();
-  if (error) { i.value = body; return toast(error.code === 'P0001' ? '이 팀에게는 보낼 수 없어요'
-    : error.code === '23514' ? '링크는 빼고 보내 주세요' : /row-level security/i.test(error.message || '') ? '1분에 10개까지 보낼 수 있어요. 잠시 뒤 보내 주세요' : '보내지 못했어요. 잠시 뒤 다시 보내 주세요'); }
+  if (error) { i.value = body; return toast(['P0001', 'JR403', 'JR400'].includes(error.code) ? '이 팀에게는 보낼 수 없어요'
+    : error.code === '23514' ? '링크는 빼고 보내 주세요' : error.code === 'JR429' ? '1분에 10개까지 보낼 수 있어요. 잠시 뒤 보내 주세요' : '보내지 못했어요. 잠시 뒤 다시 보내 주세요'); }
   if (!dms.some(y => y.id === data.id)) dms.push(data);
   dmRedraw();
 });
