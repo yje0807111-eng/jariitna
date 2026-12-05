@@ -1253,7 +1253,9 @@ for (const [m, old, keep] of [['jajang', '스파이더월(자장암장)', '임�
     ['gadeok', '가덕도 해벽 중앙벽(12개 길)', '가덕도 해벽 중앙벽'], ['gadeok', '가덕도 해벽 좌벽(18개 길)', '가덕도 해벽 좌벽'], ['sinbul', '아리랑 릿지', '아리랑릿지'],
     ['sinbul', '쓰리랑 릿지', '쓰리랑릿지'], ['sinbul', '신불 릿지', '신불릿지'], ['cheonseong', '하늘 릿지', '하늘릿지'], ['cheonhwang', '울클 릿지', '울클릿지'],
     ['udu', '우두산 실크로드 릿지', '실크로드 릿지'], ['obong2', '태조 릿지', '태조릿지'], ['gaya', '그리움 릿지', '그리움릿지'], ['uksu', '욱수골암장(9개 길)', '욱수골암장'],
-    ['mujigae', '무지개바위(16개 길)', '무지개바위(용문바위)'], ['chilbong', '칠봉산 치마바위', '치마루암장']]) {
+    ['mujigae', '무지개바위(16개 길)', '무지개바위(용문바위)'], ['chilbong', '칠봉산 치마바위', '치마루암장'], ['domachi', '도마치암장', '도마치계곡 암장(여름별장)'],
+    ['munbok', '남벽 웅담(곰쓸개)', '웅담(곰쓸개)'], ['munbok', '동벽 보릿고개 (칸테 크랙코스)', '보릿고개(칸테 크랙)'], ['munbok', '동벽 하켄잔치(드린바위길)', '하켄잔치(드린바위길)'],
+    ['baegun2', '꿈꾸는 소나무', '꿈꾸는 소나무 릿지'], ['obong2', '오봉산(함양) 릿지', '태조릿지']]) {
   const i = ROUTES.findIndex(r => r.m === m && r.name === old), n = ROUTES.find(r => r.m === m && r.name === keep);
   RENAMED[m + '/' + old] = keep; if (i < 0 || !n) continue;
   const o = ROUTES.splice(i, 1)[0], D = window.DETAIL, dk = x => D[m + '/' + x] || D[x] || {};
@@ -1263,7 +1265,7 @@ for (const [m, old, keep] of [['jajang', '스파이더월(자장암장)', '임�
   if (!d.parts?.length && b.parts?.length) { d.parts = b.parts; d.unit ??= b.unit; }
   if (!d.gear?.length && b.gear?.length) d.gear = b.gear;
   d.down ||= b.down; d.warn ??= b.warn;
-  if (b.note && b.note !== d.note) d.note = d.note ? d.note + '<br>' + b.note : b.note;
+  if (b.note && !d.note?.includes(b.note)) d.note = !d.note || b.note.includes(d.note) ? b.note : d.note + '<br>' + b.note;   // 한쪽이 다른 쪽을 품으면 긴 쪽만
   const hs = new Set((d.src || []).map(l => l[1])); d.src = [...(d.src || []), ...(b.src || []).filter(l => !hs.has(l[1]))];
   D[m + '/' + keep] = d; }
 { const R = (m, n) => ROUTES.find(r => r.m === m && r.name === n), d = k => window.DETAIL[k];
@@ -1272,7 +1274,18 @@ for (const [m, old, keep] of [['jajang', '스파이더월(자장암장)', '임�
   const u = R('cheonhwang', '울클릿지'), mae = /soon_ki01|JWvP\/58/;   // 매바위(매바우암장) 글이 섞여 있던 것
   u.links = u.links.filter(l => !mae.test(l[1])); d('cheonhwang/울클릿지').src = d('cheonhwang/울클릿지').src.filter(l => !mae.test(l[1]));
   if (/매바위/.test(d('cheonhwang/울클릿지').warn || '')) d('cheonhwang/울클릿지').warn = null;
-  const g = d('gaya/그리움릿지'); g.parts = (g.parts || []).filter(p => !/기다림/.test(p[0])); }
+  const g = d('gaya/그리움릿지'); g.parts = (g.parts || []).filter(p => !/기다림/.test(p[0]));
+  // 2차 확인(2026-12-05): 묶음 항목에 길 하나의 값이 들어간 곳, 잘못 옮긴 값
+  const dd = (m, n) => d(m + '/' + n) || d(n) || (window.DETAIL[m + '/' + n] = {gear: [], down: null, src: [], parts: []});
+  const ms = R('munbok', '문복산 남벽'), md = R('munbok', '문복산 동벽');
+  ms.grade = '5.10b~5.10c/d'; ms.len = null; md.grade = '5.9~5.11d'; md.len = null;
+  dd('munbok', '문복산 남벽').parts = [['산선배의 추억', 90, '5.10b', null, null, '슬랩 · 오버행 · 줄사다리'], ['웅담(곰쓸개)', 99, '5.10c/d', null, null, '4피치']];
+  dd('munbok', '문복산 동벽').parts = [['보릿고개(칸테 크랙)', 100, '5.10c/d', null, null, '4피치 · 칸테 크랙'], ['으라차차', 105, '5.11d', null, null, '페이스 · 최고 난이도'], ['하켄잔치(드린바위길)', 105, '5.9', null, null, '3피치']];
+  dd('munbok', '남벽 산선배의 추억').note = '슬랩 · 오버행 · 찾는 사람이 적음'; dd('munbok', '동벽 으라차차').note = '페이스 · 드린바위에서 가장 어려움 · 찾는 사람이 적음';
+  dd('munbok', '웅담(곰쓸개)').note = '길이는 글마다 90m · 99m' + (dd('munbok', '웅담(곰쓸개)').note ? '<br>' + dd('munbok', '웅담(곰쓸개)').note : '');
+  R('cheonghwa', '주륵 릿지').len = 67;   // 300m 는 차로 가는 거리를 잘못 옮긴 값. A길 피치 합
+  dd('wolchul', '시루봉암장').warn = null;   // 옆 연실봉 경고가 잘못 들어가 있었다
+  dd('obong2', '태조릿지').note = '대등회 기술등반위원회 개척. 가잿골농원 주차, 1피치까지 약 40분. 3 · 4피치 오른쪽에 B 변형(5.10a · A0, 30m)이 있어 넣으면 9피치. 157m 에는 6피치 하강 23m 포함. 2024년 9명 약 7시간'; }
 
 // 사진: 조건 없이 쓸 수 있거나 출처 표시 조건인 것만 쓴다. 산 아이콘은 MOUNTAINS 의 img, 루트 정보 위 사진은 '산/구역'으로 찾는다.
 // PHOTO: 산 아이콘(img/산-icon.jpg)이 있는 산과 찍은 사람·이용 조건. 모두 위키미디어 공용에서 받아 잘라 썼다.
