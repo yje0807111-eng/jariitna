@@ -86,7 +86,9 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic
 button,input{font:inherit;color:inherit;border:0;background:none}
 button{cursor:pointer}
 [hidden]{display:none!important}
-.app{transition:opacity .35s ease;position:relative;z-index:1;max-width:480px;margin:0 auto;min-height:100dvh;padding:0 20px calc(110px + env(safe-area-inset-bottom))}
+.app{transition:opacity .35s ease;position:relative;z-index:1;max-width:480px;margin:0 auto;min-height:100dvh;padding:env(safe-area-inset-top) 20px calc(110px + env(safe-area-inset-bottom))}
+/* 앱(Capacitor)은 화면 맨 위 상태 표시줄 · 카메라 구멍 밑까지 그린다 → 그 높이만큼 바탕색으로 가리고 내용은 그 아래부터 */
+body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:59;pointer-events:none}
 
 header{display:flex;align-items:center;justify-content:space-between;padding:18px 0 6px}
 /* 인트로: 늘 어두운 새벽 그림 위 (화면 밝기 설정과 상관없이) */
@@ -608,7 +610,7 @@ html.big .mr .cnt small{display:none}
 html.big .mr::after{display:none}
 html.big .acc .tt small{white-space:normal}
 html.big .route{gap:12px}
-.demobar{position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:60;width:min(100%,480px);padding:3px 0;text-align:center;background:var(--brand);color:var(--on-brand);font-size:.72rem;font-weight:800;text-decoration:none;white-space:nowrap}
+.demobar{position:fixed;left:50%;top:env(safe-area-inset-top);transform:translateX(-50%);z-index:60;width:min(100%,480px);padding:3px 0;text-align:center;background:var(--brand);color:var(--on-brand);font-size:.72rem;font-weight:800;text-decoration:none;white-space:nowrap}
 .demobar[hidden]{display:none}
 html.demo .app{padding-top:26px}
 html.demo .stick{top:26px}
@@ -828,7 +830,7 @@ details[open]>summary.srow b::after{transform:rotate(-90deg)}
 /* 산 찾기: 조건 단추 한 줄. 누르면 아래에서 고르는 창이 올라온다. 고른 조건은 단추에 그 값이 적히고 색이 들어온다. */
 /* 위쪽 고정 구역(모든 화면 공통): 아래로 내리면 화면 위에 남는다.
    맨 위에 있을 땐 투명해서 뒷배경이 그대로 이어지고, 내리기 시작하면 흐린 유리가 서서히 깔린다. 유리의 아래 끝은 선 없이 풀려서 잘려 보이지 않는다. */
-.stick{position:sticky;top:0;z-index:20;margin:0 -20px;padding-left:20px;padding-right:20px}
+.stick{position:sticky;top:env(safe-area-inset-top);z-index:20;margin:0 -20px;padding-left:20px;padding-right:20px}
 .stick::before{content:"";position:absolute;inset:0 0 -16px;z-index:-1;pointer-events:none;opacity:0;transition:opacity .25s;
   background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.25);backdrop-filter:blur(18px) saturate(1.25);
   -webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent);mask-image:linear-gradient(#000 calc(100% - 16px),transparent)}
@@ -3215,6 +3217,9 @@ $('rptSend').addEventListener('click', async () => {
 let instEvt = null;
 navigator.serviceWorker?.register('sw.js').catch(() => {});
 if (window.Capacitor?.isNativePlatform?.()) document.documentElement.classList.add('app');   // 플레이 스토어 앱(Capacitor) 안에서 열렸다
+// 앱 맨 위 상태 표시줄 글자(시계 · 배터리) 색을 화면 밝기에 맞춘다: 어두운 화면 → 흰 글자, 밝은 화면 → 검은 글자
+function sysBars() { window.Capacitor?.Plugins?.SystemBars?.setStyle({style: document.documentElement.classList.contains('dark') ? 'DARK' : 'LIGHT'})?.catch(() => {}); }
+sysBars();
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEvt = e; });
 addEventListener('appinstalled', () => { instEvt = null; toast('홈 화면에 설치했어요'); });
 $('demoBar').hidden = !DEMO; document.documentElement.classList.toggle('demo', DEMO);
@@ -3239,7 +3244,7 @@ addEventListener('hashchange', () => {
 // 화면 밝기 바꾸기. 한 번에 확 바뀌지 않게, 바뀌기 전 화면과 바뀐 화면을 겹쳐서 천천히 넘긴다.
 // (브라우저가 이 기능을 모르거나 '움직임 줄이기'가 켜져 있으면 바로 바꾼다.)
 function setTheme(on) {
-  const apply = () => { document.documentElement.classList.toggle('dark', on); save('dark', on); render(); };
+  const apply = () => { document.documentElement.classList.toggle('dark', on); save('dark', on); sysBars(); render(); };
   if (document.startViewTransition && !still) document.startViewTransition(apply); else apply();
 }
 // 고른 단추가 살짝 튀어 오르며 '눌렸다'는 것을 알려 준다. 화면을 다시 그린 뒤에 부른다.
