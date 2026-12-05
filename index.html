@@ -2703,8 +2703,9 @@ document.addEventListener('click', async e => {
   if (el = hit('[data-dark]')) return setTheme(el.dataset.dark === '1');
   if (hit('.kakao')) { $('login').close(); document.documentElement.classList.add('auth');   // 카카오로 넘어가기 전에 화면을 살며시 감춘다
     setTimeout(() => document.documentElement.classList.remove('auth'), 4000); }
-  if (hit('.kakao')) return sb.auth.signInWithOAuth({provider: 'kakao', options: {redirectTo: location.origin + location.pathname,
+  if (hit('.kakao')) { const {data} = await sb.auth.signInWithOAuth({provider: 'kakao', options: {redirectTo: location.origin + location.pathname, skipBrowserRedirect: !!CAP_BROWSER,
     queryParams: {scope: 'profile_nickname profile_image'}}}); // 이메일 동의는 비즈 앱만 가능해 요청에서 뺀다
+    if (CAP_BROWSER && data?.url) CAP.Browser.open({url: data.url}); return; }   // 앱: 휴대폰 브라우저에서 열어야 카카오톡 로그인을 그대로 쓴다
   if (hit('#logoutGo')) { await sb.auth.signOut(); return toast('로그아웃했어요'); }
   if (hit('#mineFold')) { mineOpen = !mineOpen; render(); if (!mineOpen) $('goMine').scrollIntoView({behavior: still ? 'auto' : 'smooth', block: 'start'}); return; }
   if (hit('#regGo')) {
@@ -3216,7 +3217,25 @@ $('rptSend').addEventListener('click', async () => {
 // 앱으로 설치: 브라우저가 설치할 수 있다고 알려 오면 그 창을 띄운다. 아이폰은 알려 오지 않아서 방법을 글로 안내한다.
 let instEvt = null;
 navigator.serviceWorker?.register('sw.js').catch(() => {});
-if (window.Capacitor?.isNativePlatform?.()) document.documentElement.classList.add('native');   // 플레이 스토어 앱(Capacitor) 안에서 열렸다. ('app'은 본문 틀 .app 과 겹쳐 여백이 두 번 붙으니 쓰지 않는다)
+// ── 플레이 스토어 앱(Capacitor) 안에서만 ──
+const CAP = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins : null;
+const CAP_BROWSER = !!CAP && window.Capacitor.isPluginAvailable('Browser');   // 1.2.0 앞 앱에는 없다 → 그때는 예전처럼 앱 안에서 로그인
+if (CAP?.App) {
+  // 휴대폰 뒤로 가기: 열린 창 → 지도 → 이전 화면 순서로 닫고, 첫 화면(홈)에서는 앱을 나간다
+  CAP.App.addListener('backButton', ({canGoBack}) => {
+    const d = [...document.querySelectorAll('dialog[open]')].pop();
+    if (d) return d.requestClose ? d.requestClose() : d.close();
+    if (!$('mapv').hidden) return closeMap();
+    if (!location.hash || location.hash === '#home') return CAP.App.exitApp();
+    if (canGoBack) history.back(); else location.hash = '';
+  });
+  // 카카오 로그인을 브라우저에서 마치면 이 사이트 주소(?code=…)로 앱이 다시 열린다 → 그 코드로 로그인을 끝낸다
+  const authBack = async u => { const c = u && new URL(u).searchParams.get('code'); if (!c || !sb) return;
+    const {error} = await sb.auth.exchangeCodeForSession(c); if (error) toast('로그인하지 못했어요. 다시 눌러 주세요'); };
+  CAP.App.addListener('appUrlOpen', e => authBack(e.url));
+  CAP.App.getLaunchUrl().then(r => authBack(r?.url)).catch(() => {});
+}
+if (CAP) document.documentElement.classList.add('native');   // 플레이 스토어 앱(Capacitor) 안에서 열렸다. ('app'은 본문 틀 .app 과 겹쳐 여백이 두 번 붙으니 쓰지 않는다)
 // 앱 맨 위 상태 표시줄 글자(시계 · 배터리) 색을 화면 밝기에 맞춘다: 어두운 화면 → 흰 글자, 밝은 화면 → 검은 글자
 function sysBars() { window.Capacitor?.Plugins?.SystemBars?.setStyle({style: document.documentElement.classList.contains('dark') ? 'DARK' : 'LIGHT'})?.catch(() => {}); }
 sysBars();
