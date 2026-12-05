@@ -1246,6 +1246,34 @@ for (const r of ROUTES) { const f = window.FILL?.[r.m + '/' + r.name]; if (!f) c
       n.note = '출처 확인 중 · 등급 · 피치 등 정보가 틀릴 수 있어요' + (n.note ? '<br>' + n.note : ''); window.DETAIL[k] = n; } }
   for (const d of [...Object.values(window.DETAIL), ...Object.values(window.APPROACH || {})]) if (d.src) d.src = d.src.filter(ok); }
 
+// 같은 길이 이름만 조금 다르게 두 번 들어간 것 (2026-12-05 국내 글로 확인). 옛 이름 쪽 자료는 남길 쪽 빈 칸에 옮기고 목록에서 뺀다.
+// 옛 이름으로 등록된 일정도 RENAMED 로 남길 쪽에 보인다.
+const RENAMED = {};
+for (const [m, old, keep] of [['jajang', '스파이더월(자장암장)', '임진강 자장리 스파이더월'], ['gadeok', '가덕도 해벽 우벽(19개 길)', '가덕도 해벽 우벽'],
+    ['gadeok', '가덕도 해벽 중앙벽(12개 길)', '가덕도 해벽 중앙벽'], ['gadeok', '가덕도 해벽 좌벽(18개 길)', '가덕도 해벽 좌벽'], ['sinbul', '아리랑 릿지', '아리랑릿지'],
+    ['sinbul', '쓰리랑 릿지', '쓰리랑릿지'], ['sinbul', '신불 릿지', '신불릿지'], ['cheonseong', '하늘 릿지', '하늘릿지'], ['cheonhwang', '울클 릿지', '울클릿지'],
+    ['udu', '우두산 실크로드 릿지', '실크로드 릿지'], ['obong2', '태조 릿지', '태조릿지'], ['gaya', '그리움 릿지', '그리움릿지'], ['uksu', '욱수골암장(9개 길)', '욱수골암장'],
+    ['mujigae', '무지개바위(16개 길)', '무지개바위(용문바위)']]) {
+  const i = ROUTES.findIndex(r => r.m === m && r.name === old), n = ROUTES.find(r => r.m === m && r.name === keep);
+  RENAMED[m + '/' + old] = keep; if (i < 0 || !n) continue;
+  const o = ROUTES.splice(i, 1)[0], D = window.DETAIL, dk = x => D[m + '/' + x] || D[x] || {};
+  for (const f of ['grade', 'pitch', 'len', 'h', 'ap']) if (n[f] == null && o[f] != null) n[f] = o[f];
+  const have = new Set(n.links.map(l => l[1])); n.links.push(...(o.links || []).filter(l => !have.has(l[1])));
+  const a = dk(keep), b = dk(old), d = {gear: [], down: null, src: [], parts: [], ...a};
+  if (!d.parts?.length && b.parts?.length) d.parts = b.parts;
+  if (!d.gear?.length && b.gear?.length) d.gear = b.gear;
+  d.down ||= b.down; d.warn ??= b.warn;
+  if (b.note && b.note !== d.note) d.note = d.note ? d.note + '<br>' + b.note : b.note;
+  const hs = new Set((d.src || []).map(l => l[1])); d.src = [...(d.src || []), ...(b.src || []).filter(l => !hs.has(l[1]))];
+  D[m + '/' + keep] = d; }
+{ const R = (m, n) => ROUTES.find(r => r.m === m && r.name === n), d = k => window.DETAIL[k];
+  R('sinbul', '신불릿지').grade = '5.10d (6피치 정면벽 5.11a)';
+  R('udu', '실크로드 릿지').z = '릿지';
+  const u = R('cheonhwang', '울클릿지'), mae = /soon_ki01|JWvP\/58/;   // 매바위(매바우암장) 글이 섞여 있던 것
+  u.links = u.links.filter(l => !mae.test(l[1])); d('cheonhwang/울클릿지').src = d('cheonhwang/울클릿지').src.filter(l => !mae.test(l[1]));
+  if (/매바위/.test(d('cheonhwang/울클릿지').warn || '')) d('cheonhwang/울클릿지').warn = null;
+  const g = d('gaya/그리움릿지'); g.parts = (g.parts || []).filter(p => !/기다림/.test(p[0])); }
+
 // 사진: 조건 없이 쓸 수 있거나 출처 표시 조건인 것만 쓴다. 산 아이콘은 MOUNTAINS 의 img, 루트 정보 위 사진은 '산/구역'으로 찾는다.
 // PHOTO: 산 아이콘(img/산-icon.jpg)이 있는 산과 찍은 사람·이용 조건. 모두 위키미디어 공용에서 받아 잘라 썼다.
 const PHOTO = {
@@ -1282,7 +1310,7 @@ let sort = 'pop', q = '';
 let fmax = 60, fsig = '';                                      // 산 찾기 길 목록: 지금 보여 주는 개수 · 조건이 바뀌었는지
 let gq = '', fq = '', fs = 'pop';
 const F = {fr: [], fm: [], fz: [], ft: [], fg: [], fl: [], fh: []};   // 산 찾기 조건: 지역 · 산 · 구역 · 종류 · 난이도 · 길이 · 시간. 조건마다 여러 개를 고를 수 있다   // 산 찾기: 지역·종류·찾는 말·난이도·보기 방식(길/산)·정렬                                // 산 찾기: 지역 · 종류, 등록: 찾는 말
-let seen = JSON.parse(localStorage.getItem('seen') || '[]');
+let seen = JSON.parse(localStorage.getItem('seen') || '[]').map(k => RENAMED[k] ? k.split('/')[0] + '/' + RENAMED[k] : k);
 // 날짜 칸 · 달력에서 팀 수를 셀 산 ('' = 전국 전체). 한 번 고르면 기억하고, 처음에는 내 등록 · 최근 본 길의 산.
 // 날짜 칸 · 달력에서 팀 수를 셀 곳: 지역 r · 산 m · 길 rt (빈 값 = 전체). 한 번 고르면 기억하고, 처음에는 내 등록 · 최근 본 길의 산.
 let cs = null;
@@ -1302,7 +1330,7 @@ const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())
 const dkey = i => iso(dates[i]);
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 // regs: 화면에서 세는 모든 등록. 서버가 있으면 모두의 것(mine 으로 내 것 표시), 없으면 내 휴대폰 것뿐.
-let regs = sb ? [] : JSON.parse(localStorage.getItem('regs') || '[]').map(r => ({...r, mine: true}));
+let regs = sb ? [] : JSON.parse(localStorage.getItem('regs') || '[]').map(r => ({...r, route: RENAMED[r.m + '/' + r.route] || r.route, mine: true}));
 let myRegs = [], dayRegs = [], myPast = [], reps = null;   // reps = 승인 기다리는 위치 제보 (관리자만, 아니면 null)                    // myPast = 날짜가 지난 내 등록 (내 정보에서 본다)
 // 시험용 예시 팀: 주소 끝에 ?demo 를 붙이면 날짜마다 가짜 팀을 지어내 화면에만 섞어 보여 준다. 같은 날짜는 늘 같은 팀이 나온다.
 const DEMO = new URLSearchParams(location.search).has('demo');
@@ -1887,7 +1915,7 @@ function pickMountain(id) {
 async function load() {
   if (!sb) return render();
   const cols = '*';   // 서버 표를 바꾸기 전(start_hour 없음)에도 조회는 되게 전부 받는다
-  const row = r => ({id: r.id, date: r.climb_date, m: r.mountain, route: r.route, people: r.people, teams: r.teams, level: OLDLV[r.level] || r.level, start: r.start_hour, newbie: !!r.newbie, edu: !!r.edu, confirmed: r.confirmed !== false, name: r.team_name, mine: r.user_id === user?.id});
+  const row = r => ({id: r.id, date: r.climb_date, m: r.mountain, route: RENAMED[r.mountain + '/' + r.route] || r.route, people: r.people, teams: r.teams, level: OLDLV[r.level] || r.level, start: r.start_hour, newbie: !!r.newbie, edu: !!r.edu, confirmed: r.confirmed !== false, name: r.team_name, mine: r.user_id === user?.id});
   const [win, mine] = await Promise.all([
     sb.from('registrations').select(cols).gte('climb_date', dkey(0)).lte('climb_date', dkey(dates.length - 1)),
     user ? sb.from('registrations').select(cols).eq('user_id', user.id).order('climb_date', {ascending: false}) : {data: []},   // ponytail: 내 등록 전부(한도 1000줄). 그보다 많아지면 해마다 나눠 받는다
@@ -1914,7 +1942,7 @@ async function loadMonth(y, m) {
   const key = `${y}-${m}`; if (calCnt.has(key)) return;
   calCnt.set(key, new Map());                                                            // 받는 동안 두 번 부르지 않게
   const a = iso(new Date(y, m, 1)), b = iso(new Date(y, m + 1, 0));
-  let rows = sb ? ((await sb.from('registrations').select('climb_date,mountain,route,teams').gte('climb_date', a).lte('climb_date', b)).data || []).map(r => ({date: r.climb_date, m: r.mountain, route: r.route, teams: r.teams}))
+  let rows = sb ? ((await sb.from('registrations').select('climb_date,mountain,route,teams').gte('climb_date', a).lte('climb_date', b)).data || []).map(r => ({date: r.climb_date, m: r.mountain, route: RENAMED[r.mountain + '/' + r.route] || r.route, teams: r.teams}))
     : regs.filter(r => r.date >= a && r.date <= b);
   if (DEMO) for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) { const k = iso(new Date(y, m, d)); if (k >= iso(today0)) rows = rows.concat(demoFor(k)); }
   if (DEMO) rows = rows.concat(demoMine().filter(r => r.date >= a && r.date <= b));
