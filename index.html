@@ -87,8 +87,9 @@ button,input{font:inherit;color:inherit;border:0;background:none}
 button{cursor:pointer}
 [hidden]{display:none!important}
 .app{transition:opacity .35s ease;position:relative;z-index:1;max-width:480px;margin:0 auto;min-height:100dvh;padding:env(safe-area-inset-top) 20px calc(110px + env(safe-area-inset-bottom))}
-/* 앱(Capacitor)은 화면 맨 위 상태 표시줄 · 카메라 구멍 밑까지 그린다 → 그 높이만큼 바탕색으로 가리고 내용은 그 아래부터 */
-body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:59;pointer-events:none}
+/* 앱(Capacitor)은 화면 맨 위 상태 표시줄 · 카메라 구멍 밑까지 그린다 → 그 높이만큼 뒤 배경을 흐리게 비추는 막을 깔고(아래 끝은 스르르 사라짐) 내용은 그 아래부터 */
+body::after{content:"";position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 14px);z-index:59;pointer-events:none;background:linear-gradient(color-mix(in srgb,var(--bg) 55%,transparent),transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent);mask-image:linear-gradient(#000 calc(100% - 14px),transparent)}
+html:not(.native) body::after{display:none}   /* 브라우저는 상태 표시줄을 따로 그려 준다 */
 
 header{display:flex;align-items:center;justify-content:space-between;padding:18px 0 6px}
 /* 인트로: 늘 어두운 새벽 그림 위 (화면 밝기 설정과 상관없이) */
@@ -3221,13 +3222,15 @@ navigator.serviceWorker?.register('sw.js').catch(() => {});
 const CAP = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins : null;
 const CAP_BROWSER = !!CAP && window.Capacitor.isPluginAvailable('Browser');   // 1.2.0 앞 앱에는 없다 → 그때는 예전처럼 앱 안에서 로그인
 if (CAP?.App) {
-  // 휴대폰 뒤로 가기: 열린 창 → 지도 → 이전 화면 순서로 닫고, 첫 화면(홈)에서는 앱을 나간다
+  // 휴대폰 뒤로 가기: 열린 창 → 지도 → 안쪽 화면(길 정보 · 등록)은 들어온 화면으로 → 아래 탭은 홈으로 → 홈에서는 앱을 나간다
   CAP.App.addListener('backButton', ({canGoBack}) => {
     const d = [...document.querySelectorAll('dialog[open]')].pop();
     if (d) return d.requestClose ? d.requestClose() : d.close();
     if (!$('mapv').hidden) return closeMap();
-    if (!location.hash || location.hash === '#home') return CAP.App.exitApp();
-    if (canGoBack) history.back(); else location.hash = '';
+    const v = location.hash.slice(1) || 'home';
+    if (v === 'home') return CAP.App.exitApp();
+    if ((DEPTH[v] ?? 2) <= 1) return location.replace('#');   // 아래 탭(산 찾기 · 내 일정 · 내 정보) → 홈
+    if (canGoBack) history.back(); else location.replace('#');   // 길 정보 · 등록 → 들어온 화면
   });
   // 카카오 로그인을 브라우저에서 마치면 이 사이트 주소(?code=…)로 앱이 다시 열린다 → 그 코드로 로그인을 끝낸다
   const authBack = async u => { const c = u && new URL(u).searchParams.get('code'); if (!c || !sb) return;
@@ -3235,7 +3238,16 @@ if (CAP?.App) {
   CAP.App.addListener('appUrlOpen', e => authBack(e.url));
   CAP.App.getLaunchUrl().then(r => authBack(r?.url)).catch(() => {});
 }
-if (CAP) document.documentElement.classList.add('native');   // 플레이 스토어 앱(Capacitor) 안에서 열렸다. ('app'은 본문 틀 .app 과 겹쳐 여백이 두 번 붙으니 쓰지 않는다)
+if (CAP) document.documentElement.classList.add('native');
+// 앱에서 바깥 링크는 휴대폰용 주소로 바꿔 앱 위에 뜨는 브라우저 창에서 연다(닫으면 바로 앱으로 돌아온다).
+// 네이버 블로그 · 다음 카페 · 티스토리 글은 컴퓨터용 주소를 휴대폰용으로 바꾼다. 글 안 사진 크기 같은 건 그 사이트 몫이라 바꿀 수 없다.
+const mobUrl = u => { try { const x = new URL(u);
+  if (x.host === 'blog.naver.com') x.host = 'm.blog.naver.com';
+  else if (x.host === 'cafe.daum.net') x.host = 'm.cafe.daum.net';
+  else if (x.host.endsWith('.tistory.com') && /^\/\d+/.test(x.pathname)) x.pathname = '/m' + x.pathname;
+  return x.href; } catch { return u; } };
+if (CAP) document.addEventListener('click', e => { const a = e.target.closest('a[href^="http"]'); if (!a || a.host === location.host) return;
+  e.preventDefault(); const u = mobUrl(a.href); if (CAP_BROWSER) CAP.Browser.open({url: u}); else open(u, '_blank'); }, true);   // 플레이 스토어 앱(Capacitor) 안에서 열렸다. ('app'은 본문 틀 .app 과 겹쳐 여백이 두 번 붙으니 쓰지 않는다)
 // 앱 맨 위 상태 표시줄 글자(시계 · 배터리) 색을 화면 밝기에 맞춘다: 어두운 화면 → 흰 글자, 밝은 화면 → 검은 글자
 function sysBars() { window.Capacitor?.Plugins?.SystemBars?.setStyle({style: document.documentElement.classList.contains('dark') ? 'DARK' : 'LIGHT'})?.catch(() => {}); }
 sysBars();
