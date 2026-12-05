@@ -485,7 +485,7 @@ html.big #vDetail #dInfo b{white-space:normal}
 .acc>details>summary .tt{font-size:1rem;font-weight:700;display:flex;align-items:baseline;gap:8px}
 .acc .tt small{margin-top:0;font-size:.83rem;font-weight:500;flex:1;min-width:0}
 .acc summary::after{width:7px;height:7px;border-width:0 2px 2px 0;border-color:var(--ph)}
-.acc .body{padding:0 0 14px 36px}
+.acc .body{padding:0 0 14px}   /* 펼친 내용은 좌우 여백을 같게: 카드 안쪽 끝에서 끝까지 */
 .pitch{background:var(--bg);border-radius:18px;padding:0 14px;margin-bottom:8px}
 .pitch summary{min-height:54px;font-weight:800;font-size:1rem}
 .pitch summary .g{margin-left:auto;color:var(--sub);font-weight:700;font-size:.83rem;white-space:nowrap}
@@ -496,6 +496,14 @@ html.big #vDetail #dInfo b{white-space:normal}
 .acc dt{color:var(--sub);font-weight:700;white-space:nowrap}
 .acc dd{font-weight:500}
 .acc dd.none{color:var(--sub);font-weight:500}
+.prose .lead{background:var(--bg);border-radius:16px;padding:14px 16px;font-size:1rem;font-weight:700;line-height:1.5}
+.prose ul{list-style:none;display:grid;gap:8px;margin-top:12px;padding:0}
+.prose .lead+ul{margin-top:12px}.prose ul:first-child{margin-top:0}
+.prose li{display:flex;gap:10px;align-items:flex-start;font-size:.93rem;font-weight:500;line-height:1.5}
+.prose li>i{flex:none;width:6px;height:6px;margin:.55em 5px 0;border-radius:50%;background:var(--brand)}
+.prose li>.ic{flex:none;width:16px;height:16px;margin-top:.2em;vertical-align:0}
+.prose li.w{color:var(--ink)}.prose li.no{color:var(--sub)}.prose li.no>i{background:var(--ph)}
+.prose b{font-weight:800;color:var(--ink)}.prose .lead b{color:var(--brand)}
 .acc h4{font-size:.83rem;color:var(--sub);font-weight:700;margin:18px 0 8px}
 .acc h4:first-child{margin-top:0}
 /* 피치 그림 · 가는 길 */
@@ -554,10 +562,11 @@ button.origbtn{width:100%;gap:8px;font-size:1rem}
 .myreg{--dc:var(--ink);position:relative;display:grid;grid-template-columns:3.1rem 1fr;gap:10px;padding-bottom:14px}
 .myreg.sat{--dc:#4C8DF6}.myreg.sun{--dc:var(--full)}
 html.dark .myreg.sat{--dc:#7FB2FF}
-.myreg::before{content:"";position:absolute;left:calc(1.55rem - 1px);top:4.3rem;bottom:2px;width:2px;border-radius:2px;background:var(--line)}
-.myreg:last-of-type::before,.myreg:has(+.mmon)::before{display:none}
+/* 일정을 잇는 선: 날짜 칸 안에서 요일 · 날짜 · 오늘 칩 아래부터 다음 일정까지 늘어난다 (글자 크기가 바뀌어도 칩을 가리지 않는다) */
+.tdt::after{content:"";flex:1;width:2px;min-height:8px;margin:8px 0 -12px;border-radius:2px;background:var(--line)}
+.myreg:last-of-type .tdt::after,.myreg:has(+.mmon) .tdt::after{visibility:hidden}
 .mmon{margin:2px 0 8px;width:3.1rem;text-align:center;font-size:.75rem;font-weight:800;color:var(--sub)}
-.tdt{text-align:center;padding-top:6px}
+.tdt{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:6px}
 .tdt small{display:block;font-size:.78rem;font-weight:800;color:var(--dc)}
 .tdt b{display:block;font-size:1.7rem;font-weight:800;line-height:1.15;letter-spacing:-.04em;color:var(--dc);font-variant-numeric:tabular-nums}
 .tdt em{display:inline-block;margin-top:4px;padding:2px 7px;border-radius:99px;background:var(--dim);font-style:normal;font-size:.68rem;font-weight:800;color:var(--sub);white-space:nowrap}
@@ -2198,6 +2207,16 @@ function renderMore(r) {
     if (!has('로프')) rows.push(['로프', '', unit === '피치' ? '기록 없음 · 멀티피치는 보통 60m 2동' : '기록 없음']);
     return rows;
   })();
+  // 하강 · 주의 글: 문장마다 나눠, 첫 문장은 큰 상자(어떻게 내려오는지), 나머지는 점 목록. 길이 · 등급 · 피치 · 횟수는 굵게,
+  // 조심할 문장은 경고 그림, '찾지 못함' 같은 자료 없음 문장은 흐리게.
+  const prose = (t, lead) => {
+    const ss = t.split(/(?<=[.。])\s+/).map(x => x.replace(/[.。]\s*$/, '').trim()).filter(Boolean);
+    const em = x => x.replace(/(\d+(?:~\d+)?\s?m(?![a-z])|5\.\d+[a-d]?(?:\/[a-d])?|\d+(?:~\d+)?피치|[한두세네]\s?번|\d+[번회]|\d+\s?(?:분|시간))/g, '<b>$1</b>');
+    const kind = x => /찾지 못|기록 없|모름|확인 안/.test(x) ? 'no' : /방해|주의|조심|낙석|위험|않기|금지|규칙|미끄|젖|통제/.test(x) ? 'w' : '';
+    const li = x => `<li class="${kind(x)}">${kind(x) === 'w' ? '<img class="ic" src="img/ic/warn.webp" alt="">' : '<i></i>'}<span>${em(x)}</span></li>`;
+    const first = lead && kind(ss[0]) !== 'no' ? ss.shift() : null;
+    return `<div class="prose">${first ? `<p class="lead">${em(first)}</p>` : ''}${ss.length ? `<ul>${ss.map(li).join('')}</ul>` : ''}</div>`;
+  };
   const gtab = rows => `<div class="gtab">${rows.map(([k, c, note]) => `<div class="gi"><span class="gn">${k}</span><b class="gc${c ? '' : ' none'}">${c || (/퀵드로우|캠|로프|슬링/.test(k) ? '개수 기록 없음' : '')}</b>${note ? `<small>${note}</small>` : ''}</div>`).join('')}</div>`;
   const BASE = [['헬멧', 1], ['안전벨트', 1], ['암벽화', 1], ['확보기', 1], ['잠금 카라비너', 3], ['확보줄', 1], ['슬링', 2], ['초크', 1]];
   const gear = `<h4>이 루트에서 (팀마다)</h4>` + gtab(gearRows)
@@ -2210,8 +2229,8 @@ function renderMore(r) {
     sect('<path d="M4 6h16M4 12h16M4 18h10"/>', `${unit}별 정보`, d?.parts?.length ? [`${d.parts.length}${unit === '피치' ? '피치' : '개 루트'}`, crux].filter(Boolean).join(' · ') : '자료 없음', parts)
     + sect('<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>', '가는 길', a ? `${a.from}${a.min ? ` · 약 ${a.min}분` : ''}` : '지도에서 찾기', way)
     + sect('<rect x="5" y="8" width="14" height="12" rx="3"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>', '필요한 장비', gearSub, gear)
-    + (d?.warn ? sect('<path d="M12 4 3 20h18z"/><path d="M12 10v5M12 17.5v.5"/>', '출입 제한 · 주의', '가기 전에 꼭 확인', `<p style="font-weight:500;font-size:1rem;line-height:1.55">${d.warn}</p>`) : '')
-    + (d?.down ? sect('<path d="M12 4v14M6 12l6 6 6-6"/>', unit === '피치' ? '하강' : '주의할 점', d.down.split(/[.。]/)[0].slice(0, 40), `<p style="font-weight:500;font-size:1rem;line-height:1.55">${d.down}</p>`) : '')
+    + (d?.warn ? sect('<path d="M12 4 3 20h18z"/><path d="M12 10v5M12 17.5v.5"/>', '출입 제한 · 주의', '가기 전에 꼭 확인', `${prose(d.warn)}`) : '')
+    + (d?.down ? sect('<path d="M12 4v14M6 12l6 6 6-6"/>', unit === '피치' ? '하강' : '주의할 점', d.down.split(/[.。]/)[0].slice(0, 40), `${prose(d.down, true)}`) : '')
     + (d?.note ? sect('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>', '알아 둘 점', d.note.startsWith('출처 확인 중') ? '출처 확인 중 · 정보가 틀릴 수 있어요' : '글끼리 다른 점 · 바위 정보', `<p style="font-weight:500;font-size:1rem;line-height:1.55">${d.note}</p>`) : '')   // routes-fill.js 조사 메모
     + sect('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', '참고 글', `${refs.length}개`, refs.map(([k, u, note], i) => link([`${i + 1}. ${k}`, u, note])).join('') + mini('더 찾기', search.map(([k, u]) => [k.replace('에서 찾기', ''), u])));
 }
@@ -2575,6 +2594,16 @@ $('profSave').addEventListener('click', async () => {
   if (error) return toast(error.code === '23514' ? '쓸 수 없는 이름이에요. 다른 이름으로 적어 주세요' : '저장하지 못했어요. 잠시 뒤 다시 눌러 주세요');
   myProf = data; $('profDlg').close(); render(); toast('프로필을 바꿨어요. 이제부터 쓰는 글에 보여요');
 });
+// 화면을 부드럽게 내려 el 을 맨 위(scroll-margin 만큼 아래)에 둔다. 내려가는 동안 채팅 글이 늦게 붙어 높이가 바뀌어도 매 장면 목표를 다시 잰다.
+function glideTo(el, ms = 650) {
+  if (!el || el.hidden) return;
+  const off = parseFloat(getComputedStyle(el).scrollMarginTop) || 0, to = () => el.getBoundingClientRect().top + scrollY - off;
+  if (still) return scrollTo({top: to(), behavior: 'instant'});
+  const y0 = scrollY, t0 = performance.now();
+  const step = t => { const k = Math.min(1, (t - t0) / ms), e = 1 - (1 - k) ** 3;   // 처음엔 빠르게, 끝에서 살며시 멈춘다
+    scrollTo({top: y0 + (to() - y0) * e, behavior: 'instant'}); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
 async function delReg(id) {
   if (String(id).startsWith('demo-')) return toast('예시 일정이라 지울 수 없어요');
   if (sb) {
@@ -2681,7 +2710,7 @@ document.addEventListener('click', async e => {
     cur = routesOn(sel).find(r => r.m === m && r.name === name);
     seen = [el.dataset.r, ...seen.filter(x => x !== el.dataset.r)].slice(0, 8); save('seen', seen);   // 등록 탭의 '최근에 본 길'에 쓴다
     location.hash = 'detail';
-    if (el.dataset.chat) setTimeout(() => $('cHead').scrollIntoView({block: 'start'}), 300);
+    if (el.dataset.chat) setTimeout(() => glideTo($('cHead')), still ? 0 : 320);   // 길 화면이 다 들어온 뒤 채팅 칸까지 스르르 내려간다
     return; }
   if (hit('#dGo')) return startReg(cur.m, cur.name);
   if (el = hit('[data-step]')) { const k = el.dataset.step, [lo, hi] = LIMIT[k]; f[k] = Math.min(hi, Math.max(lo, f[k] + +el.dataset.d)); render(); return pop({people: '#oPeople', teams: '#oTeams'}[k]); }
