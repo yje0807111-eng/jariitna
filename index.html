@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#C6D3DB">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg">
+<link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -111,6 +111,8 @@ header{display:flex;align-items:center;justify-content:space-between;padding:18p
 @keyframes introCh{from{opacity:0;transform:translateY(14px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
 @keyframes introIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @keyframes introOut{to{opacity:0;visibility:hidden}}
+html:has(#intro){overflow:hidden}   /* 인트로가 떠 있는 동안 뒤 화면은 스크롤 · 조작이 안 된다 */
+#intro{touch-action:none;user-select:none}
 .logo{font-size:1.11rem;font-weight:800;letter-spacing:-.04em}
 .logo i{font-style:normal;color:var(--brand)}
 .icon-btn{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;margin-right:-10px}
@@ -964,6 +966,7 @@ header.stick{padding-top:10px;padding-bottom:8px}
 ::-webkit-scrollbar-thumb{background:var(--hair);border-radius:99px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-button{display:none}
+@media (pointer:coarse){*{scrollbar-width:none}::-webkit-scrollbar{display:none}}   /* 휴대폰은 스크롤바를 안 그린다 (손가락으로 넘기니 필요 없다) */
 /* 짧은 선택지가 많으면(지역 등) 한 줄씩 늘어놓지 않고 세 칸 격자로 */
 .tgrid.g3{grid-template-columns:repeat(3,1fr)}
 .tgrid.g3 .opt{min-height:50px;font-size:1rem;font-weight:700}
@@ -1090,8 +1093,8 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
 (() => { const el = document.getElementById('intro');
   if (sessionStorage.getItem('intro') || matchMedia('(prefers-reduced-motion: reduce)').matches) return el.remove();   // 한 번 켤 때 한 번만
   sessionStorage.setItem('intro', 1);
-  el.onclick = () => el.remove();
   el.addEventListener('animationend', e => { if (e.animationName === 'introOut') el.remove(); });
+  setTimeout(() => el.remove(), 3500);   // 화면이 멈춰 애니메이션 끝 신호가 안 와도 인트로에 갇히지 않게
 })();
 </script>
 <div class="bg" aria-hidden="true">
