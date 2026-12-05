@@ -317,11 +317,9 @@ button.route:active,a.route:active{filter:brightness(.95)}
 .cact{flex:none;min-height:40px;padding:0 12px;border-radius:99px;background:var(--bg);font-size:.83rem;font-weight:700}
 .cact.del{color:var(--full)}
 /* 팀에게 쪽지 (내 일정 카드 아래) */
-.dmb{display:flex;align-items:center;gap:8px;width:100%;padding:11px 16px;border-top:1px solid var(--line);font-weight:700;font-size:.9rem;color:var(--ink);text-align:left}
-.dmb::after{content:"⌄";margin-left:auto;color:var(--sub);transition:transform .2s}
-.dmb[aria-expanded="true"]::after{transform:rotate(180deg)}
-.dmb .nw{background:var(--full);color:#fff;border-radius:99px;padding:1px 8px;font-size:.75rem;font-weight:800}
-.dmp{padding:0 16px 14px}
+.dmb .nw{min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--full);color:#fff;font-size:.7rem;font-weight:800;display:grid;place-items:center}
+.dmb[aria-expanded=true]{background:var(--inv-bg);color:var(--inv-fg)}
+.dmp{margin-top:12px;padding:12px 0 0;border-top:1px solid var(--line)}
 .dmn{margin:0 0 4px;color:var(--sub);font-size:.78rem;font-weight:600}
 .dmr{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;text-align:left;color:var(--ink)}
 .dmr+.dmr{border-top:1px solid var(--line)}
@@ -550,31 +548,62 @@ button.origbtn{width:100%;gap:8px;font-size:1rem}
 .lnk::after{content:"›";margin-left:auto;color:var(--sub);font-weight:800}
 .del{color:var(--full);font-weight:700;font-size:.83rem;min-height:48px;padding:0 8px;flex:none;white-space:nowrap}
 /* 내 등록 카드: 위는 누르면 그 길의 그날 정보로 가는 줄, 아래는 수준과 취소 */
-.myreg{background:var(--card);border-radius:18px;margin-bottom:8px;overflow:hidden}
-.myreg:last-child{margin-bottom:0}
-.mr{display:flex;align-items:center;gap:14px;width:100%;padding:16px 16px 12px 16px;text-align:left}
-.mr::after{content:"›";color:var(--ph);font-size:1.44rem;font-weight:700;margin-left:-4px}
-.mr:active{background:var(--dim)}
+.myreg{--dc:var(--ink);position:relative;display:grid;grid-template-columns:3.1rem 1fr;gap:10px;padding-bottom:14px}
+.myreg.sat{--dc:#4C8DF6}.myreg.sun{--dc:var(--full)}
+html.dark .myreg.sat{--dc:#7FB2FF}
+.myreg::before{content:"";position:absolute;left:calc(1.55rem - 1px);top:4.3rem;bottom:2px;width:2px;border-radius:2px;background:var(--line)}
+.myreg:last-of-type::before,.myreg:has(+.mmon)::before{display:none}
+.mmon{margin:2px 0 8px;width:3.1rem;text-align:center;font-size:.75rem;font-weight:800;color:var(--sub)}
+.tdt{text-align:center;padding-top:6px}
+.tdt small{display:block;font-size:.78rem;font-weight:800;color:var(--dc)}
+.tdt b{display:block;font-size:1.7rem;font-weight:800;line-height:1.15;letter-spacing:-.04em;color:var(--dc);font-variant-numeric:tabular-nums}
+.tdt em{display:inline-block;margin-top:4px;padding:2px 7px;border-radius:99px;background:var(--dim);font-style:normal;font-size:.68rem;font-weight:800;color:var(--sub);white-space:nowrap}
+.myreg.soon .tdt em{background:var(--brand);color:var(--on-brand)}
+.tcd{min-width:0;padding:14px;border-radius:18px;background:var(--dim)}
+.ttop{display:flex;align-items:center;gap:4px}
+.mr{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left}
+.mr .ball{width:44px;height:44px;border-radius:12px}
+.mr .info strong{font-size:1rem;line-height:1.3}
+.mr:active{opacity:.6}
+.dots{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:-2px -8px -2px 0;border-radius:50%;transition:background .15s}
+.dots:active{background:var(--dim)}
+.dots::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--sub);box-shadow:-7px 0 0 var(--sub),7px 0 0 var(--sub)}
+.mmeta{margin-top:10px;font-size:.84rem;font-weight:600;color:var(--sub);line-height:1.45}
+.mmeta b{font-weight:700;color:var(--ink)}
+.wxc{margin-top:4px;font-size:.82rem;font-weight:700;color:var(--rain)}
+.wxc.bad{color:var(--mid)}
+.mtags{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:8px;font-size:.8rem;font-weight:700;color:var(--brand)}
+.mtags span::before{content:"· "}
+.mtbd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:5px 5px 5px 12px;border-radius:12px;background:color-mix(in srgb,var(--mid) 14%,var(--bg));font-size:.82rem;font-weight:700}
+.mtbd button{flex:none;min-height:36px;padding:0 12px;border-radius:9px;background:var(--brand);color:var(--on-brand);font-size:.8rem;font-weight:800}
+#cHead{scroll-margin-top:76px}
+.mact{display:flex;align-items:center;gap:8px;margin-top:12px}
+.mact>button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border-radius:12px;background:var(--bg);font-size:.88rem;font-weight:800;color:var(--ink);transition:transform .1s}
+.mact>button:active{transform:scale(.97)}
+html:not(.dark) .myreg .mact>button:not([aria-expanded=true]){background:#fff}
+/* ⋯ 를 누르면 올라오는 칸: 어느 일정인지 제목을 같이 보여 준다. 지우기는 한 번 더 묻는다 */
+#moreDlg .srow{display:flex;align-items:center;justify-content:flex-start;border:0;padding:0;gap:12px;width:100%;min-height:56px;font-size:1rem;font-weight:700;text-align:left;color:var(--ink)}
+#moreDlg .srow i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--bg);font-style:normal}
+#moreDlg .srow.red{color:var(--full)}
+#moreDlg .mrow{margin-top:14px}
+#moreDlg .two{display:flex;gap:8px;margin-top:18px}
+#moreDlg .two button{flex:1;height:56px;border-radius:18px;background:var(--bg);font-weight:800}
+#moreDlg .two .red{background:var(--full);color:#fff}
 .mr .info{flex:1;min-width:0}
-.mr .info strong{display:block;font-size:1rem;font-weight:800}
+.mr .info strong{display:block;font-weight:800}
 .mr .info small{display:block;color:var(--sub);font-size:.83rem;font-weight:500;margin-top:2px}
 .mr .cnt{text-align:right;font-weight:800;font-size:1rem;white-space:nowrap}
 .mr .cnt small{display:block;color:var(--sub);font-size:.83rem;font-weight:500}
-.dchip{flex:none;width:2.9rem;height:3.1rem;border-radius:12px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-weight:800}
-.dchip small{font-size:.72rem;font-weight:700;color:var(--sub)}
-.dchip.we small{color:var(--full)}
-.dchip b{font-size:1rem;letter-spacing:-.03em}
-.mrf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px;margin:0 16px;padding-left:2px;border-top:1px solid var(--line);font-size:.83rem;font-weight:700;color:var(--sub)}
-.mrf .del{min-height:44px;padding:0 4px}
-.mrf .acts{display:flex;gap:14px;flex:none;margin-left:auto}
-.mrf>span:first-child{padding:8px 0;line-height:1.35}
 /* 홈의 간단한 내 등록: 한 줄. 오른쪽에 작은 단추 두 개 */
 .mline{display:flex!important;gap:3px;font-size:.83rem!important;letter-spacing:-.02em;white-space:nowrap;min-width:0}   /* 팀 이름이 길면 이름만 … 으로 줄인다 */
 .mline .tn{overflow:hidden;text-overflow:ellipsis;min-width:0;color:var(--ink);font-weight:700}
 .mline i{font-style:normal;flex:none}
 .mline>span:last-child{flex:none}
 /* 큰 글자 모드: 좁은 칸의 글이 여러 줄로 꺾이지 않게 자리를 넓힌다 */
-html.big .mr{gap:10px;padding-left:14px;padding-right:12px}
+html.big .mr{gap:10px}
+html.big .mr .ball{display:none}
+html.big .myreg{grid-template-columns:2.8rem 1fr;gap:8px}
+html.big .tdt em{padding:2px 4px;font-size:.6rem;letter-spacing:-.03em}
 html.big .mr .cnt small{display:none}
 html.big .mr::after{display:none}
 html.big .acc .tt small{white-space:normal}
@@ -706,6 +735,9 @@ nav .nextc::before{content:"";position:absolute;inset:0;z-index:-1;pointer-event
 .rptk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
 .rptk button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:80px;padding:6px;border-radius:16px;background:var(--bg);font-weight:800;font-size:.83rem;color:var(--ink);transition:transform .1s}
 .rptk button b{font-size:1.6rem;line-height:1}
+.rptk button b .ic{width:2.2rem;height:2.2rem}
+img.ic{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.28em;object-fit:contain}
+#moreDlg .srow i .ic{width:26px;height:26px;vertical-align:0}
 .rptk button:active{transform:scale(.96)}
 .rptk button[aria-pressed=true]{background:var(--inv-bg);color:var(--inv-fg)}
 .rptq{margin-top:20px;font-weight:800;font-size:.92rem}.rptq span{margin-left:6px;font-size:.78rem;font-weight:600;color:var(--sub)}
@@ -746,6 +778,30 @@ dialog p{color:var(--sub);margin-top:6px;font-weight:500}
 .prof strong{display:block;font-size:1.11rem;font-weight:800}
 .prof small{display:block;color:var(--sub);font-size:.83rem;font-weight:500;margin-top:2px}
 .prof .kakao{margin-top:6px}
+.prof .pfx{flex:1;min-width:0}
+.prof .pfx strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfedit{flex:none;min-height:40px;padding:0 14px;border-radius:12px;background:var(--bg);font-size:.85rem;font-weight:800;color:var(--ink)}
+html:not(.dark) .pfedit{background:#fff}
+.avatar.big{width:76px;height:76px;font-size:1.8rem}
+.pfhead{display:flex;align-items:center;gap:16px;margin-top:18px}
+.pfname{flex:1;min-width:0;position:relative}
+.pfname>span{display:block;margin-bottom:6px;font-size:.8rem;font-weight:700;color:var(--sub)}
+.pfname input{width:100%;padding-right:52px;border:0;font:inherit;font-weight:700;color:var(--ink)}
+.pfname small{position:absolute;right:14px;bottom:15px;font-size:.75rem;font-weight:700;color:var(--ph)}
+.pfq{margin-top:20px;font-weight:800;font-size:.92rem;color:var(--ink)!important}
+.pfq{display:flex;align-items:center;justify-content:space-between}
+#profNone{min-height:36px;padding:0 10px;border-radius:99px;font-size:.78rem;font-weight:700;color:var(--sub)}
+#profNone[aria-pressed=true]{background:var(--inv-bg);color:var(--inv-fg)}
+.pfgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:10px}
+.pfgrid button{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;transition:transform .12s}
+.pfgrid button:active{transform:scale(.92)}
+.pfgrid .av{width:100%;height:100%;font-size:1.2rem}
+.pfgrid button[aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--brand)}
+#profSave{margin-top:20px;background:var(--brand);color:var(--on-brand)}#profSave:disabled{opacity:.35}
+.av{background-size:cover;background-position:center}
+.cm.ha{position:relative;padding-left:40px}
+.cav{position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--brand) 20%,var(--bg)) center/cover;color:var(--brand);font-size:.8rem;font-weight:800}
+.cm.ha small{min-height:20px}
 .avatar{width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--brand-soft) center/cover;color:var(--brand);font-weight:800;font-size:1.44rem}
 .set{padding:4px 24px}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:66px;font-weight:700;border-bottom:1px solid var(--line);list-style:none;cursor:default}
@@ -974,9 +1030,8 @@ nav button[aria-current]{background:none}
 .blk>.sec{margin:6px 0 0;min-height:36px}   /* 구역 제목 줄: 위 · 아래 여백을 줄인다. 오른쪽 단추는 누르는 칸(44px)을 유지한 채 위아래로 겹친다 */
 .blk>.sec button{margin:-4px 0}
 :is(html,html.dark) .blk>.routes.routes{background:none;box-shadow:none;border-radius:0;margin-top:0}
-:is(html,html.dark) .blk .routes .route,.blk .routes .myreg .mr{padding-left:0;padding-right:0}
+:is(html,html.dark) .blk .routes .route{padding-left:0;padding-right:0}
 :is(html,html.dark) .blk>.card.card{background:none;box-shadow:none;padding:0;margin-top:0}
-.blk .mrf{margin-left:0;margin-right:0}
 #vGo .blk>.sec{margin-top:6px}
 nav .nextc{pointer-events:auto;display:flex;align-items:center;gap:8px;max-width:452px;width:100%;margin:0 auto 8px;padding:0 6px 0 0;border-radius:99px;background:var(--nav);backdrop-filter:blur(16px);box-shadow:0 8px 28px rgba(10,20,15,.14),0 0 0 1px var(--line)}
 nav button.nxm{flex:1;min-width:0;display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;font-size:1rem;color:var(--ink);min-height:48px;padding:0 6px 0 16px;border-radius:inherit;background:none;text-align:left}
@@ -998,9 +1053,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
 .pitch{background:none;border-radius:0;padding:0 2px;margin:0}
 .pitch+.pitch{border-top:1px solid var(--line)}
 #dInfo[hidden]{display:none}
-:is(html,html.dark) .routes:has(.myreg){background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);border-radius:var(--r);overflow:hidden}
-.routes .myreg{background:none;border-radius:0;margin:0}
-.routes .myreg+.myreg{box-shadow:inset 0 1px 0 var(--line)}
+:is(html,html.dark) .routes:has(.myreg){background:none;box-shadow:none;padding:0;overflow:visible}   /* 일정은 한 장씩 떨어진 카드로 */
 .route .cnt.hm{color:var(--mid)} .route .cnt.hf{color:var(--full)}
 .tags i.g{background:var(--dim);color:var(--sub)}
 </style>
@@ -1150,7 +1203,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
     </div>
     <!-- 내가 올린 등록을 한곳에서 보고 고치고 취소한다 -->
     <div class="blk" id="goMineBox">
-      <div class="sec"><h2>등록한 일정</h2><span class="cap" id="goMineCap"></span></div>
+      <div class="sec"><h2>다가오는 일정</h2><span class="cap" id="goMineCap"></span></div>
       <section class="card routes" id="goMine"></section>
     </div>
     <div class="blk">
@@ -1258,11 +1311,30 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
   <button class="close ntsave" id="ntSave">올리기</button>
   <button class="close" onclick="this.closest('dialog').close()">닫기</button>
 </dialog>
+<dialog id="profDlg" aria-labelledby="profH" tabindex="-1">
+  <span class="grab"></span>
+  <h2 id="profH">프로필</h2>
+  <p>채팅방과 쪽지에서 다른 팀에게 이 이름과 그림이 보여요</p>
+  <div class="pfhead"><span id="profPrev"></span>
+    <label class="pfname"><span>이름</span><input class="field" id="profName" maxlength="12" autocomplete="off" placeholder="2~12자로 적어 주세요"><small id="profCnt"></small></label></div>
+  <p class="pfq">그림 고르기<button data-av="0" id="profNone" aria-pressed="false">그림 없이 첫 글자로</button></p>
+  <div class="pfgrid" id="profGrid" role="group" aria-label="프로필 그림"></div>
+  <button class="close ntsave" id="profSave">저장하기</button>
+  <button class="close" onclick="this.closest('dialog').close()">닫기</button>
+</dialog>
+<dialog id="moreDlg" aria-labelledby="moreH" tabindex="-1">
+  <span class="grab"></span>
+  <h2 id="moreH"></h2>
+  <p id="moreSub"></p>
+  <div id="moreA" class="mrow"><button class="srow" id="moreEdit"><i aria-hidden="true"><img class="ic" src="img/ic/edit.webp" alt=""></i>일정 수정하기</button><button class="srow red" id="moreDel"><i aria-hidden="true"><img class="ic" src="img/ic/del.webp" alt=""></i>일정 지우기</button>
+    <button class="close" onclick="this.closest('dialog').close()">닫기</button></div>
+  <div id="moreB" class="two" hidden><button id="moreNo">아니요</button><button class="red" id="moreYes">지울게요</button></div>
+</dialog>
 <dialog id="rptDlg" aria-labelledby="rptH" tabindex="-1">
   <span class="grab"></span>
   <h2 id="rptH">무슨 일이 있었나요?</h2>
   <p id="rptSub"></p>
-  <div class="rptk" role="group" aria-label="종류"><button data-rptk="낙석"><b aria-hidden="true">🪨</b>낙석</button><button data-rptk="사고"><b aria-hidden="true">🚑</b>사고</button><button data-rptk="통제"><b aria-hidden="true">🚧</b>통제 · 공사</button><button data-rptk="시설"><b aria-hidden="true">🔩</b>볼트 · 시설</button><button data-rptk="젖음"><b aria-hidden="true">💧</b>젖음 · 미끄럼</button><button data-rptk="기타"><b aria-hidden="true">⚠️</b>기타</button></div>
+  <div class="rptk" role="group" aria-label="종류"><button data-rptk="낙석"><b aria-hidden="true"><img class="ic" src="img/ic/rock.webp" alt=""></b>낙석</button><button data-rptk="사고"><b aria-hidden="true"><img class="ic" src="img/ic/aid.webp" alt=""></b>사고</button><button data-rptk="통제"><b aria-hidden="true"><img class="ic" src="img/ic/bar.webp" alt=""></b>통제 · 공사</button><button data-rptk="시설"><b aria-hidden="true"><img class="ic" src="img/ic/bolt.webp" alt=""></b>볼트 · 시설</button><button data-rptk="젖음"><b aria-hidden="true"><img class="ic" src="img/ic/wet.webp" alt=""></b>젖음 · 미끄럼</button><button data-rptk="기타"><b aria-hidden="true"><img class="ic" src="img/ic/warn.webp" alt=""></b>기타</button></div>
   <p class="rptq">어디서 봤나요? <span>안 골라도 돼요</span></p>
   <div class="rptw" id="rptW" role="group" aria-label="위치"></div>
   <input class="field" id="rptB" maxlength="200" placeholder="더 알려 줄 게 있다면 적어 주세요" autocomplete="off" enterkeyhint="send">
@@ -1525,7 +1597,7 @@ const csName = () => { const {r, m, rt} = csNow(); return rt ? rt : m ? byId(m).
 // config.js 에 주소와 공개 키가 있으면 서버(Supabase)를 쓰고, 없으면 이 휴대폰에만 저장한다.
 const sb = window.JARI?.url && window.JARI.key && window.supabase
   ? supabase.createClient(JARI.url, JARI.key, {auth: {flowType: 'pkce'}}) : null; // pkce: 로그인 뒤 주소의 # 을 건드리지 않게
-let user = null, busy = false;
+let user = null, busy = false, myProf = null, profOff = false;   // myProf: {nick, avatar} (migrate-profile.sql). 표가 없으면 profOff
 const pad = n => String(n).padStart(2, '0');
 const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const dkey = i => iso(dates[i]);
@@ -1758,18 +1830,33 @@ const genKind = m => GENK[m.id] || (/해벽|해양대/.test(m.name) ? 'sea'
 const genImg = m => `img/gen-${genKind(m)}${[...m.id].reduce((a, c) => (a * 41 + c.charCodeAt(0)) % 9973, 7) % 3 + 1}.jpg`;
 const mtArt = m => `<span class="ball" style="background-image:url(${PHOTO[m.id] ? `img/${m.id}-icon.jpg` : genImg(m)})"></span>`;
 // 내 등록 줄들 (홈과 내 정보에서 함께 쓴다). 날짜 순.
-const mineRows = (max = Infinity, dm = false) => [...mineAll()].sort((a, b) => a.date < b.date ? -1 : 1).slice(0, max).map(r => { const [y, mo, dd] = r.date.split('-').map(Number), dt = new Date(y, mo - 1, dd);
+let lastMo = 0;
+const mineRows = (max = Infinity, dm = false) => (lastMo = 0, [...mineAll()]).sort((a, b) => a.date < b.date ? -1 : 1).slice(0, max).map(r => { const [y, mo, dd] = r.date.split('-').map(Number), dt = new Date(y, mo - 1, dd);
   const all = (sb ? dayRegs : regs).filter(x => x.date === r.date && x.m === r.m && x.route === r.route).reduce((t, x) => t + x.teams, 0) || r.teams;
-  return `
-  <div class="myreg">
-    <button class="mr" data-r="${r.m}/${r.route}" data-date="${r.date}" aria-label="${mo}월 ${dd}일 ${fullOf(r.m, r.route)}, 그날 ${all}팀. 눌러서 가는 팀 보기">
-      <span class="dchip${isWe(dt) || hol(dt) ? ' we' : ''}"><small>${WD[dt.getDay()]}</small><b>${mo}/${dd}</b></span>
-      <span class="info"><strong>${fullOf(r.m, r.route)}</strong>
-        <small>${[r.name && esc(r.name), r.start != null && clock(r.start), r.people + '명'].filter(Boolean).join(' · ')}</small></span>
-      <span class="cnt">${all}팀<small>${all > r.teams ? '그날 모두' : '우리뿐'}</small></span>
-    </button>
-    <div class="mrf"><span>${[lv(r.level), r.newbie && '처음 오는 사람 있음', r.edu && '교육 팀', r.confirmed === false && '미정'].filter(Boolean).join(' · ')}</span><span class="acts"><button class="edit" data-edit="${r.id}">수정하기</button><button class="del" data-del="${r.id}">지우기</button></span></div>${dm ? dmCard(r) : ''}
+  const n = fromToday(dt), mt = byId(r.m), [dmHead, dmBody] = dm ? dmCard(r) : ['', ''];
+  const tags = [r.newbie && '처음 오는 사람이 있어요', r.edu && '교육 팀이에요'].filter(Boolean), tbd = r.confirmed === false;
+  const wd = dt.getDay(), mon = mo !== lastMo ? `<p class="mmon">${mo}월</p>` : ''; lastMo = mo;
+  // 타임라인: 왼쪽 줄에 요일 · 날짜 숫자 · 남은 날, 오른쪽 카드에 길 · 한 줄 요약 · 날씨 · 채팅방/쪽지. 수정 · 지우기는 ⋯ 를 누르면 아래에서 올라온다.
+  return `${mon}
+  <div class="myreg${n <= 1 ? ' soon' : ''}${wd === 0 || hol(dt) ? ' sun' : wd === 6 ? ' sat' : ''}">
+    <div class="tdt" aria-hidden="true"><small>${WD[wd]}요일</small><b>${dd}</b><em>${n === 0 ? '오늘' : n === 1 ? '내일' : n + '일 뒤'}</em></div>
+    <div class="tcd">
+      <div class="ttop"><button class="mr" data-r="${r.m}/${r.route}" data-date="${r.date}" aria-label="${mo}월 ${dd}일 ${WD[wd]}요일 ${fullOf(r.m, r.route)}, 그날 ${all}팀. 눌러서 가는 팀 보기">
+        ${mtArt(mt)}
+        <span class="info"><strong>${fullOf(r.m, r.route)}</strong><small>${[mt.name, r.name && esc(r.name)].filter(Boolean).join(' · ')}</small></span>
+      </button><button class="dots" data-more="${r.id}" aria-label="수정 · 지우기"></button></div>
+      <p class="mmeta">${r.start != null ? `<b>${clock(r.start)}</b> 출발 · ` : ''}<b>${r.people}명</b> · 선등 <b>${esc(r.level)}</b> · 그날 <b>${all}팀</b></p>
+      ${wxChip(r.m, r.date)}
+      ${tags.length ? `<p class="mtags">${tags.map(t => `<span>${t}</span>`).join('')}</p>` : ''}
+      ${tbd ? `<div class="mtbd"><span>갈지 아직 정하지 않았어요</span><button data-confirm="${r.id}">확정하기</button></div>` : ''}
+      <div class="mact"><button data-r="${r.m}/${r.route}" data-date="${r.date}" data-chat="1">채팅방</button>${dmHead}</div>${dmBody}
+    </div>
   </div>`; }).join('');
+// 그 산 그날 날씨 한 칸: 비 · 눈이 오면 확률, 아니면 맑음/흐림 그림과 최저 · 최고 기온. 예보(16일)가 없으면 안 보인다.
+const wxChip = (m, k) => { const v = wx?.[m]?.[k]; if (!v || v.lo == null) return '';
+  const ic = `<img class="ic" src="img/ic/${v.sn >= 1 ? 'snow' : v.p >= 60 ? 'rain' : v.p >= 30 ? 'cloud' : 'sun'}.webp" alt="">`, bad = v.sn >= 1 || v.p >= 60 || v.g >= 14 || v.lo <= -5;
+  const word = v.sn >= 1 ? `눈 ${Math.round(v.sn)}cm` : v.p >= 30 ? `비 ${v.p}%` : '맑음';
+  return `<p class="wxc${bad ? ' bad' : ''}">${ic} ${word} · ${Math.round(v.lo)}° / ${Math.round(v.hi)}°${v.g >= 14 ? ` · 돌풍 ${Math.round(v.g)}m` : ''}</p>`; };
 // 등록할 수 있는 날인지: 지난 날은 안 되고, 서버 규칙에 맞춰 30일 뒤까지만.
 const dateBlock = () => { const n = fromToday(dates[sel]); return n < 0 ? '지난 날짜는 고를 수 없어요' : n > 30 ? '오늘부터 30일 안의 날짜만 고를 수 있어요' : ''; };
 
@@ -1849,9 +1936,9 @@ function render() {
   }
 
   if (view === 'me') {
-    const meta = user?.user_metadata || {}, nick = meta.name || meta.nickname || '회원', pic = meta.avatar_url || meta.picture;
+    const nick = myNick();
     $('meProf').innerHTML = user
-      ? `<span class="avatar"${pic ? ` style="background-image:url(${esc(JSON.stringify(pic))})"` : ''}>${pic ? '' : esc(nick[0])}</span><div><strong>${esc(nick)}님</strong><small>카카오로 로그인했어요</small></div>`
+      ? `${avatarEl(myProf?.avatar || 0, nick, 'avatar')}<div class="pfx"><strong>${esc(nick)}</strong><small>${myProf ? '채팅 · 쪽지에 이 이름과 그림으로 보여요' : profOff ? '카카오로 로그인했어요' : '지금은 카카오 이름이 그대로 보여요'}</small></div>${profOff ? '' : `<button class="pfedit" id="profOpen">${myProf ? '바꾸기' : '프로필 만들기'}</button>`}`
       : sb ? `<div style="flex:1 1 100%"><strong>로그인하면 가는 날을 알릴 수 있어요</strong><small>카카오로 한 번만 로그인하면 돼요</small></div><button class="kakao">카카오로 시작하기</button>`
       : `<div><strong>이 휴대폰에만 저장돼요</strong><small>아직 서버에 연결하지 않았어요</small></div>`;
     const n = mineAll().length;
@@ -1962,8 +2049,8 @@ function render() {
   if (view === 'go') {
     $('goQuickBox').hidden = true;                                                   // 빠른 입력은 없앴다: 홈 맨 위 달력에서 골라 등록한다
     $('goMineBox').hidden = !!gq.trim();                                              // 길을 찾는 중에는 찾은 길이 먼저 보이게 숨긴다
-    $('goMineCap').textContent = mineAll().length ? `${mineAll().length}건` : '';
-    $('goMine').innerHTML = mineRows(mineOpen ? Infinity : 6, true) + (mineAll().length > 6 ? `<button class="tmore" id="mineFold" aria-expanded="${mineOpen}">${mineOpen ? '접기 ⌃' : `나머지 ${mineAll().length - 6}건 더 보기 ⌄`}</button>` : '') || `<p class="empty">아직 등록한 일정이 없어요.<br>홈 맨 위에서 날짜와 길을 고르면 바로 알릴 수 있어요</p>`;
+    $('goMineCap').textContent = mineAll().length ? `${mineAll().length}개` : '';
+    $('goMine').innerHTML = mineRows(mineOpen ? Infinity : 6, true) + (mineAll().length > 6 ? `<button class="tmore" id="mineFold" aria-expanded="${mineOpen}">${mineOpen ? '접기' : `${mineAll().length - 6}개 더 보기`}</button>` : '') || `<p class="empty">아직 일정이 없어요.<br>홈에서 날짜와 길을 고르면 바로 등록할 수 있어요</p>`;
     if (crews.length) {
       $('goQuickTitle').textContent = '날짜를 고르고 길을 누르면 바로 알릴 수 있어요';
       $('goQuickSub').textContent = '저장된 팀 · ' + crews.map(c => `${c.name} ${c.people}명`).join(' · ');
@@ -2147,6 +2234,7 @@ async function load() {
   if (DEMO) dayRegs.push(...days.flatMap(demoFor), ...demoMine().filter(r => days.includes(r.date)));
   // 관리자면 승인 안 된 위치 제보를 받아 둔다 (내 정보에서 승인 · 삭제). 관리자가 아니면 admins 에서 아무것도 안 온다.
   await dmLoad();
+  if (user && !profOff) { const {data, error} = await sb.from('profiles').select('nick,avatar').maybeSingle(); if (error) profOff = true; else myProf = data; } else if (!user) myProf = null;
   isAdmin = !!(user && (await sb.from('admins').select('user_id').maybeSingle()).data);
   await loadNotices();
   reps = isAdmin
@@ -2157,12 +2245,19 @@ async function load() {
 let dms = [], dmOpen = new Set(), dmTh = new Map(), dmSub = null, dmOff = false;   // dmTh: 일정 → 지금 열어 둔 1:1 대화 상대
 const hm = s => { const d = new Date(s); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
 // 말풍선 하나. name = 이름 줄(없으면 ''), cont = 같은 사람이 이어 쓴 글, acts = 눌렀을 때 열리는 버튼들
-const bubble = (body, mine, name, meta, acts, cont) => `<div class="cm${mine ? ' me' : ''}${cont ? ' cont' : ''}">${name && !cont && !mine ? `<small>${name}</small>` : ''}<div class="cb"><p>${esc(body)}</p><time>${meta}</time></div>${acts ? `<span class="cx">${acts}</span>` : ''}</div>`;
-const DMCOLS = 'id,created_at,sender,recipient,mountain,route,climb_date,sender_nick,body,read_at';
+const bubble = (body, mine, name, meta, acts, cont, av = '') => `<div class="cm${mine ? ' me' : ''}${cont ? ' cont' : ''}${av && !mine ? ' ha' : ''}">${av && !mine && !cont ? av : ''}${name && !cont && !mine ? `<small>${name}</small>` : ''}<div class="cb"><p>${esc(body)}</p><time>${meta}</time></div>${acts ? `<span class="cx">${acts}</span>` : ''}</div>`;
+const DMCOLS0 = 'id,created_at,sender,recipient,mountain,route,climb_date,sender_nick,body,read_at';
+// 프로필 그림: 0 = 그림 없음(이름 첫 글자), 1~12 = img/av 의 그림. 채팅 · 쪽지에는 서버가 글을 쓸 때 찍어 둔 번호가 온다.
+const AVN = 12, avSrc = n => n > 0 && n <= AVN ? `img/av/${n}.webp` : '';
+const avatarEl = (n, name, cls = 'av') => `<span class="${cls}"${avSrc(n) ? ` style="background-image:url(${avSrc(n)})"` : ''} aria-hidden="true">${avSrc(n) ? '' : esc([...(name || '회')][0])}</span>`;
+// 서버에 프로필 칸(migrate-profile.sql)이 아직 없으면 그 칸만 빼고 다시 받는다
+let avCols = true;
+const withAv = async f => { let r = await f(avCols); if (avCols && r.error?.code === '42703') { avCols = false; r = await f(false); } return r; };
+const DMC = a => DMCOLS0 + (a ? ',sender_avatar' : ''), CHC = a => 'id,created_at,user_id,nick,body' + (a ? ',avatar' : '');
 async function dmLoad() {
   if (!user || dmOff) { dms = []; return; }
   if (!chatBlocks) chatBlocks = new Set(((await sb.from('chat_blocks').select('blocked')).data || []).map(x => x.blocked));
-  const {data, error} = await sb.from('direct_messages').select(DMCOLS).gte('climb_date', iso(new Date(today0.getTime() - 864e5))).order('created_at').limit(1000);
+  const {data, error} = await withAv(a => sb.from('direct_messages').select(DMC(a)).gte('climb_date', iso(new Date(today0.getTime() - 864e5))).order('created_at').limit(1000));
   if (error) { dmOff = true; dms = []; return; }   // 서버에 표가 아직 없으면 쪽지 칸을 안 보인다
   dms = data;
   if (!dmSub) dmSub = sb.channel('dm-' + user.id).on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'direct_messages'}, ({new: x}) => {
@@ -2177,6 +2272,23 @@ function dmRedraw() {
   render();
   for (const [k, v, f] of keep) { const [to, key] = k.split('|'), i = document.querySelector(`.dmf[data-dmto="${to}"][data-dmkey="${CSS.escape(key)}"] input`); if (i) { i.value = v; if (f) i.focus(); } }
 }
+// 쪽지 칸 여닫기: 그린 뒤 높이 0 ↔ 제 높이로 늘이고 줄인다. 움직임 줄이기 설정이면 바로 바뀐다.
+let dmAnim = false;
+function dmToggle(k) {
+  if (dmAnim) return;
+  const panel = () => document.querySelector(`.dmb[data-dmk="${CSS.escape(k)}"]`)?.closest('.myreg')?.querySelector('.dmp');
+  const shut = {height: 0, opacity: 0, marginTop: 0, paddingTop: 0, borderTopColor: 'transparent'}, ease = 'cubic-bezier(.2,0,0,1)';
+  if (!dmOpen.has(k)) {
+    dmOpen.add(k); dmRedraw(); const p = panel(); if (!p || still) return;
+    p.style.overflow = 'hidden';
+    p.animate([shut, {height: p.offsetHeight + 'px', opacity: 1}], {duration: 280, easing: ease}).onfinish = () => p.style.overflow = '';
+    return;
+  }
+  const p = panel(); if (!p || still) { dmOpen.delete(k); return dmRedraw(); }
+  dmAnim = true; p.style.overflow = 'hidden';
+  p.closest('.myreg').querySelector('.dmb').setAttribute('aria-expanded', false);
+  p.animate([{height: p.offsetHeight + 'px', opacity: 1}, shut], {duration: 220, easing: ease, fill: 'forwards'}).onfinish = () => { dmAnim = false; dmOpen.delete(k); dmRedraw(); };
+}
 async function dmRead(key, from) {
   const ids = dms.filter(x => x.recipient === user?.id && x.sender === from && !x.read_at && x.mountain + '/' + x.route + '/' + x.climb_date === key).map(x => x.id);
   if (!ids.length) return;
@@ -2184,37 +2296,38 @@ async function dmRead(key, from) {
   await sb.from('direct_messages').update({read_at: now}).in('id', ids);
 }
 function dmCard(r) {
-  if (!sb || !user || dmOff) return '';
+  if (!sb || !user || dmOff) return ['', ''];
   const key = r.m + '/' + r.route + '/' + r.date, me = user.id;
   const teams = new Map(dayRegs.filter(x => x.date === r.date && x.m === r.m && x.route === r.route && x.uid && x.uid !== me).map(x => [x.uid, x]));
   const msgs = dms.filter(x => x.mountain + '/' + x.route + '/' + x.climb_date === key);
   const who = [...new Set([...teams.keys(), ...msgs.map(x => x.sender === me ? x.recipient : x.sender)])].filter(u => !chatBlocks?.has(u));
-  if (!who.length) return '';
+  if (!who.length) return ['', ''];
   const nw = msgs.filter(x => x.recipient === me && !x.read_at && !chatBlocks?.has(x.sender)).length, open = dmOpen.has(key);
-  const head = `<button class="dmb" data-dmk="${esc(key)}" aria-expanded="${open}">✉ 1:1 쪽지 · 같은 날 ${teams.size}팀${nw ? `<span class="nw">새 쪽지 ${nw}</span>` : ''}</button>`;
-  if (!open) return head;
+  const head = `<button class="dmb" data-dmk="${esc(key)}" aria-expanded="${open}" aria-label="같은 날 ${teams.size}팀과 1:1 쪽지${nw ? `, 새 쪽지 ${nw}개` : ''}">쪽지${nw ? `<span class="nw">${nw}</span>` : ''}</button>`;
+  if (!open) return [head, ''];
   const info = u => { const t = teams.get(u), raw = t?.name || msgs.find(x => x.sender === u)?.sender_nick || '';
-    return {t, raw, label: raw ? esc(raw) : '이름 없는 팀', av: raw ? esc([...raw][0]) : '팀',
+    const an = msgs.filter(x => x.sender === u).at(-1)?.sender_avatar || 0;
+    return {t, raw, label: raw ? esc(raw) : '이름 없는 팀', avh: avatarEl(an, raw || '팀'),
       sub: t ? [t.start != null && clock(t.start) + ' 출발', t.people + '명', lv(t.level)].filter(Boolean).join(' · ') : '일정을 취소한 팀'}; };
   const thread = u => msgs.filter(x => x.sender === u || x.recipient === u), sel = dmTh.get(key);
   if (sel && who.includes(sel)) {   // 한 팀과의 1:1 대화
-    const {t, label, av, sub} = info(sel), th = thread(sel);
-    return head + `<div class="dmp"><div class="dmt"><div class="dmh"><button class="dmback" data-dmth="" data-dmkey="${esc(key)}" aria-label="목록으로">‹</button><span class="av">${av}</span><span class="dmi"><strong>${label}</strong><small>${sub}</small></span><button class="ca" data-cblk="${sel}">차단</button></div>
+    const {t, label, avh, sub} = info(sel), th = thread(sel);
+    return [head, `<div class="dmp"><div class="dmt"><div class="dmh"><button class="dmback" data-dmth="" data-dmkey="${esc(key)}" aria-label="목록으로">‹</button>${avh}<span class="dmi"><strong>${label}</strong><small>${sub}</small></span><button class="ca" data-cblk="${sel}">차단</button></div>
       <div class="cl">${th.map((x, i) => bubble(x.body, x.sender === me, '', hm(x.created_at) + (x.sender === me && x.read_at ? ' · 읽음' : ''), x.sender === me ? '' : `<button class="ca" data-dmrep="${x.id}">신고</button>`, th[i - 1]?.sender === x.sender)).join('')
         || `<p class="empty">출발 시각, 하강 길, 장비처럼<br>궁금한 걸 물어보세요</p>`}</div>
-      ${t ? `<form class="dmf" data-dmto="${sel}" data-dmkey="${esc(key)}" autocomplete="off"><input maxlength="300" enterkeyhint="send" placeholder="${th.length ? '답장 보내기' : label + '에게 쪽지 보내기'}" aria-label="${label}에게 쪽지"><button>보내기</button></form>` : '<p class="dmn">이 팀이 일정을 취소해서 더 보낼 수 없어요</p>'}</div></div>`;
+      ${t ? `<form class="dmf" data-dmto="${sel}" data-dmkey="${esc(key)}" autocomplete="off"><input maxlength="300" enterkeyhint="send" placeholder="${th.length ? '답장 보내기' : label + '에게 쪽지 보내기'}" aria-label="${label}에게 쪽지"><button>보내기</button></form>` : '<p class="dmn">이 팀이 일정을 취소해서 더 보낼 수 없어요</p>'}</div></div>`];
   }
   const last = u => thread(u).at(-1);   // 목록: 최근에 주고받은 팀이 위로
-  return head + '<div class="dmp"><p class="dmn">팀을 골라 궁금한 걸 물어보세요. 쪽지는 그 팀만 볼 수 있어요</p>' + who.sort((a, b) => (last(b)?.created_at || '') < (last(a)?.created_at || '') ? -1 : 1).map(u => {
-    const {label, av, sub} = info(u), l = last(u), un = msgs.filter(x => x.sender === u && x.recipient === me && !x.read_at).length;
-    return `<button class="dmr${un ? ' un' : ''}" data-dmth="${u}" data-dmkey="${esc(key)}"><span class="av">${av}</span><span class="dmi"><strong>${label}</strong><small>${l ? esc(l.body) : sub}</small></span><span class="dme">${l ? `<time>${hm(l.created_at)}</time>` : ''}${un ? `<b>${un}</b>` : ''}</span></button>`; }).join('') + '</div>';
+  return [head, `<div class="dmp"><p class="dmn">같은 날 오는 팀이에요. 쪽지는 받는 팀만 볼 수 있어요</p>` + who.sort((a, b) => (last(b)?.created_at || '') < (last(a)?.created_at || '') ? -1 : 1).map(u => {
+    const {label, avh, sub} = info(u), l = last(u), un = msgs.filter(x => x.sender === u && x.recipient === me && !x.read_at).length;
+    return `<button class="dmr${un ? ' un' : ''}" data-dmth="${u}" data-dmkey="${esc(key)}">${avh}<span class="dmi"><strong>${label}</strong><small>${l ? esc(l.body) : sub}</small></span><span class="dme">${l ? `<time>${hm(l.created_at)}</time>` : ''}${un ? `<b>${un}</b>` : ''}</span></button>`; }).join('') + '</div>'];
 }
 document.addEventListener('submit', async e => {
   const f = e.target.closest('.dmf'); if (!f) return; e.preventDefault();
   const i = f.querySelector('input'), body = i.value.trim(); if (!body) return;
   const [m, ...rest] = f.dataset.dmkey.split('/'), date = rest.pop(), route = rest.join('/');
   i.value = '';
-  const {data, error} = await sb.from('direct_messages').insert({recipient: f.dataset.dmto, mountain: m, route, climb_date: date, body}).select(DMCOLS).single();
+  const {data, error} = await sb.from('direct_messages').insert({recipient: f.dataset.dmto, mountain: m, route, climb_date: date, body}).select(DMC(avCols)).single();
   if (error) { i.value = body; return toast(['P0001', 'JR403', 'JR400'].includes(error.code) ? '이 팀에게는 보낼 수 없어요'
     : error.code === '23514' ? '링크는 빼고 보내 주세요' : error.code === 'JR429' ? '1분에 10개까지 보낼 수 있어요. 잠시 뒤 보내 주세요' : '보내지 못했어요. 잠시 뒤 다시 보내 주세요'); }
   if (!dms.some(y => y.id === data.id)) dms.push(data);
@@ -2234,7 +2347,7 @@ async function chatShow(r, day) {
   if (key === chatKey) return chatDraw();
   chatClose(); chatKey = key; chatMsgs = []; chatDraw();
   if (user && !chatBlocks) chatBlocks = new Set(((await sb.from('chat_blocks').select('blocked')).data || []).map(x => x.blocked));
-  const {data, error} = await sb.from('chat_messages').select('id,created_at,user_id,nick,body').eq('mountain', r.m).eq('route', r.name).eq('climb_date', date).order('created_at').limit(300);
+  const {data, error} = await withAv(a => sb.from('chat_messages').select(CHC(a)).eq('mountain', r.m).eq('route', r.name).eq('climb_date', date).order('created_at').limit(300));
   if (error) { if (/chat_messages/.test(error.message || '') || error.code === '42P01' || error.code === 'PGRST205') { chatOff = true; $('cHead').hidden = $('dChat').hidden = true; } return; }   // 서버에 표가 아직 없으면 칸을 숨긴다
   if (chatKey !== key) return;
   chatMsgs = data; chatDraw(true);
@@ -2254,7 +2367,7 @@ function chatDraw(toEnd) {
   el.innerHTML = list.map((x, i) => { const me = x.user_id === user?.id, p = list[i - 1];
     const cont = p && p.user_id === x.user_id && new Date(x.created_at) - new Date(p.created_at) < 5 * 60e3;   // 5분 안에 이어 쓴 글은 이름을 다시 안 쓴다
     return bubble(x.body, me, `<b>${esc(x.nick || '회원')}</b>${going.has(x.user_id) ? '<i>오는 팀</i>' : ''}`, hm(x.created_at),
-      me || reps ? `<button class="ca" data-cdel="${x.id}">지우기</button>` : user ? `<button class="ca" data-crep="${x.id}">신고</button><button class="ca" data-cblk="${x.user_id}">차단</button>` : '', cont); }).join('')
+      me || reps ? `<button class="ca" data-cdel="${x.id}">지우기</button>` : user ? `<button class="ca" data-crep="${x.id}">신고</button><button class="ca" data-cblk="${x.user_id}">차단</button>` : '', cont, avatarEl(x.avatar, x.nick, 'cav')); }).join('')
     || `<p class="empty">아직 대화가 없어요<br>바위 상태나 붐비는 시간을 먼저 물어보세요</p>`;
   if (toEnd || end) el.scrollTop = el.scrollHeight;
 }
@@ -2264,7 +2377,7 @@ $('cForm').addEventListener('submit', async e => {
   const body = $('cIn').value.trim(); if (!body || !chatKey) return;
   const [m, ...rest] = chatKey.split('/'), date = rest.pop(), route = rest.join('/');
   $('cIn').value = '';
-  const {data, error} = await sb.from('chat_messages').insert({mountain: m, route, climb_date: date, body}).select('id,created_at,user_id,nick,body').single();
+  const {data, error} = await sb.from('chat_messages').insert({mountain: m, route, climb_date: date, body}).select(CHC(avCols)).single();
   if (error) { $('cIn').value = body; return toast(/row-level security/i.test(error.message || '') ? '1분에 5개까지 보낼 수 있어요. 잠시 뒤 보내 주세요' : '보내지 못했어요. 잠시 뒤 다시 보내 주세요'); }
   if (!chatMsgs.some(y => y.id === data.id)) chatMsgs.push(data);
   chatDraw(true);
@@ -2408,6 +2521,38 @@ async function addReg(r) {
   return true;
 }
 
+// ⋯ 시트: 수정하기는 등록 화면으로, 지우기는 「지울까요?」를 한 번 더 묻고 지운다
+let moreId = null;
+const moreStep = ask => { $('moreA').hidden = ask; $('moreB').hidden = !ask; if (ask) { $('moreH').textContent = '이 일정을 지울까요?'; $('moreSub').textContent = '지우면 다른 팀에게도 더는 보이지 않아요'; } };
+$('moreDel').addEventListener('click', () => moreStep(true));
+$('moreNo').addEventListener('click', () => $('moreDlg').close());
+$('moreYes').addEventListener('click', () => { $('moreDlg').close(); delReg(moreId); });
+$('moreEdit').addEventListener('click', () => { $('moreDlg').close(); const b = document.createElement('button'); b.dataset.edit = moreId; b.hidden = true; document.body.append(b); b.click(); b.remove(); });
+// ── 내 프로필: 채팅 · 쪽지에 보일 이름(2~12자)과 그림 ──
+const myNick = () => { const m = user?.user_metadata || {}; return myProf?.nick || m.name || m.nickname || '회원'; };
+let profPick = 0;
+function profDraw() {
+  const name = $('profName').value.trim() || myNick();
+  $('profPrev').outerHTML = avatarEl(profPick, name, 'avatar big" id="profPrev');
+  $('profGrid').innerHTML = Array.from({length: AVN}, (_, i) => `<button data-av="${i + 1}" aria-pressed="${i + 1 === profPick}" aria-label="그림 ${i + 1}">${avatarEl(i + 1, name, 'av')}</button>`).join('');
+  $('profNone').setAttribute('aria-pressed', !profPick);
+  const n = [...$('profName').value.trim()].length; $('profSave').disabled = n < 2 || n > 12;
+  $('profCnt').textContent = `${n}/12`;
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('#profOpen')) { if (needLogin()) return; profPick = myProf?.avatar || 0; $('profName').value = myNick().slice(0, 12); profDraw(); $('profDlg').showModal(); return $('profDlg').focus(); }
+  const b = e.target.closest('[data-av]'); if (b) { profPick = +b.dataset.av; profDraw(); }
+});
+$('profName').addEventListener('input', profDraw);
+$('profSave').addEventListener('click', async () => {
+  const nick = $('profName').value.trim();
+  if (/https?:|www\.|\.com|\.kr/i.test(nick)) return toast('이름에는 주소를 넣을 수 없어요');
+  $('profSave').disabled = true;
+  const {data, error} = await sb.from('profiles').upsert({user_id: user.id, nick, avatar: profPick, updated_at: new Date().toISOString()}).select('nick,avatar').single();
+  $('profSave').disabled = false;
+  if (error) return toast(error.code === '23514' ? '이름은 2~12자로 적어 주세요' : '저장하지 못했어요. 잠시 뒤 다시 눌러 주세요');
+  myProf = data; $('profDlg').close(); render(); toast('프로필을 바꿨어요. 이제부터 쓰는 글에 보여요');
+});
 async function delReg(id) {
   if (String(id).startsWith('demo-')) return toast('예시 일정이라 지울 수 없어요');
   if (sb) {
@@ -2426,7 +2571,7 @@ document.addEventListener('click', async e => {
   let el;
   if (el = hit('.cm p')) return el.closest('.cm').classList.toggle('sel');   // 말풍선을 누르면 신고 · 차단 · 지우기가 열린다
   if (el = hit('[data-dmth]')) { const k = el.dataset.dmkey, u = el.dataset.dmth; if (u) { dmTh.set(k, u); dmRead(k, u); } else dmTh.delete(k); return dmRedraw(); }
-  if (el = hit('[data-dmk]')) { const k = el.dataset.dmk; if (dmOpen.has(k)) dmOpen.delete(k); else dmOpen.add(k); return dmRedraw(); }
+  if (el = hit('[data-dmk]')) return dmToggle(el.dataset.dmk);
   if (el = hit('[data-dmrep]')) { if (!confirm('이 쪽지를 신고할까요?\n운영자가 내용을 확인해요')) return;
     const {error} = await sb.from('dm_reports').insert({message_id: +el.dataset.dmrep});
     return toast(error ? (error.code === '23505' ? '이미 신고한 쪽지예요' : '신고하지 못했어요') : '신고했어요'); }
@@ -2513,12 +2658,18 @@ document.addEventListener('click', async e => {
     if (el.dataset.date) { const [y, mo, d] = el.dataset.date.split('-').map(Number); goDate(new Date(y, mo - 1, d)); }   // 내 등록에서 왔으면 그날로 맞춘다
     cur = routesOn(sel).find(r => r.m === m && r.name === name);
     seen = [el.dataset.r, ...seen.filter(x => x !== el.dataset.r)].slice(0, 8); save('seen', seen);   // 등록 탭의 '최근에 본 길'에 쓴다
-    return location.hash = 'detail'; }
+    location.hash = 'detail';
+    if (el.dataset.chat) setTimeout(() => $('cHead').scrollIntoView({block: 'start'}), 300);
+    return; }
   if (hit('#dGo')) return startReg(cur.m, cur.name);
   if (el = hit('[data-step]')) { const k = el.dataset.step, [lo, hi] = LIMIT[k]; f[k] = Math.min(hi, Math.max(lo, f[k] + +el.dataset.d)); render(); return pop({people: '#oPeople', teams: '#oTeams'}[k]); }
   if (el = hit('[data-conf]')) { f.confirmed = el.dataset.conf === '1'; render(); return pop(`[data-conf="${el.dataset.conf}"]`); }
   if (el = hit('[data-level]')) { f.level = el.dataset.level; render(); return pop(`[data-level="${f.level}"]`); }
   if (el = hit('[data-del]')) return delReg(el.dataset.del);
+  if (el = hit('[data-more]')) { const r = mineAll().find(x => String(x.id) === el.dataset.more); if (!r) return;
+    const [, mo, dd] = r.date.split('-').map(Number); moreId = r.id; moreStep(false);
+    $('moreH').textContent = fullOf(r.m, r.route); $('moreSub').textContent = `${mo}월 ${dd}일 ${WD[new Date(r.date + 'T00:00').getDay()]}요일 · ${byId(r.m).name}`;
+    $('moreDlg').showModal(); return $('moreDlg').focus(); }
   if (el = hit('[data-edit]')) {                                                       // 내 등록 고치기: 등록 화면을 그 등록 내용으로 연다
     const r = mineAll().find(x => String(x.id) === el.dataset.edit); if (!r) return;
     if (String(r.id).startsWith('demo-')) return toast('예시 일정이라 고칠 수 없어요');
@@ -2898,7 +3049,7 @@ const KNPS = {bukhan: '북한산', dobong: '북한산', seorak: '설악산'};
 function drawNtcFor(id, r) {
   const list = [...rainNotes(r), ...fireNotes(r), ...ntcLive().filter(n => n.mountain === r.m && (!n.zone || n.zone === r.z))].sort(ntcSort), el = $(id);
   const park = id === 'dNtc' && KNPS[r.m];
-  ntcFill(el, list, false, park ? `<a class="ntlink" href="https://www.knps.or.kr/front/portal/safe/acsCtrList.do?menuNo=8000340" target="_blank" rel="noopener">⛰ ${park}국립공원 탐방로 통제 정보 <span>국립공원공단 ›</span></a>` : '');
+  ntcFill(el, list, false, park ? `<a class="ntlink" href="https://www.knps.or.kr/front/portal/safe/acsCtrList.do?menuNo=8000340" target="_blank" rel="noopener"><img class="ic" src="img/ic/mt.webp" alt=""> ${park}국립공원 탐방로 통제 정보 <span>국립공원공단 ›</span></a>` : '');
 }
 async function loadNotices() {
   if (!sb) return;
