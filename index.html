@@ -2244,14 +2244,17 @@ function pickMountain(id) {
 
 // ponytail: 화면에 보이는 2주치 등록을 한 번에 받는다(서버 기본 한도 1000줄). 그보다 많아지면 산·날짜별로 나눠 받는다.
 // 내 등록은 2주 창과 상관없이 오늘 이후 것을 따로 받는다.
+let loadSeq = 0;   // 로그인 직후처럼 load 가 겹치면 마지막 것만 화면에 쓴다
 async function load() {
   if (!sb) return render();
+  const seq = ++loadSeq, old = () => seq !== loadSeq;
   const cols = '*';   // 서버 표를 바꾸기 전(start_hour 없음)에도 조회는 되게 전부 받는다
   const row = r => ({id: r.id, uid: r.user_id, date: r.climb_date, m: r.mountain, route: RENAMED[r.mountain + '/' + r.route] || r.route, people: r.people, teams: r.teams, level: OLDLV[r.level] || r.level, start: r.start_hour, newbie: !!r.newbie, edu: !!r.edu, confirmed: r.confirmed !== false, name: r.team_name, mine: r.user_id === user?.id});
   const [win, mine] = await Promise.all([
     sb.from('registrations').select(cols).gte('climb_date', dkey(0)).lte('climb_date', dkey(dates.length - 1)),
     user ? sb.from('registrations').select(cols).eq('user_id', user.id).order('climb_date', {ascending: false}) : {data: []},   // ponytail: 내 등록 전부(한도 1000줄). 그보다 많아지면 해마다 나눠 받는다
   ]);
+  if (old()) return;
   if (win.error) return toast('서버에서 불러오지 못했어요. 잠시 뒤 다시 열어 주세요');
   regs = win.data.map(row);
   { const all = (mine.data || []).map(row), t = iso(today0); myRegs = all.filter(r => r.date >= t); myPast = all.filter(r => r.date < t); }   // 날짜가 지나면 '내 등록'에서 빠지고 '지난 등록'으로 간다
@@ -2260,16 +2263,20 @@ async function load() {
     regs.push(...dates.flatMap(d => demoFor(iso(d))), ...dm.filter(r => r.date >= from && r.date <= to)); }
   // 내가 가는 날들의 등록: 화면의 2주 밖이어도 '그날 가는 팀 수'를 내 등록 줄에 보여 주려고 따로 받는다.
   const days = [...new Set(myRegs.map(r => r.date))];
-  dayRegs = days.length ? ((await sb.from('registrations').select(cols).in('climb_date', days)).data || []).map(row) : [];
+  const dr = days.length ? ((await sb.from('registrations').select(cols).in('climb_date', days)).data || []).map(row) : [];
+  if (old()) return;
+  dayRegs = dr;
   if (DEMO) dayRegs.push(...days.flatMap(demoFor), ...demoMine().filter(r => days.includes(r.date)));
   // 관리자면 승인 안 된 위치 제보를 받아 둔다 (내 정보에서 승인 · 삭제). 관리자가 아니면 admins 에서 아무것도 안 온다.
   await dmLoad();
   if (user && !profOff) { const {data, error} = await sb.from('profiles').select('nick,avatar').maybeSingle();   // 표가 없을 때만 프로필 칸을 숨긴다. 잠깐의 오류로는 숨기지 않는다
     if (!error) myProf = data; else if (['PGRST205', '42P01'].includes(error.code)) profOff = true; } else if (!user) myProf = null;
-  isAdmin = !!(user && (await sb.from('admins').select('user_id').maybeSingle()).data);
+  const adm = !!(user && (await sb.from('admins').select('user_id').maybeSingle()).data);
   await loadNotices();
-  reps = isAdmin
+  const rp = adm
     ? (await sb.from('spot_reports').select('id,key,lat,lng,created_at').eq('approved', false).order('created_at')).data || [] : null;
+  if (old()) return;
+  isAdmin = adm; reps = rp;
   render();
 }
 // ── 팀에게 쪽지 ── 같은 날 같은 길에 둘 다 등록한 사람끼리만 (supabase/migrate-dm.sql). 내 일정 카드 아래에 펼친다.
@@ -2733,7 +2740,7 @@ document.addEventListener('click', async e => {
   if (el = hit('[data-dark]')) return setTheme(el.dataset.dark === '1');
   if (hit('.kakao')) { $('login').close(); document.documentElement.classList.add('auth');   // 카카오로 넘어가기 전에 화면을 살며시 감춘다
     setTimeout(() => document.documentElement.classList.remove('auth'), 4000); }
-  if (hit('.kakao')) { const {data} = await sb.auth.signInWithOAuth({provider: 'kakao', options: {redirectTo: location.origin + location.pathname, skipBrowserRedirect: !!CAP_BROWSER,
+  if (hit('.kakao')) { const {data} = await sb.auth.signInWithOAuth({provider: 'kakao', options: {redirectTo: CAP_BROWSER ? new URL('app-auth.html', location.href).href : location.origin + location.pathname, skipBrowserRedirect: !!CAP_BROWSER,
     queryParams: {scope: 'profile_nickname profile_image'}}}); // 이메일 동의는 비즈 앱만 가능해 요청에서 뺀다
     if (CAP_BROWSER && data?.url) CAP.Browser.open({url: data.url}); return; }   // 앱: 휴대폰 브라우저에서 열어야 카카오톡 로그인을 그대로 쓴다
   if (hit('#logoutGo')) { await sb.auth.signOut(); return toast('로그아웃했어요'); }
@@ -2754,10 +2761,10 @@ document.addEventListener('click', async e => {
   if (hit('#goQuick')) { const h = document.querySelector('#vGo .fhead'); h.classList.add('q'); return h.querySelector('input').focus(); }
   if (el = hit('[data-soon]')) toast(`'${el.dataset.soon}' 화면은 다음 단계에서 만들어요`);
 });
-for (const d of [$('login'), $('sheet'), $('cal'), $('ntcDlg'), $('rptDlg')]) d.addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right)) e.currentTarget.close(); });   // 창 안의 단추를 누른 것은 닫는 것으로 치지 않는다
+for (const d of [$('login'), $('sheet'), $('cal'), $('ntcDlg'), $('rptDlg'), $('profDlg'), $('moreDlg')]) d.addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right)) e.currentTarget.close(); });   // 창 안의 단추를 누른 것은 닫는 것으로 치지 않는다
 // 아래에서 올라온 창 끌어내려 닫기: 위쪽 손잡이 줄을 잡고 아래로 끌 때만 창이 손가락을 따라 내려온다. (안의 내용을 끄는 것은 스크롤로만)
 // 손을 떼면 창 높이의 1/4 넘게 내렸거나 아래로 빠르게 튕긴 경우 끝까지 내려가며 닫히고, 아니면 제자리로 돌아간다.
-for (const d of [$('login'), $('sheet'), $('cal'), $('ntcDlg'), $('rptDlg')]) {
+for (const d of [$('login'), $('sheet'), $('cal'), $('ntcDlg'), $('rptDlg'), $('profDlg'), $('moreDlg')]) {
   let y0, x0, pts, mode, eat = false;
   const set = dy => { d.style.transform = dy ? `translateY(${dy}px)` : ''; d.style.setProperty('--drag', Math.max(0, Math.min(1, dy / d.offsetHeight))); };
   d.addEventListener('touchstart', e => {
@@ -3166,7 +3173,7 @@ function drawNtcAdmin() {
     <small>${esc(n.body || '')}</small><small>${(n.created_at || '').slice(5, 10).replace('-', '.')} 들어옴</small></span>
     <span style="display:flex;flex-direction:column;gap:4px"><button class="chip" data-ntok="${n.id}">승인</button><button class="chip" data-ntedit="${n.id}">고쳐서 승인</button><button class="del" data-ntdel="${n.id}">지우기</button></span></div>`).join('')
     + [...notices].filter(n => n.approved !== false).sort((a, b) => (b.ends >= t) - (a.ends >= t) || ntcSort(a, b)).map(n => `<div class="srow ntrow"><span><strong><span class="ntl" style="color:var(--${{urgent: 'full', warn: 'mid', info: 'sub'}[n.level]})">${NLV[n.level][0]}</span>${esc(n.title)}</strong>
-    <small>${[n.mountain && [byId(n.mountain)?.name, n.zone].filter(Boolean).join(' '), n.ends >= t ? `${mmdd(n.ends)}까지` : '끝남'].filter(Boolean).join(' · ')}</small></span>
+    <small>${esc([n.mountain && [byId(n.mountain)?.name, n.zone].filter(Boolean).join(' '), n.ends >= t ? `${mmdd(n.ends)}까지` : '끝남'].filter(Boolean).join(' · '))}</small></span>
     <span style="display:flex;gap:6px"><button class="chip" data-ntedit="${n.id}">고치기</button><button class="del" data-ntdel="${n.id}">내리기</button></span></div>`).join('')
     || `<p class="cap" style="padding:18px 0">올린 공지가 없어요. 사고 · 통제 · 주의할 일이 생기면 여기서 올려요.</p>`;
 }
@@ -3255,14 +3262,18 @@ if (CAP?.App) {
   CAP.App.addListener('backButton', ({canGoBack}) => {
     const d = [...document.querySelectorAll('dialog[open]')].pop();
     if (d) return d.requestClose ? d.requestClose() : d.close();
-    if (!$('mapv').hidden) return closeMap();
+    if (!$('mapv').hidden) return aimOn() ? mapList() : closeMap();   // 위치 찍는 중이면 찍기만 그만둔다
     const v = location.hash.slice(1) || 'home';
     if (v === 'home') return CAP.App.exitApp();
     if ((DEPTH[v] ?? 2) <= 1) return location.replace('#');   // 아래 탭(산 찾기 · 내 일정 · 내 정보) → 홈
     if (canGoBack) history.back(); else location.replace('#');   // 길 정보 · 등록 → 들어온 화면
   });
   // 카카오 로그인을 브라우저에서 마치면 이 사이트 주소(?code=…)로 앱이 다시 열린다 → 그 코드로 로그인을 끝낸다
-  const authBack = async u => { const c = u && new URL(u).searchParams.get('code'); if (!c || !sb) return;
+  // 앱을 다시 열 때 getLaunchUrl 이 같은 주소를 또 주므로, 이미 쓴 코드 · 로그인된 상태면 넘어간다
+  const authBack = async u => { const q = u && new URL(u).searchParams, c = q?.get('code'); if (!q || !sb) return;
+    if (q.get('error')) return toast('카카오 로그인이 안 됐어요. 다시 눌러 주세요');
+    if (!c || localStorage.getItem('jrCode') === c || (await sb.auth.getSession()).data.session) return;
+    localStorage.setItem('jrCode', c);
     const {error} = await sb.auth.exchangeCodeForSession(c); if (error) toast('로그인하지 못했어요. 다시 눌러 주세요'); };
   CAP.App.addListener('appUrlOpen', e => authBack(e.url));
   CAP.App.getLaunchUrl().then(r => authBack(r?.url)).catch(() => {});
