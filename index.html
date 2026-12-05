@@ -780,6 +780,9 @@ dialog p{color:var(--sub);margin-top:6px;font-weight:500}
 .prof .kakao{margin-top:6px}
 .prof .pfx{flex:1;min-width:0}
 .prof .pfx strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfav{position:relative;flex:none;border-radius:50%}
+.pfav>i{position:absolute;right:-2px;bottom:-2px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--card);box-shadow:0 0 0 2px var(--card),0 1px 4px rgba(0,0,0,.3)}
+.pfav>i .ic{width:16px;height:16px;vertical-align:0}
 .pfedit{flex:none;min-height:40px;padding:0 14px;border-radius:12px;background:var(--bg);font-size:.85rem;font-weight:800;color:var(--ink)}
 html:not(.dark) .pfedit{background:#fff}
 .avatar.big{width:76px;height:76px;font-size:1.8rem}
@@ -797,6 +800,8 @@ html:not(.dark) .pfedit{background:#fff}
 .pfgrid button:active{transform:scale(.92)}
 .pfgrid .av{width:100%;height:100%;font-size:1.2rem}
 .pfgrid button[aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--brand)}
+.pfwhy{min-height:1.2em;margin-top:6px;padding-left:92px;font-size:.8rem;font-weight:700;color:var(--full)}
+#profName[aria-invalid=true]{box-shadow:inset 0 0 0 2px var(--full)}
 #profSave{margin-top:20px;background:var(--brand);color:var(--on-brand)}#profSave:disabled{opacity:.35}
 .av{background-size:cover;background-position:center}
 .cm.ha{position:relative;padding-left:40px}
@@ -1317,6 +1322,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
   <p>채팅방과 쪽지에서 다른 팀에게 이 이름과 그림이 보여요</p>
   <div class="pfhead"><span id="profPrev"></span>
     <label class="pfname"><span>이름</span><input class="field" id="profName" maxlength="12" autocomplete="off" placeholder="2~12자로 적어 주세요"><small id="profCnt"></small></label></div>
+  <p class="pfwhy" id="profWhy" role="status"></p>
   <p class="pfq">그림 고르기<button data-av="0" id="profNone" aria-pressed="false">그림 없이 첫 글자로</button></p>
   <div class="pfgrid" id="profGrid" role="group" aria-label="프로필 그림"></div>
   <button class="close ntsave" id="profSave">저장하기</button>
@@ -1938,7 +1944,7 @@ function render() {
   if (view === 'me') {
     const nick = myNick();
     $('meProf').innerHTML = user
-      ? `${avatarEl(myProf?.avatar || 0, nick, 'avatar')}<div class="pfx"><strong>${esc(nick)}</strong><small>${myProf ? '채팅 · 쪽지에 이 이름과 그림으로 보여요' : profOff ? '카카오로 로그인했어요' : '지금은 카카오 이름이 그대로 보여요'}</small></div>${profOff ? '' : `<button class="pfedit" id="profOpen">${myProf ? '바꾸기' : '프로필 만들기'}</button>`}`
+      ? `${profOff ? avatarEl(myProf?.avatar || 0, nick, 'avatar') : `<button class="pfav" id="profOpen2" aria-label="프로필 바꾸기">${avatarEl(myProf?.avatar || 0, nick, 'avatar')}<i><img class="ic" src="img/ic/edit.webp" alt=""></i></button>`}<div class="pfx"><strong>${esc(nick)}</strong><small>${myProf ? '채팅 · 쪽지에 이 이름과 그림으로 보여요' : profOff ? '카카오로 로그인했어요' : '지금은 카카오 이름이 그대로 보여요'}</small></div>${profOff ? '' : `<button class="pfedit" id="profOpen">${myProf ? '바꾸기' : '프로필 만들기'}</button>`}`
       : sb ? `<div style="flex:1 1 100%"><strong>로그인하면 가는 날을 알릴 수 있어요</strong><small>카카오로 한 번만 로그인하면 돼요</small></div><button class="kakao">카카오로 시작하기</button>`
       : `<div><strong>이 휴대폰에만 저장돼요</strong><small>아직 서버에 연결하지 않았어요</small></div>`;
     const n = mineAll().length;
@@ -2234,7 +2240,8 @@ async function load() {
   if (DEMO) dayRegs.push(...days.flatMap(demoFor), ...demoMine().filter(r => days.includes(r.date)));
   // 관리자면 승인 안 된 위치 제보를 받아 둔다 (내 정보에서 승인 · 삭제). 관리자가 아니면 admins 에서 아무것도 안 온다.
   await dmLoad();
-  if (user && !profOff) { const {data, error} = await sb.from('profiles').select('nick,avatar').maybeSingle(); if (error) profOff = true; else myProf = data; } else if (!user) myProf = null;
+  if (user && !profOff) { const {data, error} = await sb.from('profiles').select('nick,avatar').maybeSingle();   // 표가 없을 때만 프로필 칸을 숨긴다. 잠깐의 오류로는 숨기지 않는다
+    if (!error) myProf = data; else if (['PGRST205', '42P01'].includes(error.code)) profOff = true; } else if (!user) myProf = null;
   isAdmin = !!(user && (await sb.from('admins').select('user_id').maybeSingle()).data);
   await loadNotices();
   reps = isAdmin
@@ -2530,27 +2537,37 @@ $('moreYes').addEventListener('click', () => { $('moreDlg').close(); delReg(more
 $('moreEdit').addEventListener('click', () => { $('moreDlg').close(); const b = document.createElement('button'); b.dataset.edit = moreId; b.hidden = true; document.body.append(b); b.click(); b.remove(); });
 // ── 내 프로필: 채팅 · 쪽지에 보일 이름(2~12자)과 그림 ──
 const myNick = () => { const m = user?.user_metadata || {}; return myProf?.nick || m.name || m.nickname || '회원'; };
+// 이름 규칙: 한글 · 영문 · 숫자 · 띄어쓰기 · . _ - 만. 운영자 사칭 · 욕설 · 전화번호는 막는다. 서버(migrate-nick-rule.sql)도 같은 규칙으로 한 번 더 막는다.
+// ponytail: 낱말 목록이라 돌려 쓴 욕은 못 막는다. 신고가 쌓이면 목록에 더한다.
+const NICK_BAN = /관리자|운영자|운영진|운영팀|자리있나|공식|admin|staff|시발|씨발|씨바|씹|좆|존나|병신|븅신|빙신|개새|새끼|섹스|보지|자지|니미|느금|애미|애비|엠창|미친놈|미친년|썅|지랄|창녀|fuck|shit|bitch|sex|porn/;
+const nickBad = v => { const n = [...v].length;
+  if (n < 2 || n > 12) return '2~12자로 적어 주세요';
+  if (/[^가-힣a-zA-Z0-9 ._-]/.test(v)) return '한글 · 영문 · 숫자만 쓸 수 있어요';
+  if (/\d{7,}/.test(v.replace(/[ ._-]/g, ''))) return '전화번호 같은 숫자는 쓸 수 없어요';
+  if (NICK_BAN.test(v.toLowerCase().replace(/[^가-힣a-z0-9]/g, ''))) return '쓸 수 없는 낱말이 들어 있어요';
+  return ''; };
 let profPick = 0;
 function profDraw() {
   const name = $('profName').value.trim() || myNick();
   $('profPrev').outerHTML = avatarEl(profPick, name, 'avatar big" id="profPrev');
   $('profGrid').innerHTML = Array.from({length: AVN}, (_, i) => `<button data-av="${i + 1}" aria-pressed="${i + 1 === profPick}" aria-label="그림 ${i + 1}">${avatarEl(i + 1, name, 'av')}</button>`).join('');
   $('profNone').setAttribute('aria-pressed', !profPick);
-  const n = [...$('profName').value.trim()].length; $('profSave').disabled = n < 2 || n > 12;
-  $('profCnt').textContent = `${n}/12`;
+  const v = $('profName').value.trim(), bad = nickBad(v);
+  $('profSave').disabled = !!bad; $('profCnt').textContent = `${[...v].length}/12`;
+  $('profWhy').textContent = v && bad || ''; $('profName').setAttribute('aria-invalid', !!(v && bad));
 }
 document.addEventListener('click', e => {
-  if (e.target.closest('#profOpen')) { if (needLogin()) return; profPick = myProf?.avatar || 0; $('profName').value = myNick().slice(0, 12); profDraw(); $('profDlg').showModal(); return $('profDlg').focus(); }
+  if (e.target.closest('#profOpen,#profOpen2')) { if (needLogin()) return; profPick = myProf?.avatar || 0; $('profName').value = myNick().slice(0, 12); profDraw(); $('profDlg').showModal(); return $('profDlg').focus(); }
   const b = e.target.closest('[data-av]'); if (b) { profPick = +b.dataset.av; profDraw(); }
 });
 $('profName').addEventListener('input', profDraw);
 $('profSave').addEventListener('click', async () => {
   const nick = $('profName').value.trim();
-  if (/https?:|www\.|\.com|\.kr/i.test(nick)) return toast('이름에는 주소를 넣을 수 없어요');
+  if (nickBad(nick)) return toast(nickBad(nick));
   $('profSave').disabled = true;
   const {data, error} = await sb.from('profiles').upsert({user_id: user.id, nick, avatar: profPick, updated_at: new Date().toISOString()}).select('nick,avatar').single();
   $('profSave').disabled = false;
-  if (error) return toast(error.code === '23514' ? '이름은 2~12자로 적어 주세요' : '저장하지 못했어요. 잠시 뒤 다시 눌러 주세요');
+  if (error) return toast(error.code === '23514' ? '쓸 수 없는 이름이에요. 다른 이름으로 적어 주세요' : '저장하지 못했어요. 잠시 뒤 다시 눌러 주세요');
   myProf = data; $('profDlg').close(); render(); toast('프로필을 바꿨어요. 이제부터 쓰는 글에 보여요');
 });
 async function delReg(id) {
