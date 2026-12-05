@@ -607,7 +607,11 @@ html.dark #mapc .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightnes
 .leaflet-div-icon{background:none;border:0}
 /* 카카오맵: 핀은 CustomOverlay 가 이미 가운데에 맞추니 옮기지 않는다. 어두운 화면에서는 바탕 지도 그림만 어둡게 뒤집는다 */
 .kpin .pin{transform:none;cursor:pointer}
-html.dark #mapc.km img{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
+/* 바탕 지도 그림은 타일마다 따로가 아니라 타일 층(img 를 담은 div) 하나에 한 번만 뒤집는다 → 덜 깜빡인다.
+   카카오가 타일을 0.2초 동안 흐렸다 밝히는 것도 끈다(이동 · 확대 때 번쩍이는 원인). ponytail: 카카오 내부 div 구조에 기댄다. 바뀌면 지도가 밝게 나올 뿐 깨지지는 않는다 */
+#mapc.km img,#mapc .leaflet-tile{transition:none!important}
+#mapc.km>div:first-child>div:first-child>div>img{transform:scale(1.008)}   /* 타일을 1px쯤 겹쳐 이음매 줄을 없앤다 */
+html.dark #mapc.km>div:first-child>div:first-child>div:has(>img){filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
 /* 아래 칸: 손잡이를 끌거나, 목록 맨 위에서 위아래로 밀면 높이가 바뀐다 (낮게 · 중간 · 높게 세 자리에 멈춤) */
 #mapSheet{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:500;display:flex;flex-direction:column;height:45%;border-radius:18px;background:var(--card);box-shadow:0 6px 24px rgba(0,0,0,.35);transition:height .3s cubic-bezier(.2,.8,.2,1)}
 #mapSheet.drag{transition:none}
@@ -674,7 +678,11 @@ html.dark #mapc.km img{filter:invert(1) hue-rotate(180deg) brightness(.85) contr
 #ntcDlg textarea.field{height:auto;padding:14px 16px;resize:vertical;line-height:1.5}
 #ntcDlg select.field{appearance:auto}
 #ntcDlg textarea.field,#ntcDlg select.field{font:inherit;font-weight:500;border:0;color:var(--ink)}
-#ntc .nt:not(.open) small{display:none}
+/* 오른쪽 위에서 펼친 공지 칸: 한 번 열면 줄임 없이 다 보인다 (공지를 또 누를 필요 없음) */
+#ntc .nt .ntd{display:block;-webkit-line-clamp:unset}
+#ntc .nt .ntb b,#ntc .nt small{white-space:normal;overflow:visible}
+#ntc .nt .ntgo{display:block}
+#ntc .nt{cursor:default}
 .ntend{display:block;margin-top:14px;font-size:.83rem;font-weight:700;color:var(--sub)}.ntend .field{margin-top:6px}
 #ntcDlg .ntsave{background:var(--brand);color:var(--on-brand)}
 .ntrow small{text-align:left}.ntrow .ntl{margin-right:6px;font-size:.72rem;font-weight:800}
