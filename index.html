@@ -1192,13 +1192,11 @@ const ROUTES = [
   ]},
   {m:'gwanak', z:'암장', name:'둘이서 하나되어', grade:'5.9~5.10', pitch:null, len:null, h:null, ap:30, share:0.35, links:[
     ['과천암장 가는 길', 'http://www.routefinders.co.kr/news/articleView.html?idxno=1817', '2023 · 과천청사역에서 30여 분'],
-    ['Mountain Project 관악산', 'https://mountainproject.com/area/108196590/kwanaksan', '영문 2013 · 루트 목록'],
   ]},
   {m:'gwanak', z:'암장', name:'산바우암장', grade:'5.10a~c', pitch:null, len:null, h:null, ap:45, share:0.2, links:[
     ['여름 크랙 등반 후기', 'https://m.cafe.daum.net/gulsu/U3D/374', '다음 카페 2024 · 자운암능선으로 40~50분'],
   ]},
   {m:'gwanak', z:'암장', name:'자운암장', grade:'5.9~5.10b', pitch:null, len:null, h:null, ap:25, share:0.15, links:[
-    ['Mountain Project 자운암장', 'https://www.mountainproject.com/area/112177596/jah-un-crag', '영문 2016 · 루트 4개'],
   ]},
   {m:'samsung', z:'암장', name:'숨은암장', grade:'5.8~5.11b', pitch:null, len:30, h:null, ap:25, share:0.55, links:[
     ['사람과산 숨은암장', 'http://www.sansan.co.kr/news/articleView.html?idxno=21653', '잡지 2024 · 루트 수·로프 길이·접근로'],
@@ -1234,12 +1232,19 @@ MOUNTAINS.push(...(window.MORE?.mountains || []));
 Object.assign(window.DETAIL, window.MORE?.detail);
 // routes-fill.js: 인기 길의 빈 칸 보충. 길 값은 빈 것만 채우고, 피치 · 장비 · 하강은 있으면 바꿔 쓴다. 출처는 길의 links 뒤에 붙인다.
 for (const r of ROUTES) { const f = window.FILL?.[r.m + '/' + r.name]; if (!f) continue;
-  for (const [k, v] of Object.entries(f.route || {})) if (r[k] == null) r[k] = v;
+  for (const [k, v] of Object.entries(f.route || {})) if (r[k] == null || f.force) r[k] = v;   // force: 예전 값이 해외 사이트에서 온 길
   const have = new Set(r.links.map(l => l[1])); r.links.push(...f.src.filter(l => !have.has(l[1])));
   const d = window.DETAIL[r.m + '/' + r.name] || window.DETAIL[r.name], n = {gear: [], down: null, src: [], parts: [], ...d};
   if (f.parts) n.parts = f.parts.map((p, i) => d?.parts?.[i]?.[6] ? [...p, d.parts[i][6]] : p);   // 그림용 칸은 그대로
   if (f.gear) n.gear = f.gear; if (f.down) n.down = f.down; if (f.note) n.note = f.note; if ('warn' in f) n.warn = f.warn;
   window.DETAIL[r.m + '/' + r.name] = n; }
+// 해외 길 정보 사이트(Mountain Project · theCrag · 27crags)는 출처로 쓰지 않는다. 예전 자료 파일에 남은 링크는 여기서 걸러 낸다.
+{ const BAN = /mountainproject|thecrag|27crags/i, ok = l => !BAN.test(l[1] || '');
+  for (const r of ROUTES) { const had = (r.links || []).length; r.links = (r.links || []).filter(ok);
+    if (had && !r.links.length) {   // 해외 사이트만 출처였고 국내 글로 아직 확인 못 한 길: 남기되 알려 준다
+      const k = r.m + '/' + r.name, d = window.DETAIL[k] || window.DETAIL[r.name], n = {gear: [], down: null, src: [], parts: [], ...d};
+      n.note = '출처 확인 중 · 등급 · 피치 등 정보가 틀릴 수 있어요' + (n.note ? '<br>' + n.note : ''); window.DETAIL[k] = n; } }
+  for (const d of [...Object.values(window.DETAIL), ...Object.values(window.APPROACH || {})]) if (d.src) d.src = d.src.filter(ok); }
 
 // 사진: 조건 없이 쓸 수 있거나 출처 표시 조건인 것만 쓴다. 산 아이콘은 MOUNTAINS 의 img, 루트 정보 위 사진은 '산/구역'으로 찾는다.
 // PHOTO: 산 아이콘(img/산-icon.jpg)이 있는 산과 찍은 사람·이용 조건. 모두 위키미디어 공용에서 받아 잘라 썼다.
@@ -1820,19 +1825,19 @@ function renderMore(r) {
   const srcOf = arr => { const ns = [...new Set(arr.map(([, u]) => ri.get(nu(u))).filter(Boolean))].sort((x, y) => x - y);
     return `<p class="srcs"><b>출처</b>${[arr.some(([, u]) => nu(u) === origU) && '원본 개념도', ns.length && '참고 글 ' + ns.join(' · ')].filter(Boolean).join(' · ')}</p>`; };
   // 다녀온 사람들의 GPS 기록(렘블러)이 있으면 가는 길 맨 위에 큰 단추로: 들머리 · 어프로치 · 바위 위치를 지도 선으로 볼 수 있다.
-  // 렘블러 기록이 없으면 theCrag(암장 · 길 정보 사이트, 한국 안에서 검색)와 유튜브 등반 영상 검색으로.
+  // 렘블러 기록이 없으면 네이버 블로그 후기 검색과 유튜브 등반 영상 검색으로.
   const rt = ramblrTrip(r), rq = encodeURIComponent(`${r.mt.name.replace(/\(.*?\)/g, '').split(/ · | /)[0]}${/^(암장|릿지|해벽)$/.test(r.z) ? '' : ' ' + r.z} ${r.name}`);
-  // 차례: 가는 길 단계 → 큰 단추(램블러 기록, 없으면 지도) → 작은 테두리 단추(지도 · theCrag · 유튜브) → 출처. 지도는 휴대폰의 네이버 → 카카오 지도 앱으로 연다.
+  // 차례: 가는 길 단계 → 큰 단추(램블러 기록, 없으면 지도) → 작은 테두리 단추(지도 · 블로그 후기 · 유튜브) → 출처. 지도는 휴대폰의 네이버 → 카카오 지도 앱으로 연다.
   const ext = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t} ↗</a>`;
   const way = (a ? `<ol class="steps">${a.steps.map(x => `<li>${x}</li>`).join('')}</ol>` : `<p class="cap" style="margin-bottom:12px">가는 길 자료가 아직 없어요.</p>`)
     + (rt ? `<a class="origbtn" href="${rt[1]}" target="_blank" rel="noopener">램블러로 보기 ↗</a>` : `<button class="origbtn" data-navmap><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>지도에서 보기 · 길찾기</button>`)
-    + `<div class="xl">${rt ? '<a href="#" data-navmap>지도에서 보기 ↗</a>' : ext(`https://www.thecrag.com/en/climbing/south-korea/search?S=${rq}`, 'theCrag')}${ext(`https://www.youtube.com/results?search_query=${rq}%20%EC%95%94%EB%B2%BD`, '유튜브 영상')}</div>`
+    + `<div class="xl">${rt ? '<a href="#" data-navmap>지도에서 보기 ↗</a>' : ext(`https://m.search.naver.com/search.naver?where=m_blog&query=${rq}%20%EC%95%94%EB%B2%BD`, '블로그 후기')}${ext(`https://www.youtube.com/results?search_query=${rq}%20%EC%95%94%EB%B2%BD`, '유튜브 영상')}</div>`
     + ((window.GEO?.a || []).includes(r.m) ? `<button class="repask" data-repgo>정확한 위치를 아시나요? 알려 주기</button>` : '')   // 핀이 대략적인 자리인 산만
     + (a ? srcOf(a.src) : '');
 
   // 남의 개념도 그림은 앱에 싣지 않고, 그 그림이 있는 원문 글로 바로 보낸다.
   const orig = d?.src?.[0] ? `<a class="origbtn" href="${d.src[0][1]}" target="_blank" rel="noopener">원본 개념도 · 사진 보기</a>` : '';
-  const parts = d?.parts.length ? orig + (unit === '피치' ? topo(d) : '') + d.parts.map(([t, len, g, bolt, cam, note]) => `<details class="pitch"><summary>${t}<span class="g">${[len && len + 'm', g].filter(Boolean).join(' · ')}</span></summary>${
+  const parts = d?.parts?.length ? orig + (unit === '피치' ? topo(d) : '') + d.parts.map(([t, len, g, bolt, cam, note]) => `<details class="pitch"><summary>${t}<span class="g">${[len && len + 'm', g].filter(Boolean).join(' · ')}</span></summary>${
       dl([...(unit === '피치' || len ? [['길이', len && len + 'm']] : []), ['난이도', g], ['볼트', bolt], ['캠', cam], ['설명', note]].filter(([, v]) => unit === '피치' || v))}</details>`).join('')
       + srcOf(d.src)
     :`<p class="cap">아직 ${unit}별 자료를 찾지 못했어요.</p>`;
@@ -1861,12 +1866,12 @@ function renderMore(r) {
   const crux = (() => { const ps = d?.parts || [], g = ps.map(x => gradeNum(x[2]) ?? -1), hi = Math.max(...g); return hi > 0 && g.some(n => n >= 0 && n < hi) ? `가장 어려운 ${ps[g.indexOf(hi)][0]} ${ps[g.indexOf(hi)][2]}` : ''; })();
 
   box.innerHTML =
-    sect('<path d="M4 6h16M4 12h16M4 18h10"/>', `${unit}별 정보`, d?.parts.length ? [`${d.parts.length}${unit === '피치' ? '피치' : '개 루트'}`, crux].filter(Boolean).join(' · ') : '자료 없음', parts)
+    sect('<path d="M4 6h16M4 12h16M4 18h10"/>', `${unit}별 정보`, d?.parts?.length ? [`${d.parts.length}${unit === '피치' ? '피치' : '개 루트'}`, crux].filter(Boolean).join(' · ') : '자료 없음', parts)
     + sect('<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>', '가는 길', a ? `${a.from}${a.min ? ` · 약 ${a.min}분` : ''}` : '지도에서 찾기', way)
     + sect('<rect x="5" y="8" width="14" height="12" rx="3"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>', '필요한 장비', gearSub, gear)
     + (d?.warn ? sect('<path d="M12 4 3 20h18z"/><path d="M12 10v5M12 17.5v.5"/>', '출입 제한 · 주의', '가기 전에 꼭 확인', `<p style="font-weight:500;font-size:1rem;line-height:1.55">${d.warn}</p>`) : '')
     + (d?.down ? sect('<path d="M12 4v14M6 12l6 6 6-6"/>', unit === '피치' ? '하강' : '주의할 점', d.down.split(/[.。]/)[0].slice(0, 40), `<p style="font-weight:500;font-size:1rem;line-height:1.55">${d.down}</p>`) : '')
-    + (d?.note ? sect('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>', '알아 둘 점', '글끼리 다른 점 · 바위 정보', `<p style="font-weight:500;font-size:1rem;line-height:1.55">${d.note}</p>`) : '')   // routes-fill.js 조사 메모
+    + (d?.note ? sect('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>', '알아 둘 점', d.note.startsWith('출처 확인 중') ? '출처 확인 중 · 정보가 틀릴 수 있어요' : '글끼리 다른 점 · 바위 정보', `<p style="font-weight:500;font-size:1rem;line-height:1.55">${d.note}</p>`) : '')   // routes-fill.js 조사 메모
     + sect('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', '참고 글', `${refs.length}개`, refs.map(([k, u, note], i) => link([`${i + 1}. ${k}`, u, note])).join('') + mini('더 찾기', search.map(([k, u]) => [k.replace('에서 찾기', ''), u])));
 }
 

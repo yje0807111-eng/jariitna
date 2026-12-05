@@ -81,7 +81,7 @@ window.DETAIL = {
   '자운암장': {
     unit: '루트', gear: [], down: null,
     parts: [['너랑나랑', null, '5.10a', null, null, null], ['대암', null, '5.10a', null, null, null], ['야생화', null, '5.10b', null, null, null], ['하이캄', null, '5.9', null, null, null]],
-    src: [['Mountain Project 2016', 'https://www.mountainproject.com/area/112177596/jah-un-crag']],
+    src: [],   // 예전 출처(해외 사이트)는 뺐다. 루트 목록은 routes-fill.js 의 국내 글로 바뀐다
   },
 };
 
@@ -108,7 +108,6 @@ window.APPROACH = {
   'surak/대주암장': {from: '수락산역 1번 출구', min: 60, map: '수락산역 1번 출구', steps: ['수락산역 1번 출구에서 약 60분'], src: [['루트파인더스', RF + '1886']]},
   'gwanak/둘이서 하나되어': {from: '과천청사역 11번 출구', min: 30, map: '정부과천청사역 11번 출구', steps: ['과천청사역 11번 출구에서 30분 남짓'], src: [['루트파인더스 2023', RF + '1817']]},
   'gwanak/산바우암장': {from: '서울대 건설환경연구소 건너편', min: 45, map: '서울대학교 건설환경종합연구소', steps: ['서울대 건설환경연구소 건너편 입구에서 자운암능선으로 40~50분', '국기봉 아래'], src: [['산악회 후기 2024', 'https://m.cafe.daum.net/gulsu/U3D/374']]},
-  'gwanak/자운암장': {from: '서울대 쪽 버스 정류장', min: 25, map: '서울대학교 유전공학연구소', steps: ['서울대 안 버스 정류장에서 능선을 따라 길어야 25분'], src: [['Mountain Project 2016', 'https://www.mountainproject.com/area/112177596/jah-un-crag']]},
   'samsung/숨은암장': {from: '삼막사 주차장', min: 25, map: '경인교육대학교 경기캠퍼스', steps: ['관악역에서 6-2·20번 버스, 또는 신림 152번 종점에서 경인교대로', '경인교대 정문을 지나 삼막사 주차장 차단기 있는 곳에서 샛길로', '산길 약 1km, 계곡을 두 번 건넘', '바위에 적힌 암장 표시를 찾기 — 지나치기 쉬움'], src: [['사람과산 2024', 'http://www.sansan.co.kr/news/articleView.html?idxno=21653'], ['루트파인더스 2023', RF + '2037']]},
   'samsung/BAC암장': {from: '난곡 입구', min: 90, map: '호압사', steps: ['신림역 5번 출구에서 버스로 약 20분, 난곡 입구', '호압사와 한우물터를 거쳐 감 (버스 포함 약 1시간 30분)'], src: [['투데이신문 2014', 'http://www.ntoday.co.kr/news/articleView.html?idxno=21682']]},
   'bulgok/악어의 꿈길': {from: '대교아파트 정류소', min: 30, map: '불곡산 대교아파트', steps: ['대교아파트 정류소에서 약 30분'], src: [['한국의 바윗길 2014', 'http://v.daum.net/v/20140729171718788']]},
