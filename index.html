@@ -643,11 +643,11 @@ html.dark #mapc.km img{filter:invert(1) hue-rotate(180deg) brightness(.85) contr
 .nt-wind{--c:var(--mid)}
 .nt-heat{--c:var(--full)}
 /* 칸 없이 배경 위에 글만. 앞의 점이 공지 색으로 퍼지듯 깜박인다 (동작 줄이기면 멈춤) */
-.nt .ndot{position:relative;flex:none;width:9px;height:9px;margin-top:.55em;border-radius:50%;background:var(--c)}
-.nt .ndot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--c);animation:ntPing 2.4s cubic-bezier(0,0,.2,1) infinite}
+:is(.nt,.ntpill) .ndot{position:relative;flex:none;width:9px;height:9px;margin-top:.55em;border-radius:50%;background:var(--c)}
+:is(.nt,.ntpill) .ndot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--c);animation:ntPing 2.4s cubic-bezier(0,0,.2,1) infinite}
 .nt:nth-child(2n) .ndot::after{animation-delay:-1.2s}
 @keyframes ntPing{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(3);opacity:0}}
-@media (prefers-reduced-motion:reduce){.nt .ndot::after{animation:none;opacity:0}}
+@media (prefers-reduced-motion:reduce){:is(.nt,.ntpill) .ndot::after{animation:none;opacity:0}}
 .nt .ntl{margin-right:6px;font-weight:800;color:var(--c)}
 .nt .ntb{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .nt .ntb b{font-weight:800;line-height:1.35}
@@ -661,6 +661,14 @@ html.dark #mapc.km img{filter:invert(1) hue-rotate(180deg) brightness(.85) contr
 .nt .ntx{flex:none;width:36px;height:36px;margin:-6px -2px -6px 0;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;color:var(--ph)}
 .ntc:not(.all) .nt~.nt{display:none}
 .nt:not(.open) .ntb b,.nt:not(.open) small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ntpill{display:flex;align-items:center;gap:8px;min-width:0;max-width:60%;height:36px;padding:0 12px;border-radius:18px;background:var(--dim);font-size:.83rem;font-weight:800;color:var(--ink)}
+.ntpill[hidden]{display:none}
+.ntpill .ndot{margin:0}
+.ntpill span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ntpill svg{flex:none;color:var(--sub);transition:transform .2s}
+.ntpill[aria-expanded=true] svg{transform:rotate(180deg)}
+#ntc{position:absolute;left:12px;right:12px;top:100%;margin:2px 0 0;padding:16px 12px 12px 10px;max-height:62vh;overflow:auto;border-radius:18px;background:var(--card);box-shadow:0 12px 32px rgba(0,0,0,.28),inset 0 0 0 1px var(--line)}
 .ntmore{align-self:flex-start;margin-left:14px;min-height:36px;padding:0 6px;font-size:.83rem;font-weight:700;color:var(--sub)}
 .ntlv{margin-top:16px}.ntlv button{flex:1}
 #ntcDlg textarea.field{height:auto;padding:14px 16px;resize:vertical;line-height:1.5}
@@ -1004,13 +1012,14 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
 <div class="app">
   <!-- 홈 -->
   <main id="vHome">
-    <header class="stick">
+    <!-- 공지: 긴급 · 주의 · 알림(관리자가 씀)과 비 예보 · 특보(자동). 제목 줄 오른쪽 단추에 가장 중요한 것 하나, 누르면 아래로 펼친다. 없으면 단추도 없다 -->
+    <header class="stick hhead">
       <div class="logo">자리<i>있나</i></div>
+      <button class="ntpill" id="ntPill" aria-controls="ntc" aria-expanded="false" hidden></button>
+      <div class="ntc all" id="ntc" hidden></div>
     </header>
 
     <!-- 요즘 인기: 앞으로 2주 동안 팀이 가장 많은 길 다섯 곳이 한 줄씩 돌아가며 나온다. 누르면 그 길 정보로 -->
-    <!-- 공지: 긴급 · 주의 · 알림(관리자가 씀)과 비 예보(자동). 없으면 칸 자체가 안 보인다 -->
-    <div class="ntc" id="ntc" hidden></div>
     <div class="hot" id="hot" hidden></div>
 
     <div class="days" role="group" aria-label="날짜 선택"></div>
@@ -1753,8 +1762,8 @@ function render() {
   $('tabMe').toggleAttribute('aria-current', view === 'me');
   $('tabHome').toggleAttribute('aria-current', view === 'home'); $('tabFind').toggleAttribute('aria-current', view === 'find'); $('tabGo').toggleAttribute('aria-current', view === 'go');
   const dark = document.documentElement.classList.contains('dark');
-  const hc = document.documentElement.classList, fs = hc.contains('big') ? 'l' : hc.contains('small') ? 's' : 'm';
-  document.querySelectorAll('[data-fs]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fs === fs));
+  const hc = document.documentElement.classList, fsz = hc.contains('big') ? 'l' : hc.contains('small') ? 's' : 'm';
+  document.querySelectorAll('[data-fs]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fs === fsz));
   document.querySelectorAll('[data-dark]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.dark === '1') === dark));
   document.querySelector('meta[name=theme-color]').content = dark ? '#04060B' : '#C6D3DB';
 
@@ -2810,9 +2819,18 @@ function ntcItem(n, x) {
     ${x ? `<button class="ntx" data-ntx="${esc(ntcKey(n))}" aria-label="이 공지 닫기">×</button>` : ''}</div>`;
 }
 function drawNtc() {
-  const gone = ntcGone(), list = [...rainNotes(), ...fireNotes(), ...kmaGroup(ntcLive())].filter(n => !gone.includes(ntcKey(n))).sort(ntcSort), el = $('ntc');
-  ntcFill(el, list, true);
+  const gone = ntcGone(), list = [...rainNotes(), ...fireNotes(), ...kmaGroup(ntcLive())].filter(n => !gone.includes(ntcKey(n))).sort(ntcSort), el = $('ntc'), p = $('ntPill');
+  const open = ntcOpen.ntc = !!ntcOpen.ntc && list.length > 0, top = list[0];
+  p.hidden = !top; el.hidden = !open; p.setAttribute('aria-expanded', open);
+  if (!top) return void (el.innerHTML = '');
+  p.className = `ntpill nt-${top.level}`;
+  p.innerHTML = `<i class="ndot"></i><span>${NLV[top.level][0]}${list.length > 1 ? ` 외 ${list.length - 1}` : ''}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
+  p.setAttribute('aria-label', `공지 ${list.length}개 ${open ? '접기' : '보기'}`);
+  el.innerHTML = list.map(n => ntcItem(n, true)).join('');
 }
+$('ntPill').addEventListener('click', () => { ntcOpen.ntc = !ntcOpen.ntc; drawNtc(); });
+// 펼친 공지 칸 바깥을 누르면 닫는다
+document.addEventListener('click', e => { if (ntcOpen.ntc && !e.target.closest('#ntc,#ntPill')) { ntcOpen.ntc = false; drawNtc(); } }, true);
 // 공지 칸 채우기: 다 그려 두고, 접혀 있으면(.all 없음) 첫 공지만 CSS 로 보인다. 펼친 상태는 칸마다 기억한다.
 const ntcMore = (n, open) => open ? '접기 ⌃' : `공지 ${n}개 더 보기 ⌄`;
 function ntcFill(el, list, x, extra = '') {
