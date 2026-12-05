@@ -1253,14 +1253,14 @@ for (const [m, old, keep] of [['jajang', '스파이더월(자장암장)', '임�
     ['gadeok', '가덕도 해벽 중앙벽(12개 길)', '가덕도 해벽 중앙벽'], ['gadeok', '가덕도 해벽 좌벽(18개 길)', '가덕도 해벽 좌벽'], ['sinbul', '아리랑 릿지', '아리랑릿지'],
     ['sinbul', '쓰리랑 릿지', '쓰리랑릿지'], ['sinbul', '신불 릿지', '신불릿지'], ['cheonseong', '하늘 릿지', '하늘릿지'], ['cheonhwang', '울클 릿지', '울클릿지'],
     ['udu', '우두산 실크로드 릿지', '실크로드 릿지'], ['obong2', '태조 릿지', '태조릿지'], ['gaya', '그리움 릿지', '그리움릿지'], ['uksu', '욱수골암장(9개 길)', '욱수골암장'],
-    ['mujigae', '무지개바위(16개 길)', '무지개바위(용문바위)']]) {
+    ['mujigae', '무지개바위(16개 길)', '무지개바위(용문바위)'], ['chilbong', '칠봉산 치마바위', '치마루암장']]) {
   const i = ROUTES.findIndex(r => r.m === m && r.name === old), n = ROUTES.find(r => r.m === m && r.name === keep);
   RENAMED[m + '/' + old] = keep; if (i < 0 || !n) continue;
   const o = ROUTES.splice(i, 1)[0], D = window.DETAIL, dk = x => D[m + '/' + x] || D[x] || {};
   for (const f of ['grade', 'pitch', 'len', 'h', 'ap']) if (n[f] == null && o[f] != null) n[f] = o[f];
   const have = new Set(n.links.map(l => l[1])); n.links.push(...(o.links || []).filter(l => !have.has(l[1])));
   const a = dk(keep), b = dk(old), d = {gear: [], down: null, src: [], parts: [], ...a};
-  if (!d.parts?.length && b.parts?.length) d.parts = b.parts;
+  if (!d.parts?.length && b.parts?.length) { d.parts = b.parts; d.unit ??= b.unit; }
   if (!d.gear?.length && b.gear?.length) d.gear = b.gear;
   d.down ||= b.down; d.warn ??= b.warn;
   if (b.note && b.note !== d.note) d.note = d.note ? d.note + '<br>' + b.note : b.note;
