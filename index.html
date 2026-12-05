@@ -18,7 +18,8 @@
 // 첫 그림부터 저장된 밝기 · 글자 크기로 그린다 (맨 아래에서 바꾸면 한 번 번쩍인다).
 // 카카오 로그인에서 돌아온 직후(?code=)에는 내 일정까지 받을 때까지 화면을 감췄다가 부드럽게 보여 준다. 4초가 지나면 그냥 보여 준다.
 (() => { const h = document.documentElement, ls = localStorage;
-  h.classList.toggle('dark', (ls.getItem('dark') ?? 'true') === 'true'); h.classList.toggle('big', ls.getItem('big') === 'true');
+  h.classList.toggle('dark', (ls.getItem('dark') ?? 'true') === 'true'); const fs = (ls.getItem('fs') || '').replace(/"/g, '') || (ls.getItem('big') === 'true' ? 'l' : 'm');
+  h.classList.toggle('big', fs === 'l'); h.classList.toggle('small', fs === 's');
   if (/[?&]code=/.test(location.search)) { h.classList.add('auth'); setTimeout(() => h.classList.remove('auth'), 4000); }
   addEventListener('pageshow', e => e.persisted && h.classList.remove('auth')); })();   // 카카오에서 뒤로 왔을 때
 </script>
@@ -47,6 +48,7 @@ html.dark{
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{font-size:18px}
+html.small{font-size:16px}
 html.big{font-size:21.6px} /* 어르신도 읽기 쉬운 기본 글자 크기 */
 body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   background:var(--out);color:var(--ink);letter-spacing:-.02em;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
@@ -657,6 +659,8 @@ html.dark #mapc.km img{filter:invert(1) hue-rotate(180deg) brightness(.85) contr
 .ntlink{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:var(--dim);color:var(--ink);font-size:.85rem;font-weight:700;text-decoration:none}
 .ntlink span{color:var(--sub);font-weight:600;white-space:nowrap}
 .nt .ntx{flex:none;width:36px;height:36px;margin:-6px -2px -6px 0;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;color:var(--ph)}
+.ntc:not(.all) .nt~.nt{display:none}
+.nt:not(.open) .ntb b,.nt:not(.open) small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ntmore{align-self:flex-start;margin-left:14px;min-height:36px;padding:0 6px;font-size:.83rem;font-weight:700;color:var(--sub)}
 .ntlv{margin-top:16px}.ntlv button{flex:1}
 #ntcDlg textarea.field{height:auto;padding:14px 16px;resize:vertical;line-height:1.5}
@@ -718,6 +722,8 @@ dialog p{color:var(--sub);margin-top:6px;font-weight:500}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:66px;font-weight:700;border-bottom:1px solid var(--line);list-style:none;cursor:default}
 .set>:last-child,.set>:last-child>.srow:only-child{border-bottom:0}
 .srow::-webkit-details-marker{display:none}
+.srow:has(>.segc)>span{white-space:nowrap}
+html.big .srow .segc button{min-width:0;padding:0 9px}
 .srow small{color:var(--sub);font-size:.83rem;font-weight:500;text-align:right}
 .srow strong{display:block;font-weight:800}
 button.srow{width:100%;text-align:left}
@@ -871,7 +877,7 @@ header.stick{padding-top:10px;padding-bottom:8px}
 .empty .chip{margin:14px auto 0;background:var(--bg)}
 /* 둘 중 하나 고르기 */
 .segc{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);flex:none}
-.segc button{min-width:4.2rem;height:44px;padding:0 12px;border-radius:12px;font-weight:700;font-size:.83rem;color:var(--sub)}
+.segc button{min-width:3.4rem;height:44px;padding:0 10px;border-radius:12px;font-weight:700;font-size:.83rem;color:var(--sub)}
 .segc button[aria-pressed=true]{background:var(--inv-bg);color:var(--inv-fg)}
 .logout{display:block;width:100%;height:56px;margin-top:22px;border-radius:18px;font-weight:700;color:var(--full);background:var(--glass);box-shadow:inset 0 0 0 1px var(--line)}
 dialog h2{margin-top:2px}
@@ -1042,7 +1048,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
     <div class="blk">
     <div class="sec"><h2>화면</h2></div>
     <section class="card set">
-      <div class="srow"><span>글자 크기</span><div class="segc" role="group" aria-label="글자 크기"><button data-big="0">보통</button><button data-big="1">크게</button></div></div>
+      <div class="srow"><span>글자 크기</span><div class="segc" role="group" aria-label="글자 크기"><button data-fs="s">작게</button><button data-fs="m">보통</button><button data-fs="l">크게</button></div></div>
       <div class="srow"><span>화면 밝기</span><div class="segc" role="group" aria-label="화면 밝기"><button data-dark="1">어둡게</button><button data-dark="0">밝게</button></div></div>
     </section>
     </div>
@@ -1491,7 +1497,7 @@ const dkey = i => iso(dates[i]);
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 // regs: 화면에서 세는 모든 등록. 서버가 있으면 모두의 것(mine 으로 내 것 표시), 없으면 내 휴대폰 것뿐.
 let regs = sb ? [] : JSON.parse(localStorage.getItem('regs') || '[]').map(r => ({...r, route: RENAMED[r.m + '/' + r.route] || r.route, mine: true}));
-let notices = [], isAdmin = false, ntcOpen = false, ntcEdit = null, ntcLv = 'warn', wx = null;   // 공지 · 관리자인지 · 비 예보(산 id → 날짜 → [비 올 확률 %, 강수량 mm])
+let notices = [], isAdmin = false, ntcOpen = {}, ntcEdit = null, ntcLv = 'warn', wx = null;   // 공지 · 관리자인지 · 비 예보(산 id → 날짜 → [비 올 확률 %, 강수량 mm])
 let myRegs = [], dayRegs = [], myPast = [], reps = null;   // reps = 승인 기다리는 위치 제보 (관리자만, 아니면 null)                    // myPast = 날짜가 지난 내 등록 (내 정보에서 본다)
 // 시험용 예시 팀: 주소 끝에 ?demo 를 붙이면 날짜마다 가짜 팀을 지어내 화면에만 섞어 보여 준다. 같은 날짜는 늘 같은 팀이 나온다.
 const DEMO = new URLSearchParams(location.search).has('demo');
@@ -1747,8 +1753,8 @@ function render() {
   $('tabMe').toggleAttribute('aria-current', view === 'me');
   $('tabHome').toggleAttribute('aria-current', view === 'home'); $('tabFind').toggleAttribute('aria-current', view === 'find'); $('tabGo').toggleAttribute('aria-current', view === 'go');
   const dark = document.documentElement.classList.contains('dark');
-  const big = document.documentElement.classList.contains('big');
-  document.querySelectorAll('[data-big]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.big === '1') === big));
+  const hc = document.documentElement.classList, fs = hc.contains('big') ? 'l' : hc.contains('small') ? 's' : 'm';
+  document.querySelectorAll('[data-fs]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fs === fs));
   document.querySelectorAll('[data-dark]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.dark === '1') === dark));
   document.querySelector('meta[name=theme-color]').content = dark ? '#04060B' : '#C6D3DB';
 
@@ -2478,7 +2484,8 @@ document.addEventListener('click', async e => {
     cur = routesOn(sel).find(x => x.m === r.m && x.name === r.route); if (!cur) return toast('없어진 길이라 고칠 수 없어요');
     f = {people: r.people, teams: r.teams, level: r.level, start: Math.min(17, Math.max(5, r.start ?? 8)), newbie: !!r.newbie, edu: !!r.edu, confirmed: r.confirmed !== false};
     $('teamName').value = r.name || ''; editing = r; return location.hash = 'reg'; }
-  if (el = hit('[data-big]')) { const on = el.dataset.big === '1'; document.documentElement.classList.toggle('big', on); save('big', on); render(); return pop(`[data-big="${el.dataset.big}"]`); }
+  if (el = hit('[data-fs]')) { const f = el.dataset.fs, hc = document.documentElement.classList; hc.toggle('big', f === 'l'); hc.toggle('small', f === 's');
+    save('fs', f); render(); return pop(`[data-fs="${f}"]`); }
   if (el = hit('[data-dark]')) return setTheme(el.dataset.dark === '1');
   if (hit('.kakao')) { $('login').close(); document.documentElement.classList.add('auth');   // 카카오로 넘어가기 전에 화면을 살며시 감춘다
     setTimeout(() => document.documentElement.classList.remove('auth'), 4000); }
@@ -2804,9 +2811,14 @@ function ntcItem(n, x) {
 }
 function drawNtc() {
   const gone = ntcGone(), list = [...rainNotes(), ...fireNotes(), ...kmaGroup(ntcLive())].filter(n => !gone.includes(ntcKey(n))).sort(ntcSort), el = $('ntc');
-  el.hidden = !list.length; if (!list.length) return void (el.innerHTML = '');
-  el.innerHTML = (ntcOpen ? list : list.slice(0, 2)).map(n => ntcItem(n, true)).join('')
-    + (list.length > 2 ? `<button class="ntmore" id="ntMore">${ntcOpen ? '접기 ⌃' : `공지 ${list.length - 2}개 더 보기 ⌄`}</button>` : '');
+  ntcFill(el, list, true);
+}
+// 공지 칸 채우기: 다 그려 두고, 접혀 있으면(.all 없음) 첫 공지만 CSS 로 보인다. 펼친 상태는 칸마다 기억한다.
+const ntcMore = (n, open) => open ? '접기 ⌃' : `공지 ${n}개 더 보기 ⌄`;
+function ntcFill(el, list, x, extra = '') {
+  el.hidden = !list.length && !extra; el.classList.toggle('all', !!ntcOpen[el.id]);
+  el.innerHTML = list.map(n => ntcItem(n, x)).join('')
+    + (list.length > 1 ? `<button class="ntmore" data-ntmore aria-expanded="${!!ntcOpen[el.id]}">${ntcMore(list.length - 1, ntcOpen[el.id])}</button>` : '') + extra;
 }
 // 산불조심기간: 산림청이 해마다 같은 날로 정한다(봄 2/1~5/15, 가을 11/1~12/15). 고른 날이 그 안이면 알린다.
 // ponytail: 날짜를 손으로 적었다. 산림청이 기간을 늘리거나 바꾸면 여기만 고친다.
@@ -2833,8 +2845,7 @@ const KNPS = {bukhan: '북한산', dobong: '북한산', seorak: '설악산'};
 function drawNtcFor(id, r) {
   const list = [...rainNotes(r), ...fireNotes(r), ...ntcLive().filter(n => n.mountain === r.m && (!n.zone || n.zone === r.z))].sort(ntcSort), el = $(id);
   const park = id === 'dNtc' && KNPS[r.m];
-  el.hidden = !list.length && !park;
-  el.innerHTML = list.map(n => ntcItem(n, false)).join('') + (park ? `<a class="ntlink" href="https://www.knps.or.kr/front/portal/safe/acsCtrList.do?menuNo=8000340" target="_blank" rel="noopener">⛰ ${park}국립공원 탐방로 통제 정보 <span>국립공원공단 ›</span></a>` : '');
+  ntcFill(el, list, false, park ? `<a class="ntlink" href="https://www.knps.or.kr/front/portal/safe/acsCtrList.do?menuNo=8000340" target="_blank" rel="noopener">⛰ ${park}국립공원 탐방로 통제 정보 <span>국립공원공단 ›</span></a>` : '');
 }
 async function loadNotices() {
   if (!sb) return;
@@ -2941,7 +2952,9 @@ for (const id of ['ntc', 'dNtc', 'rNtc']) $(id).addEventListener('click', e => {
   const x = e.target.closest('[data-ntx]');
   if (x) { save('ntcGone', [...ntcGone(), x.dataset.ntx].slice(-60)); const it = x.closest('.nt');
     return still ? drawNtc() : it.animate([{opacity: 1}, {opacity: 0, transform: 'translateX(24px)'}], {duration: 180, easing: 'ease-in'}).onfinish = drawNtc; }
-  if (e.target.closest('#ntMore')) { ntcOpen = !ntcOpen; return drawNtc(); }
+  const mo = e.target.closest('[data-ntmore]');
+  if (mo) { const c = e.currentTarget, open = ntcOpen[c.id] = c.classList.toggle('all');
+    mo.textContent = ntcMore(c.querySelectorAll('.nt').length - 1, open); return mo.setAttribute('aria-expanded', open); }
   const it = !e.target.closest('[data-m]') && e.target.closest('[data-ntopen]');
   if (it) { it.classList.toggle('open'); it.setAttribute('aria-expanded', it.classList.contains('open')); }
 });
