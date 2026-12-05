@@ -319,6 +319,22 @@ button.route:active,a.route:active{filter:brightness(.95)}
 .crow .opt{flex:1;min-width:0;border-bottom:0}
 .cact{flex:none;min-height:40px;padding:0 12px;border-radius:99px;background:var(--bg);font-size:.83rem;font-weight:700}
 .cact.del{color:var(--full)}
+/* 길 · 날짜 채팅 */
+.chat{padding:14px 16px 16px}
+.chat .cl{max-height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.cm{display:flex;flex-direction:column;align-items:flex-start;max-width:86%}
+.cm.me{align-self:flex-end;align-items:flex-end}
+.cm small{color:var(--sub);font-size:.75rem;font-weight:600;display:flex;gap:6px;align-items:center}
+.cm small b{color:var(--ink);font-weight:800}
+.cm small i{font-style:normal;color:var(--brand);font-weight:800}
+.cm p{background:var(--bg);padding:8px 12px;border-radius:14px;margin-top:3px;white-space:pre-wrap;word-break:break-word;font-size:.95rem;line-height:1.45}
+.cm.me p{background:color-mix(in srgb,var(--brand) 16%,var(--bg))}
+.cm .ca{font-size:.72rem;color:var(--sub);font-weight:600;padding:2px 2px}
+.chat .empty{padding:22px 0}
+#cForm{display:flex;gap:8px;margin-top:12px}
+#cIn{flex:1;min-width:0;padding:11px 14px;border-radius:14px;background:var(--bg);border:0;font:inherit;font-size:1rem;color:var(--ink)}
+#cForm button{padding:0 16px;border-radius:14px;background:var(--brand);color:#fff;font-weight:800;white-space:nowrap}
+#cForm button:disabled,#cIn:disabled{opacity:.5}
 .tmore{display:block;width:100%;min-height:52px;margin-top:8px;border-radius:18px;background:var(--bg);font-weight:800;font-size:1rem;color:var(--ink);text-align:center}
 .tchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px;padding:2px 0 8px;position:sticky;top:0;background:var(--card);z-index:1}
 #sheet[open][data-key=teams]{height:82dvh}
@@ -1035,6 +1051,12 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
     <div class="sec"><h2 id="dTitle"></h2><span class="cap" id="dCap"></span></div>
     <section class="card routes" id="dTeams"></section>
 
+    <div class="sec" id="cHead" hidden><h2 id="cTitle"></h2><span class="cap" id="cCap"></span></div>
+    <section class="card chat" id="dChat" hidden>
+      <div class="cl" id="cList" aria-live="polite"></div>
+      <form id="cForm" autocomplete="off"><input id="cIn" maxlength="300" enterkeyhint="send" aria-label="채팅 글"><button>보내기</button></form>
+    </section>
+
     <div class="sec"><h2>자세히 보기</h2></div>
     <div class="acc" id="dMore"></div>
     <p class="cap note">공개된 글에서 옮긴 값이에요.</p>
@@ -1590,6 +1612,7 @@ function render() {
   if (view === 'mt') return location.replace('#find');                                  // 예전 주소로 들어온 경우
   for (const [id, v] of [['vHome', 'home'], ['vFind', 'find'], ['vGo', 'go'], ['vDetail', 'detail'], ['vReg', 'reg'], ['vMe', 'me']]) $(id).hidden = view !== v;
   $('nav').classList.toggle('off', view === 'reg' || view === 'detail');
+  if (view !== 'detail') chatClose();
   { const r = view === 'home' && [...mineAll()].sort((a, b) => a.date < b.date ? -1 : 1)[0], el = $('nextChip'); el.hidden = !r;   // 홈 아래 '다음 일정' 칩
     if (r) { const [, mo, dd] = r.date.split('-').map(Number), dt = new Date(+r.date.slice(0, 4), mo - 1, dd), name = fullOf(r.m, r.route);
       const today = r.date === iso(today0), go = `data-r="${r.m}/${r.route}" data-date="${r.date}"`;
@@ -1651,7 +1674,7 @@ function render() {
       + (list.length > 6 ? `<button class="tmore" id="teamsAll">전체 ${list.reduce((t, x) => t + x.teams, 0)}팀 시각별로 보기 ›</button>` : '')
       + (list.some(x => x.confirmed === false) && list.some(x => x.confirmed !== false) ? `<p class="okkey"><i></i>초록 테두리는 확정한 팀, 나머지는 아직 미정이에요</p>` : '')
       || `<p class="empty">${r.t ? '예시 숫자라 팀 목록은 없어요' : '아직 등록한 팀이 없어요'}</p>`;
-    renderMore(r);
+    renderMore(r); chatShow(r, day);
     $('dGo').textContent = `${day} 일정 등록하기`;
     return;
   }
@@ -1935,7 +1958,7 @@ function pickMountain(id) {
 async function load() {
   if (!sb) return render();
   const cols = '*';   // 서버 표를 바꾸기 전(start_hour 없음)에도 조회는 되게 전부 받는다
-  const row = r => ({id: r.id, date: r.climb_date, m: r.mountain, route: RENAMED[r.mountain + '/' + r.route] || r.route, people: r.people, teams: r.teams, level: OLDLV[r.level] || r.level, start: r.start_hour, newbie: !!r.newbie, edu: !!r.edu, confirmed: r.confirmed !== false, name: r.team_name, mine: r.user_id === user?.id});
+  const row = r => ({id: r.id, uid: r.user_id, date: r.climb_date, m: r.mountain, route: RENAMED[r.mountain + '/' + r.route] || r.route, people: r.people, teams: r.teams, level: OLDLV[r.level] || r.level, start: r.start_hour, newbie: !!r.newbie, edu: !!r.edu, confirmed: r.confirmed !== false, name: r.team_name, mine: r.user_id === user?.id});
   const [win, mine] = await Promise.all([
     sb.from('registrations').select(cols).gte('climb_date', dkey(0)).lte('climb_date', dkey(dates.length - 1)),
     user ? sb.from('registrations').select(cols).eq('user_id', user.id).order('climb_date', {ascending: false}) : {data: []},   // ponytail: 내 등록 전부(한도 1000줄). 그보다 많아지면 해마다 나눠 받는다
@@ -1955,6 +1978,54 @@ async function load() {
     ? (await sb.from('spot_reports').select('id,key,lat,lng,created_at').eq('approved', false).order('created_at')).data || [] : null;
   render();
 }
+// ── 길 · 날짜 채팅 ── 방 = 산/길/날짜. 글은 누구나 읽고 로그인한 사람만 쓴다 (supabase/migrate-chat.sql).
+// 새 글은 실시간으로 받는다. 차단한 사람 글은 내 화면에서 뺀다. 신고 3번이면 서버가 숨긴다.
+let chatKey = '', chatMsgs = [], chatSub = null, chatBlocks = null, chatOff = false;
+function chatClose() { if (chatSub) { sb.removeChannel(chatSub); chatSub = null; } chatKey = ''; }
+async function chatShow(r, day) {
+  const on = !!sb && !chatOff; $('cHead').hidden = $('dChat').hidden = !on; if (!on) return;
+  const date = dkey(sel), key = r.m + '/' + r.name + '/' + date;
+  $('cTitle').textContent = `${day} 채팅`;
+  const old = date < iso(new Date(today0.getTime() - 864e5));   // 어제보다 전이면 읽기만
+  $('cIn').disabled = $('cForm').querySelector('button').disabled = old;
+  $('cIn').placeholder = old ? '지난 날짜는 읽기만 돼요' : user ? '같은 날 가는 팀에게 한마디' : '카카오로 로그인하면 쓸 수 있어요';
+  if (key === chatKey) return chatDraw();
+  chatClose(); chatKey = key; chatMsgs = []; chatDraw();
+  if (user && !chatBlocks) chatBlocks = new Set(((await sb.from('chat_blocks').select('blocked')).data || []).map(x => x.blocked));
+  const {data, error} = await sb.from('chat_messages').select('id,created_at,user_id,nick,body').eq('mountain', r.m).eq('route', r.name).eq('climb_date', date).order('created_at').limit(300);
+  if (error) { if (/chat_messages/.test(error.message || '') || error.code === '42P01' || error.code === 'PGRST205') { chatOff = true; $('cHead').hidden = $('dChat').hidden = true; } return; }   // 서버에 표가 아직 없으면 칸을 숨긴다
+  if (chatKey !== key) return;
+  chatMsgs = data; chatDraw(true);
+  chatSub = sb.channel('chat-' + date + '-' + Math.random().toString(36).slice(2))
+    .on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'chat_messages', filter: 'climb_date=eq.' + date}, ({new: x}) => {
+      if (chatKey !== key || x.mountain !== r.m || x.route !== r.name || chatMsgs.some(y => y.id === x.id)) return;
+      chatMsgs.push(x); chatDraw(true); })
+    .on('postgres_changes', {event: 'DELETE', schema: 'public', table: 'chat_messages'}, ({old: x}) => {
+      if (chatMsgs.some(y => y.id === x.id)) { chatMsgs = chatMsgs.filter(y => y.id !== x.id); chatDraw(); } })
+    .subscribe();
+}
+function chatDraw(toEnd) {
+  const [m, ...rest] = chatKey.split('/'), date = rest.pop(), route = rest.join('/');
+  const going = new Set([...regs, ...dayRegs].filter(x => x.date === date && x.m === m && x.route === route).map(x => x.uid));   // 그날 이 길에 등록한 사람
+  const list = chatMsgs.filter(x => !chatBlocks?.has(x.user_id)), el = $('cList'), end = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+  $('cCap').textContent = list.length ? `${list.length}개` : '';
+  el.innerHTML = list.map(x => { const me = x.user_id === user?.id, t = new Date(x.created_at);
+    return `<div class="cm${me ? ' me' : ''}"><small>${me ? '' : `<b>${esc(x.nick || '회원')}</b>`}${going.has(x.user_id) ? '<i>오는 팀</i>' : ''}${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}</small><p>${esc(x.body)}</p>`
+      + (me || reps ? `<button class="ca" data-cdel="${x.id}">지우기</button>` : user ? `<span><button class="ca" data-crep="${x.id}">신고</button><button class="ca" data-cblk="${x.user_id}">차단</button></span>` : '') + '</div>'; }).join('')
+    || `<p class="empty">아직 글이 없어요. 같은 날 가는 팀에게 먼저 인사해 보세요</p>`;
+  if (toEnd || end) el.scrollTop = el.scrollHeight;
+}
+$('cForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!user) return toast('내 정보에서 카카오로 로그인하면 쓸 수 있어요');
+  const body = $('cIn').value.trim(); if (!body || !chatKey) return;
+  const [m, ...rest] = chatKey.split('/'), date = rest.pop(), route = rest.join('/');
+  $('cIn').value = '';
+  const {data, error} = await sb.from('chat_messages').insert({mountain: m, route, climb_date: date, body}).select('id,created_at,user_id,nick,body').single();
+  if (error) { $('cIn').value = body; return toast(/row-level security/i.test(error.message || '') ? '조금 천천히 보내 주세요 (1분에 5개까지)' : '보내지 못했어요. 잠시 뒤 다시 해 주세요'); }
+  if (!chatMsgs.some(y => y.id === data.id)) chatMsgs.push(data);
+  chatDraw(true);
+});
 // ── 달력 창 ── calY·calM = 지금 펼친 달, calMode = 'd'(날짜 판) | 'm'(달 고르기)
 let calY, calM, calMode = 'd', calPick = null;
 const calCnt = new Map();
@@ -2110,6 +2181,16 @@ function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add
 document.addEventListener('click', async e => {
   const hit = s => e.target.closest(s);
   let el;
+  if (el = hit('[data-cdel]')) { if (!confirm('이 글을 지울까요?')) return;
+    const id = +el.dataset.cdel, {error} = await sb.from('chat_messages').delete().eq('id', id);
+    if (error) return toast('지우지 못했어요'); chatMsgs = chatMsgs.filter(x => x.id !== id); return chatDraw(); }
+  if (el = hit('[data-crep]')) { if (!confirm('이 글을 신고할까요?\n신고가 3번 쌓이면 글이 숨겨져요.')) return;
+    const {error} = await sb.from('chat_reports').insert({message_id: +el.dataset.crep});
+    return toast(error ? (error.code === '23505' ? '이미 신고한 글이에요' : '신고하지 못했어요') : '신고했어요. 고마워요'); }
+  if (el = hit('[data-cblk]')) { if (!confirm('이 사람을 차단할까요?\n이 사람의 채팅 글이 내 화면에 보이지 않아요.')) return;
+    const {error} = await sb.from('chat_blocks').insert({blocked: el.dataset.cblk});
+    if (error && error.code !== '23505') return toast('차단하지 못했어요');
+    (chatBlocks ||= new Set()).add(el.dataset.cblk); toast('차단했어요'); return chatDraw(); }
   if (hit('[data-cal]')) return openCal();
   if (el = hit('[data-cm]')) { const n = +el.dataset.cm; if (calMode === 'm') calY += n; else { calM += n; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } } return drawCal(n); }
   if (hit('#calTitle')) { calMode = calMode === 'd' ? 'm' : 'd'; return drawCal(0); }
