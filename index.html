@@ -1255,7 +1255,8 @@ for (const [m, old, keep] of [['jajang', '스파이더월(자장암장)', '임�
     ['udu', '우두산 실크로드 릿지', '실크로드 릿지'], ['obong2', '태조 릿지', '태조릿지'], ['gaya', '그리움 릿지', '그리움릿지'], ['uksu', '욱수골암장(9개 길)', '욱수골암장'],
     ['mujigae', '무지개바위(16개 길)', '무지개바위(용문바위)'], ['chilbong', '칠봉산 치마바위', '치마루암장'], ['domachi', '도마치암장', '도마치계곡 암장(여름별장)'],
     ['munbok', '남벽 웅담(곰쓸개)', '웅담(곰쓸개)'], ['munbok', '동벽 보릿고개 (칸테 크랙코스)', '보릿고개(칸테 크랙)'], ['munbok', '동벽 하켄잔치(드린바위길)', '하켄잔치(드린바위길)'],
-    ['baegun2', '꿈꾸는 소나무', '꿈꾸는 소나무 릿지'], ['obong2', '오봉산(함양) 릿지', '태조릿지']]) {
+    ['baegun2', '꿈꾸는 소나무', '꿈꾸는 소나무 릿지'], ['obong2', '오봉산(함양) 릿지', '태조릿지'],
+    ['gwanak', '둘이서 하나되어', '둘이서 하나되어 암장'], ['gahak', '가학산', '가학산암장(광명동굴)'], ['gwanggyo', '광교산암장', '광교산'], ['cheonghwa', '주륵 릿지', '주륵릿지 A']]) {
   const i = ROUTES.findIndex(r => r.m === m && r.name === old), n = ROUTES.find(r => r.m === m && r.name === keep);
   RENAMED[m + '/' + old] = keep; if (i < 0 || !n) continue;
   const o = ROUTES.splice(i, 1)[0], D = window.DETAIL, dk = x => D[m + '/' + x] || D[x] || {};
@@ -1283,7 +1284,13 @@ for (const [m, old, keep] of [['jajang', '스파이더월(자장암장)', '임�
   dd('munbok', '문복산 동벽').parts = [['보릿고개(칸테 크랙)', 100, '5.10c/d', null, null, '4피치 · 칸테 크랙'], ['으라차차', 105, '5.11d', null, null, '페이스 · 최고 난이도'], ['하켄잔치(드린바위길)', 105, '5.9', null, null, '3피치']];
   dd('munbok', '남벽 산선배의 추억').note = '슬랩 · 오버행 · 찾는 사람이 적음'; dd('munbok', '동벽 으라차차').note = '페이스 · 드린바위에서 가장 어려움 · 찾는 사람이 적음';
   dd('munbok', '웅담(곰쓸개)').note = '길이는 글마다 90m · 99m' + (dd('munbok', '웅담(곰쓸개)').note ? '<br>' + dd('munbok', '웅담(곰쓸개)').note : '');
-  R('cheonghwa', '주륵 릿지').len = 67;   // 300m 는 차로 가는 거리를 잘못 옮긴 값. A길 피치 합
+  // 3차 확인(2026-12-05): 해외 사이트 값 · 다른 길 값을 복사해 둔 것
+  R('gwanggyo', '광교산').grade = '5.9~5.11d';
+  { const t = R('gwanak', '둘이서 하나되어 암장'); if (!t.links.some(l => /routefinders/.test(l[1]))) t.links.push(['루트파인더스 — 관악산 둘이서 하나 되어 암장', 'http://www.routefinders.co.kr/news/articleView.html?idxno=1817']); }
+  R('seorak', '교대길').grade = '5.12b · A0 구간'; R('seorak', '독주길').grade = 'A1';
+  dd('seorak', '교대길').parts.forEach((p, i) => p[2] ??= ['5.12b', 'A0', 'A0'][i]);
+  R('yonghwa', '장수길').len = 50; dd('yonghwa', '장수길').note = '강원대 산악회 가이드북 기준 1P 25m 5.9 · 2P 25m 5.8';
+  Object.assign(R('yonghwa', '찬란한 고독'), {grade: '5.10', len: 45}); dd('yonghwa', '찬란한 고독').note = '1피치는 장수길 1피치와 같음 · 가이드북 기준 45m';
   dd('wolchul', '시루봉암장').warn = null;   // 옆 연실봉 경고가 잘못 들어가 있었다
   dd('obong2', '태조릿지').note = '대등회 기술등반위원회 개척. 가잿골농원 주차, 1피치까지 약 40분. 3 · 4피치 오른쪽에 B 변형(5.10a · A0, 30m)이 있어 넣으면 9피치. 157m 에는 6피치 하강 23m 포함. 2024년 9명 약 7시간'; }
 
