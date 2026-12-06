@@ -66,3 +66,9 @@ create trigger push_notice after insert or update of approved on public.notices
 select cron.schedule('jari-push-remind', '0 10 * * *', $$select jari_private.push_call('remind')$$);
 
 -- 확인: select jobname, schedule from cron.job;   → jari-push-remind 가 보이면 된다
+
+-- 알림 함수(notify)는 서버 전용 역할(service_role)로 표를 읽고 쓴다. admins 처럼 권한을 좁혀 둔 표가 있어서 따로 준다.
+grant select on public.admins to service_role;
+grant select, insert, update, delete on public.push_tokens to service_role;
+grant select, update on public.registrations to service_role;
+grant select, update on public.notices to service_role;

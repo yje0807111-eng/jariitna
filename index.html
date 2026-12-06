@@ -3387,7 +3387,7 @@ function ask(title, sub, no, yes, red) { return new Promise(res => { const d = $
   $('askH').textContent = title; $('askSub').textContent = sub; $('askNo').textContent = no; $('askYes').textContent = yes; $('askNo').classList.toggle('red', !!red);
   $('askNo').onclick = () => { v = false; d.close(); }; $('askYes').onclick = () => { v = true; d.close(); }; d.onclose = () => res(v); d.showModal(); d.focus(); }); }
 // 허락된 기기면 토큰을 (새로) 받아 서버에 적는다. ask = true 일 때만 휴대폰의 허락 창을 띄운다.
-async function pushOn(ask) { if (!PUSH || !user) return false;
+async function pushOn(ask) { if (!PUSH) return false;   // 로그인 전이면 토큰만 받아 두고, 로그인하면 서버에 적는다 (pushSave)
   try { let p = (await PUSH.checkPermissions()).receive; if (p !== 'granted' && ask) p = (await PUSH.requestPermissions()).receive;
     pushOk = p === 'granted'; if (pushOk) await PUSH.register(); } catch { pushOk = false; }
   if (location.hash === '#me') render(); return pushOk; }
@@ -3406,6 +3406,11 @@ if (PUSH) {
   PUSH.addListener('registration', t => { pushTok = t.value; localStorage.setItem('pushTok', pushTok); pushSave(); });
   PUSH.addListener('pushNotificationActionPerformed', a => pushOpen(a.notification?.data));
   PUSH.addListener('pushNotificationReceived', n => toast(n.title || '새 알림이 왔어요', ['보기', () => pushOpen(n.data)]));   // 앱을 보고 있을 때는 화면 안 알림으로
+  // 처음 열 때 한 번: 인트로가 끝난 뒤 왜 필요한지 먼저 보여 주고, '알림 받기'를 누르면 휴대폰의 허락 창을 띄운다
+  if (!localStorage.getItem('pushAsked')) setTimeout(async () => { localStorage.setItem('pushAsked', 1);
+    if ((await PUSH.checkPermissions().catch(() => ({}))).receive === 'granted') return pushOn(false);
+    if (await ask('알림을 받아 볼까요?', '일정을 등록한 날에만 와요. 가기 전날 저녁 7시에 「그대로 가시나요?」 한 번, 그 산에 낙석 · 통제 공지가 뜨면 바로 알려 드려요', '나중에', '알림 받기')) pushOn(true);
+  }, 3800);
 }
 if (sb) {
   // 콜백 안에서 바로 서버를 부르면 멈출 수 있어 한 박자 뒤에 부른다.

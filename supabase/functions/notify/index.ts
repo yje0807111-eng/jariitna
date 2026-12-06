@@ -38,14 +38,23 @@ async function send(at: string, token: string, title: string, body: string, data
   const r = await fetch(`https://fcm.googleapis.com/v1/projects/${SA.project_id}/messages:send`, { method: 'POST',
     headers: { Authorization: `Bearer ${at}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ message: { token, notification: { title, body }, data, android: { priority: 'high' } } }) });
-  if (r.status === 404 || (r.status === 400 && /UNREGISTERED|not a valid FCM/.test(await r.text()))) await sb.from('push_tokens').delete().eq('token', token);
-  return r.ok;
+  if (r.ok) return true;
+  const t = await r.text(); lastErr = `${r.status} ${t.slice(0, 300)}`; console.error('fcm', lastErr);
+  if (r.status === 404 || (r.status === 400 && /UNREGISTERED|not a valid FCM/.test(t))) await sb.from('push_tokens').delete().eq('token', token);
+  return false;
 }
+let lastErr = '';   // 마지막으로 실패한 까닭 (응답에 같이 돌려준다)
+// 잠금: 비공개 테스트 동안은 관리자(admins 표)에게만 보낸다. 정식 출시 때 Secrets 에 PUSH_OPEN = 1 을 넣으면 모두에게 간다.
+const OPEN = Deno.env.get('PUSH_OPEN') === '1';
+const admins = async () => { const { data, error } = await sb.from('admins').select('user_id'); if (error) lastErr = 'admins ' + error.message;
+  return new Set((data || []).map((a) => a.user_id as string)); };
 // 사람 → 켜 둔 기기 토큰들
 async function tokensOf(users: string[], col: 'remind' | 'notice') {
+  if (!OPEN) { const ad = await admins(); users = users.filter((u) => ad.has(u)); }
   const m = new Map<string, string[]>();
   if (!users.length) return m;
-  const { data } = await sb.from('push_tokens').select('user_id,token').in('user_id', users).eq(col, true);
+  const { data, error } = await sb.from('push_tokens').select('user_id,token').in('user_id', users).eq(col, true);
+  if (error) lastErr = 'push_tokens ' + error.message;
   for (const t of data || []) m.set(t.user_id, [...(m.get(t.user_id) || []), t.token]);
   return m;
 }
@@ -95,11 +104,19 @@ async function notice() {
   return n;
 }
 
+// 시험: 관리자 기기에만 한 통. 받는 사람을 요청에서 받지 않으니 누가 불러도 다른 사람에게는 가지 않는다.
+async function test() {
+  const toks = await tokensOf([...await admins()], 'remind'), at = await googleToken();
+  let n = 0;
+  for (const ts of toks.values()) for (const t of ts) n += +(await send(at, t, '자리있나 알림 시험', '이 알림이 보이면 알림 설정이 잘 된 거예요', { kind: 'test' }));
+  return n;
+}
+
 Deno.serve(async (req) => {
   try {
     const { kind } = await req.json().catch(() => ({}));
-    const sent = kind === 'remind' ? await remind() : kind === 'notice' ? await notice() : 0;
-    return Response.json({ sent });
+    const sent = kind === 'remind' ? await remind() : kind === 'notice' ? await notice() : kind === 'test' ? await test() : 0;
+    const r = Response.json({ sent, ...(lastErr && { error: lastErr }) }); lastErr = ''; return r;
   } catch (e) {
     console.error(e);
     return Response.json({ error: String(e) }, { status: 500 });
