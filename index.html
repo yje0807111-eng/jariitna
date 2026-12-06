@@ -586,8 +586,12 @@ html.dark .myreg.sat{--dc:#7FB2FF}
 .dots{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:-2px -8px -2px 0;border-radius:50%;transition:background .15s}
 .dots:active{background:var(--dim)}
 .dots::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--sub);box-shadow:-7px 0 0 var(--sub),7px 0 0 var(--sub)}
-.mmeta{margin-top:10px;font-size:.84rem;font-weight:600;color:var(--sub);line-height:1.45}
-.mmeta b{font-weight:700;color:var(--ink)}
+.mstat{display:flex;margin:12px 0 0;padding:9px 0;border-radius:12px;background:color-mix(in srgb,var(--bg) 60%,transparent)}
+.mstat div{flex:1 1 0;min-width:max-content;padding:0 6px;text-align:center}
+.mstat div+div{border-left:1px solid var(--line)}
+.mstat dt{font-size:.7rem;font-weight:700;color:var(--sub)}
+.mstat dd{margin:3px 0 0;font-size:.88rem;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+.mstat .many dd{color:var(--brand)}
 .wxc{margin-top:4px;font-size:.82rem;font-weight:700;color:var(--rain)}
 .wxc.bad{color:var(--mid)}
 .mtags{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:8px;font-size:.8rem;font-weight:700;color:var(--brand)}
@@ -1895,7 +1899,7 @@ const mineRows = (max = Infinity, dm = false) => (lastMo = 0, [...mineAll()]).so
         ${mtArt(mt)}
         <span class="info"><strong>${fullOf(r.m, r.route)}</strong><small>${[mt.name, r.name && esc(r.name)].filter(Boolean).join(' · ')}</small></span>
       </button><button class="dots" data-more="${r.id}" aria-label="수정 · 지우기"></button></div>
-      <p class="mmeta">${r.start != null ? `<b>${clock(r.start)}</b> 출발 · ` : ''}<b>${r.people}명</b> · 선등 <b>${esc(r.level)}</b> · 그날 <b>${all}팀</b></p>
+      <dl class="mstat">${r.start != null ? `<div><dt>출발</dt><dd>${clock(r.start)}</dd></div>` : ''}<div><dt>인원</dt><dd>${r.people}명</dd></div><div><dt>선등</dt><dd>${esc(r.level)}</dd></div><div${all > 1 ? ' class="many"' : ''}><dt>그날</dt><dd>${all}팀</dd></div></dl>
       ${wxChip(r.m, r.date)}
       ${tags.length ? `<p class="mtags">${tags.map(t => `<span>${t}</span>`).join('')}</p>` : ''}
       ${tbd ? `<div class="mtbd"><span>갈지 아직 정하지 않았어요</span><button data-confirm="${r.id}">확정하기</button></div>` : ''}
