@@ -14,6 +14,10 @@
 <link rel="preload" href="img/intro.jpg" as="image">
 <link rel="preload" href="font/paperlogy-intro.woff2" as="font" type="font/woff2" crossorigin>
 <title>자리있나</title>
+<meta property="og:title" content="자리있나">
+<meta property="og:description" content="자연 암벽, 그날 몇 팀이 가는지 미리 보고 우리 팀 일정도 올려요">
+<meta property="og:image" content="https://yje0807111-eng.github.io/jariitna/icon-512.png">
+<meta property="og:type" content="website">
 <script>
 // 첫 그림부터 저장된 밝기 · 글자 크기로 그린다 (맨 아래에서 바꾸면 한 번 번쩍인다).
 // 카카오 로그인에서 돌아온 직후(?code=)에는 내 일정까지 받을 때까지 화면을 감췄다가 부드럽게 보여 준다. 4초가 지나면 그냥 보여 준다.
@@ -600,9 +604,10 @@ html:not(.dark) .myreg .mact>button:not([aria-expanded=true]){background:#fff}
 #moreDlg .srow i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--bg);font-style:normal}
 #moreDlg .srow.red{color:var(--full)}
 #moreDlg .mrow{margin-top:14px}
-#moreDlg .two{display:flex;gap:8px;margin-top:18px}
-#moreDlg .two button{flex:1;height:56px;border-radius:18px;background:var(--bg);font-weight:800}
-#moreDlg .two .red{background:var(--full);color:#fff}
+#moreDlg .two,#askDlg .two{display:flex;gap:8px;margin-top:18px}
+#moreDlg .two button,#askDlg .two button{flex:1;height:56px;border-radius:18px;background:var(--bg);font-weight:800}
+#moreDlg .two .red,#askDlg .two .red{background:var(--full);color:#fff}
+#askDlg #askYes{background:var(--brand);color:var(--on-brand)}
 .mr .info{flex:1;min-width:0}
 .mr .info strong{display:block;font-weight:800}
 .mr .info small{display:block;color:var(--sub);font-size:.83rem;font-weight:500;margin-top:2px}
@@ -1001,6 +1006,15 @@ nav button:active{background:var(--dim)}
 .toast{position:fixed;left:50%;bottom:120px;transform:translate(-50%,20px);background:var(--inv-bg);color:var(--inv-fg);padding:14px 20px;border-radius:18px;
   font-size:.83rem;font-weight:500;opacity:0;pointer-events:none;transition:.25s;width:max-content;max-width:calc(100vw - 40px);z-index:9}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+/* 단추가 달린 알림 (등록 직후 '단톡방에 알리기'): 떠 있는 동안만 눌린다 */
+.toast.act{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px}
+.toast.act.on{pointer-events:auto}
+.toast button{flex:none;min-height:44px;padding:0 14px;border-radius:99px;background:var(--brand);color:var(--on-brand);font-weight:800;white-space:nowrap}
+/* 공유 단추: 길 화면 팀 목록 아래 · 달력 요약 줄 */
+.shr{display:flex;align-items:center;justify-content:center;gap:8px}
+.shr svg{flex:none}
+.calsum .shr{flex:none;width:44px;height:44px;border-radius:50%;background:var(--card);color:var(--ink)}
+.dnote{margin:8px 4px 0;font-size:.78rem;font-weight:500;color:var(--sub);text-align:center}
 :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.6s;animation-timing-function:ease-in-out}
@@ -1151,6 +1165,13 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
     <section class="card set" id="meQuick"></section>
     </div>
 
+    <div class="blk" id="pushBlk" hidden>
+    <div class="sec"><h2>알림</h2></div>
+    <section class="card set">
+      <div class="srow"><span>전날 확인<small style="display:block;text-align:left">가기 전날 저녁 7시</small></span><div class="segc" role="group" aria-label="전날 확인 알림"><button data-push="remind" data-v="1">받기</button><button data-push="remind" data-v="0">끄기</button></div></div>
+      <div class="srow"><span>주의 공지<small style="display:block;text-align:left">등록한 산의 낙석 · 통제</small></span><div class="segc" role="group" aria-label="주의 공지 알림"><button data-push="notice" data-v="1">받기</button><button data-push="notice" data-v="0">끄기</button></div></div>
+    </section>
+    </div>
     <div class="blk">
     <div class="sec"><h2>화면</h2></div>
     <section class="card set">
@@ -1364,6 +1385,12 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
   <button class="close ntsave" id="rptSend" disabled>알리기</button>
   <p class="cap rptnote">확인한 뒤 공지로 올릴게요. 이름은 보이지 않아요.</p>
   <button class="close" onclick="this.closest('dialog').close()">닫기</button>
+</dialog>
+<dialog id="askDlg" aria-labelledby="askH" tabindex="-1">
+  <span class="grab"></span>
+  <h2 id="askH"></h2>
+  <p id="askSub"></p>
+  <div class="two"><button id="askNo"></button><button id="askYes"></button></div>
 </dialog>
 <dialog id="login" aria-labelledby="loginTitle" tabindex="-1">
   <span class="grab"></span>
@@ -1713,7 +1740,7 @@ function hol(d) {
 // 서버가 없을 때만 화면을 채우는 예시 팀 수. 서버가 붙으면 실제 등록만 센다.
 const sample = (m, i) => sb ? 0 : Math.max(0, Math.round((m.base || 3) * (isWe(dates[i]) ? 1 : .2)) + (i * 7 + m.name.length * 3) % 3 - 1);
 const teams = (m, i) => sample(m, i) + countOn('teams', i, m.id);
-const level = t => t >= 10 ? ['붐빔','b-full'] : t >= 5 ? ['보통','b-mid'] : t ? ['여유','b-ok'] : ['팀 없음','b-ok'];   // 0팀은 '비었다'가 아니라 '앱에 등록한 팀이 없다'
+const level = t => t >= 10 ? ['붐빔','b-full'] : t >= 5 ? ['보통','b-mid'] : t ? ['여유','b-ok'] : ['등록 0팀','b-ok'];   // 0팀은 '비었다'가 아니라 '앱에 등록한 팀이 없다'
 // 가까운 날은 '오늘 · 내일 · 토요일', 일주일 넘게 떨어진 날은 '12월 19일'처럼 부른다.
 const label = i => { const d = dates[i], n = fromToday(d); return n === 0 ? '오늘' : n === 1 ? '내일' : n > 1 && n < 7 ? WD[d.getDay()] + '요일' : `${d.getMonth() + 1}월 ${d.getDate()}일`; };
 const MT = new Map(MOUNTAINS.map(m => [m.id, m])), byId = id => MT.get(id);
@@ -1742,7 +1769,7 @@ const routeRow = (r, no, more) => `
     ${no ? `<span class="no">${no}</span>` : ''}
     <span class="info"><strong>${full(r)}</strong>
       <small>${knownH(r.grade, ...size(r), r.h && '약 ' + r.h + '시간', more && r.ap && '어프로치 ' + r.ap + '분')}</small>${tags(r)}</span>
-    <span class="cnt">${r.t}팀<small>${r.t ? '약 ' + r.p + '명' : '팀 없음'}</small></span>
+    <span class="cnt">${r.t}팀<small>${r.t ? '약 ' + r.p + '명' : '등록 0팀'}</small></span>
   </button>`;
 
 // ── 조건 고르기 ── 단추를 누르면 아래 창에 선택지가 뜨고, 하나 고르면 바로 닫힌다.
@@ -1921,8 +1948,8 @@ function render() {
   // 날짜: 칩 줄 대신 한 칸. 가운데를 누르면 달력이 열리고, 양옆 ‹ › 는 하루씩 옮긴다.
   const daysHtml = `<div class="dhero"><p class="dq">언제, 어디로 가세요?</p><div class="dfield"><button class="dstep" data-dstep="-1" aria-label="전날">‹</button>
     <button class="dmain" data-cal aria-label="${selInfo} ${d.getDate()}일, ${tSum}팀 예정. 누르면 달력이 열려요"><span><strong>${d.getMonth() + 1}월 ${d.getDate()}일 ${hol(d) || WD[d.getDay()] + '요일'}${fromToday(d) === 0 ? ' · 오늘' : ''}</strong>
-      <small><i class="bdot ${dayLv[sel][1]}"></i>${sc.rt || (sc.m ? byId(sc.m).name : sc.r || '전체')} ${tSum ? `${tSum}팀 예정 · ${dayLv[sel][0]}` : '팀 없음'}</small></span></button>
-    <button class="dstep" data-dstep="1" aria-label="다음 날">›</button></div><button class="dgo" data-cal>내 일정 등록하기</button></div>`;
+      <small><i class="bdot ${dayLv[sel][1]}"></i>${sc.rt || (sc.m ? byId(sc.m).name : sc.r || '전체')} ${tSum ? `앱 등록 ${tSum}팀 · ${dayLv[sel][0]}` : '아직 등록 0팀'}</small></span></button>
+    <button class="dstep" data-dstep="1" aria-label="다음 날">›</button></div><p class="dnote">앱에 올린 팀만 세요. 실제로는 더 있을 수 있어요</p><button class="dgo" data-cal>내 일정 등록하기</button></div>`;
   document.querySelectorAll('.days').forEach(el => { el.innerHTML = daysHtml; });
   const ms = MOUNTAINS.map(m => ({...m, t: teams(m, sel), p: sample(m, sel) * 4 + countOn('people', sel, m.id)}));
   const rs = routesOn(sel);
@@ -1948,11 +1975,12 @@ function render() {
     const list = regs.filter(x => x.date === dkey(sel) && x.m === r.m && x.route === r.name).sort((a, b) => (a.start ?? 99) - (b.start ?? 99));   // 일찍 출발하는 팀부터
     $('dTitle').textContent = `${day} 가는 팀`;
     { const sum = k => list.filter(k).reduce((t, x) => t + x.teams, 0), tbd = sum(x => x.confirmed === false), edu = sum(x => x.edu);
-      $('dCap').textContent = r.t ? `${r.t}팀 · 약 ${r.p}명${edu ? ` · 교육 ${edu}팀` : ''}${tbd ? ` · 미정 ${tbd}팀` : ''}` : ''; }
+      $('dCap').textContent = r.t ? `앱 등록 ${r.t}팀 · 약 ${r.p}명${edu ? ` · 교육 ${edu}팀` : ''}${tbd ? ` · 미정 ${tbd}팀` : ''}` : ''; }
     $('dTeams').innerHTML = list.slice(0, 6).map(teamRow).join('')                         // 여섯 팀까지만. 나머지는 '전체 보기' 창에서 시각별로
       + (list.length > 6 ? `<button class="tmore" id="teamsAll">전체 ${list.reduce((t, x) => t + x.teams, 0)}팀 시각별로 보기 ›</button>` : '')
       + (list.some(x => x.confirmed === false) && list.some(x => x.confirmed !== false) ? `<p class="okkey"><i></i>초록 테두리는 확정한 팀, 나머지는 아직 미정이에요</p>` : '')
       || `<p class="empty">${r.t ? '예시 숫자라 팀 목록은 없어요' : '아직 등록한 팀이 없어요'}</p>`;
+    $('dTeams').insertAdjacentHTML('beforeend', `<button class="tmore shr" id="dShare">${SHARE_SVG}이 날 현황 공유하기</button>`);
     renderMore(r); chatShow(r, day);
     $('dGo').textContent = `${day} 일정 등록하기`;
     return;
@@ -1981,6 +2009,8 @@ function render() {
       : `<p class="cap" style="padding:18px 0">알릴 때 팀 이름을 적으면 여기에 남아요</p>`;
     $('credits').innerHTML = '모두 위키미디어 공용의 사진을 잘라 썼어요.<br>' + MOUNTAINS.filter(m => PHOTO[m.id]).map(m => `${m.name}: ${PHOTO[m.id]}`).join('<br>') + '<br>북한산 숨은벽: ' + HCRED.sumeun + '<br>북한산 노적봉: ' + HCRED.nojeok + '<br>도봉산 오봉: ' + HCRED.obong;
     $('logoutGo').hidden = !user;
+    $('pushBlk').hidden = !(PUSH && user);
+    document.querySelectorAll('[data-push]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === '1') === !!(pushOk && pushPref[b.dataset.push])));
     // 위치 제보 확인 (관리자만). 지금 핀에서 얼마나 떨어졌는지 보고, 제보한 자리는 카카오맵에서 확인한다.
     drawNtcAdmin();
     $('meRep').hidden = !reps;
@@ -2033,7 +2063,7 @@ function render() {
       <button class="route" data-m="${m.id}">
         ${mtArt(m)}
         <span class="info"><strong>${m.name}</strong><small>${zs.length > 2 ? `${zs[0]} 외 ${zs.length - 1}곳` : zs.join(" · ")}</small></span>
-        <span class="cnt${cls}">${m.t ? m.t + '팀' : '<small>팀 없음</small>'}</span>
+        <span class="cnt${cls}">${m.t ? m.t + '팀' : '<small>등록 0팀</small>'}</span>
       </button>`; }).join('');
     return;
   }
@@ -2460,7 +2490,7 @@ function openCal() { if (location.hash === '#detail' && cur) csSet({r: regionOf(
 function drawCalSum() {
   const [y, mo, d] = calPick.split('-').map(Number), x = new Date(y, mo - 1, d), c = calDay(calPick);
   const sub = calPick < iso(today0) ? '지난 날' : c.t ? `${calMtName()} ${c.t}팀 예정 · ${level(c.top)[0]}` : `${calMtName()} 0팀 예정`;
-  $('calSum').innerHTML = `<span><strong>${mo}월 ${d}일 ${hol(x) || WD[x.getDay()] + '요일'}</strong><small>${sub}</small></span><button class="go" id="calGo">일정 등록하기</button>`;
+  $('calSum').innerHTML = `<span><strong>${mo}월 ${d}일 ${hol(x) || WD[x.getDay()] + '요일'}</strong><small>${sub}</small></span>${csNow().rt && calPick >= iso(today0) ? `<button class="shr" id="calShare" data-t="${c.t}" aria-label="이 날 현황 공유하기">${SHARE_SVG}</button>` : ''}<button class="go" id="calGo">일정 등록하기</button>`;
 }
 // dir: 달을 넘길 때 판이 들어오는 방향(-1 왼쪽에서, 1 오른쪽에서, 0 그냥)
 function drawCal(dir, quiet) {
@@ -2625,7 +2655,21 @@ async function delReg(id) {
 }
 
 let timer;
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => t.classList.remove('on'), 2200); }
+function toast(msg, act) { const t = $('toast'); t.textContent = msg; t.classList.toggle('act', !!act);   // act = [단추 글, 누르면 할 일]: 단추가 있으면 7초 동안 떠 있는다
+  if (act) { const b = document.createElement('button'); b.textContent = act[0]; b.onclick = () => { t.classList.remove('on'); act[1](); }; t.append(b); }
+  t.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => t.classList.remove('on'), act ? 7000 : 2200); }
+// ── 현황 공유 ── 그 길 · 그날 화면으로 바로 오는 링크(?r=산/길&d=날짜)와 한 줄 글을 휴대폰 공유 창으로 보낸다.
+// 앱(1.2.3부터)은 Share 플러그인, 브라우저는 navigator.share, 둘 다 없으면 글을 복사한다.
+const SHARE_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
+async function shareDay(m, name, day, t) {
+  const [y, mo, d] = day.split('-').map(Number), x = new Date(y, mo - 1, d);
+  const url = `${location.origin}${location.pathname}?r=${encodeURIComponent(m + '/' + name)}&d=${day}`;
+  const text = `${mo}월 ${d}일(${WD[x.getDay()]}) ${fullOf(m, name)} · ${t ? `지금 앱 등록 ${t}팀이에요` : '아직 등록한 팀이 없어요'}. 가는 팀은 자리있나에 올려 주세요`;
+  const copy = () => navigator.clipboard.writeText(text + '\n' + url).then(() => toast('글과 링크를 복사했어요. 단톡방에 붙여 넣어 주세요'), () => toast('공유하지 못했어요. 잠시 뒤 다시 눌러 주세요'));
+  try { if (CAP && window.Capacitor.isPluginAvailable('Share')) await CAP.Share.share({text, url, dialogTitle: '현황 공유'});
+    else if (navigator.share) await navigator.share({text, url}); else await copy(); }
+  catch (e) { if (e?.name !== 'AbortError' && !/cancel/i.test(e?.message || '')) await copy(); }   // 공유 창을 그냥 닫은 것은 넘어간다
+}
 
 document.addEventListener('click', async e => {
   const hit = s => e.target.closest(s);
@@ -2746,15 +2790,26 @@ document.addEventListener('click', async e => {
   if (hit('.kakao')) { const {data} = await sb.auth.signInWithOAuth({provider: 'kakao', options: {redirectTo: CAP_BROWSER ? new URL('app-auth.html', location.href).href : location.origin + location.pathname, skipBrowserRedirect: !!CAP_BROWSER,
     queryParams: {scope: 'profile_nickname profile_image'}}}); // 이메일 동의는 비즈 앱만 가능해 요청에서 뺀다
     if (CAP_BROWSER && data?.url) CAP.Browser.open({url: data.url}); return; }   // 앱: 휴대폰 브라우저에서 열어야 카카오톡 로그인을 그대로 쓴다
-  if (hit('#logoutGo')) { await sb.auth.signOut(); return toast('로그아웃했어요'); }
+  if (el = hit('[data-push]')) { const on = el.dataset.v === '1';
+    if (on && !pushOk && !(await pushOn(true))) return toast('휴대폰 설정에서 자리있나 알림을 켜 주세요');
+    pushPref[el.dataset.push] = on; save('pushPref', pushPref); pushSave(); return render(); }
+  if (hit('#logoutGo')) { if (pushTok) await sb.from('push_tokens').delete().eq('token', pushTok);   // 이 기기로는 더 보내지 않는다
+    await sb.auth.signOut(); return toast('로그아웃했어요'); }
   if (hit('#mineFold')) { mineOpen = !mineOpen; render(); if (!mineOpen) $('goMine').scrollIntoView({behavior: still ? 'auto' : 'smooth', block: 'start'}); return; }
+  if (hit('#dShare')) return shareDay(cur.m, cur.name, dkey(sel), cur.t);
+  if (el = hit('#calShare')) { const {m, rt} = csNow(); return shareDay(m, rt, calPick, +el.dataset.t); }
   if (hit('#regGo')) {
     if (busy) return;                       // 연달아 눌러도 한 번만 보낸다
     const r = {date: dkey(sel), m: cur.m, route: cur.name, ...f, name: $('teamName').value.trim()};
     busy = true; const ok = editing ? await editReg(editing, r) : await addReg(r); busy = false;
     if (!ok) return;
     keepCrew(r);                                                                    // 팀 이름으로 저장해 두고 다음 등록 때 쓴다
-    toast(editing ? '일정을 수정했어요' : `${label(sel)} ${full(cur)} 일정을 등록했어요`); editing = null;
+    location.hash = '';
+    // 알림 허락은 첫 등록을 마친 바로 뒤에 한 번만 묻는다 (이유를 먼저 보여 주고, 좋다고 하면 휴대폰의 허락 창을 띄운다)
+    if (!editing && PUSH && !localStorage.getItem('pushAsked') && !pushOk) { localStorage.setItem('pushAsked', 1);
+      if (await ask('전날 저녁에 알려 드릴까요?', '가기 전날 7시에 「그대로 가시나요?」 하고 한 번, 등록한 산에 낙석 · 통제 공지가 뜨면 바로 알려 드려요', '괜찮아요', '알림 받기')) pushOn(true); }
+    { const day = dkey(sel); toast(editing ? '일정을 수정했어요' : `${label(sel)} ${full(cur)} 일정을 등록했어요`,
+      ['단톡방에 알리기', () => shareDay(r.m, r.route, day, countOn('teams', dates.findIndex((_, k) => dkey(k) === day), r.m, r.route) || r.teams)]); } editing = null;
     return location.hash = '';
   }
   if (hit('#quickGo')) return pickMountain('');                                       // 길을 고르러 산 찾기로. 길에서 '등록'을 누르면 팀을 고른다
@@ -2764,10 +2819,10 @@ document.addEventListener('click', async e => {
   if (hit('#goQuick')) { const h = document.querySelector('#vGo .fhead'); h.classList.add('q'); return h.querySelector('input').focus(); }
   if (el = hit('[data-soon]')) toast(`'${el.dataset.soon}' 화면은 다음 단계에서 만들어요`);
 });
-for (const d of [$('login'), $('sheet'), $('cal'), $('ntcDlg'), $('rptDlg'), $('profDlg'), $('moreDlg')]) d.addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right)) e.currentTarget.close(); });   // 창 안의 단추를 누른 것은 닫는 것으로 치지 않는다
+for (const d of [$('login'), $('sheet'), $('cal'), $('ntcDlg'), $('rptDlg'), $('profDlg'), $('moreDlg'), $('askDlg')]) d.addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right)) e.currentTarget.close(); });   // 창 안의 단추를 누른 것은 닫는 것으로 치지 않는다
 // 아래에서 올라온 창 끌어내려 닫기: 위쪽 손잡이 줄을 잡고 아래로 끌 때만 창이 손가락을 따라 내려온다. (안의 내용을 끄는 것은 스크롤로만)
 // 손을 떼면 창 높이의 1/4 넘게 내렸거나 아래로 빠르게 튕긴 경우 끝까지 내려가며 닫히고, 아니면 제자리로 돌아간다.
-for (const d of [$('login'), $('sheet'), $('cal'), $('ntcDlg'), $('rptDlg'), $('profDlg'), $('moreDlg')]) {
+for (const d of [$('login'), $('sheet'), $('cal'), $('ntcDlg'), $('rptDlg'), $('profDlg'), $('moreDlg'), $('askDlg')]) {
   let y0, x0, pts, mode, eat = false;
   const set = dy => { d.style.transform = dy ? `translateY(${dy}px)` : ''; d.style.setProperty('--drag', Math.max(0, Math.min(1, dy / d.offsetHeight))); };
   d.addEventListener('touchstart', e => {
@@ -3323,15 +3378,49 @@ function setTheme(on) {
 }
 // 고른 단추가 살짝 튀어 오르며 '눌렸다'는 것을 알려 준다. 화면을 다시 그린 뒤에 부른다.
 const pop = q => { if (!still) document.querySelectorAll(q).forEach(e => e.animate([{transform: 'scale(.92)'}, {transform: 'scale(1.05)'}, {transform: 'scale(1)'}], {duration: 260, easing: 'ease-out'})); };
+// ── 앱 알림 (플레이 앱 1.2.3부터 · 브라우저에서는 없다) ── 전날 확인 · 주의 공지. 보내는 쪽은 supabase/functions/notify
+const PUSH = CAP && window.Capacitor.isPluginAvailable('PushNotifications') ? CAP.PushNotifications : null;
+let pushTok = localStorage.getItem('pushTok') || '', pushOk = false, pushPref = JSON.parse(localStorage.getItem('pushPref') || 'null') || {remind: true, notice: true};
+const pushSave = () => { if (pushTok && user) sb.from('push_tokens').upsert({user_id: user.id, token: pushTok, ...pushPref, updated_at: new Date().toISOString()}).then(() => {}); };
+// 묻는 창: 왼쪽(아니요) = false, 오른쪽(예) = true, 그냥 닫으면 null
+function ask(title, sub, no, yes, red) { return new Promise(res => { const d = $('askDlg'); let v = null;
+  $('askH').textContent = title; $('askSub').textContent = sub; $('askNo').textContent = no; $('askYes').textContent = yes; $('askNo').classList.toggle('red', !!red);
+  $('askNo').onclick = () => { v = false; d.close(); }; $('askYes').onclick = () => { v = true; d.close(); }; d.onclose = () => res(v); d.showModal(); d.focus(); }); }
+// 허락된 기기면 토큰을 (새로) 받아 서버에 적는다. ask = true 일 때만 휴대폰의 허락 창을 띄운다.
+async function pushOn(ask) { if (!PUSH || !user) return false;
+  try { let p = (await PUSH.checkPermissions()).receive; if (p !== 'granted' && ask) p = (await PUSH.requestPermissions()).receive;
+    pushOk = p === 'granted'; if (pushOk) await PUSH.register(); } catch { pushOk = false; }
+  if (location.hash === '#me') render(); return pushOk; }
+// 알림을 눌렀을 때: 그 길 · 그날 화면으로. 전날 확인이면 '그대로 가요 / 취소할게요'를 묻는다.
+async function pushOpen(d) { if (!d?.r) return;
+  const [m, ...ns] = d.r.split('/'), name = ns.join('/'), [y, mo, dd] = (d.d || '').split('-').map(Number), x = new Date(y, mo - 1, dd);
+  if (x >= today0) goDate(x);
+  for (let i = 0; sb && !user && i < 30; i++) await new Promise(r => setTimeout(r, 100));   // 앱이 꺼져 있다 켜졌으면 로그인이 돌아올 때까지 잠깐 기다린다
+  await load();
+  const r = routesOn(sel).find(v => v.m === m && v.name === name); if (!r) return;
+  cur = r; if (location.hash === '#detail') render(); else location.hash = 'detail';
+  const mine = d.kind === 'remind' && mineAll().find(v => v.date === d.d && v.m === m && v.route === name); if (!mine) return;
+  if (await ask(`${label(sel)} ${full(r)}, 그대로 가시나요?`, `지금 앱 등록 ${r.t}팀이에요. 못 가게 됐으면 취소해 주세요. 다른 팀이 보는 숫자가 정확해져요`, '취소할게요', '그대로 가요', true) === false) delReg(mine.id);
+}
+if (PUSH) {
+  PUSH.addListener('registration', t => { pushTok = t.value; localStorage.setItem('pushTok', pushTok); pushSave(); });
+  PUSH.addListener('pushNotificationActionPerformed', a => pushOpen(a.notification?.data));
+  PUSH.addListener('pushNotificationReceived', n => toast(n.title || '새 알림이 왔어요', ['보기', () => pushOpen(n.data)]));   // 앱을 보고 있을 때는 화면 안 알림으로
+}
 if (sb) {
   // 콜백 안에서 바로 서버를 부르면 멈출 수 있어 한 박자 뒤에 부른다.
   // 같은 사람의 알림(토큰 새로 받기 · 로그인 직후 두 번 오는 알림)은 다시 받지 않는다. 화면이 두 번 바뀌어 튀지 않게.
   let authUid;
   sb.auth.onAuthStateChange((_e, s) => { user = s?.user || null; if ((user?.id || '') === authUid) return; authUid = user?.id || '';
-    setTimeout(() => load().finally(() => document.documentElement.classList.remove('auth')), 0); });
+    setTimeout(() => { load().finally(() => document.documentElement.classList.remove('auth')); pushOn(false); }, 0); });
   document.addEventListener('visibilitychange', () => document.hidden || load()); // 앱으로 돌아오면 새로 받는다
   if (new URLSearchParams(location.search).get('error')) setTimeout(() => toast('카카오 로그인이 안 됐어요. 다시 눌러 주세요'), 300);
 }
+{ const q = new URLSearchParams(location.search), k = q.get('r');
+  if (k) { const [m, ...n] = k.split('/'), [y, mo, d] = (q.get('d') || '').split('-').map(Number), x = new Date(y, mo - 1, d);
+    if (x >= today0) goDate(x);
+    cur = routesOn(sel).find(r => r.m === m && r.name === n.join('/')) || null;
+    history.replaceState(null, '', location.pathname + (cur ? '#detail' : '')); } }
 render();
 </script>
 </body>

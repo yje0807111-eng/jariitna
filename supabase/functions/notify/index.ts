@@ -1,0 +1,107 @@
+// 자리있나: 앱 알림 보내기 (Supabase Edge Function 「notify」)
+// 배포: Supabase 대시보드 → Edge Functions → 새 함수 「notify」 → 이 파일을 통째로 붙여 넣기 → 「Verify JWT」 끄기.
+// 비밀 값: Edge Functions → Secrets 에 FCM_SA = Firebase 서비스 계정 키(JSON 파일 내용 통째로). 이 값은 어디에도 적지 않는다.
+// 부르는 곳: migrate-push.sql 의 예약(매일 저녁 7시 · kind=remind)과 공지 승인 트리거(kind=notice).
+//
+// 누가 불러도 괜찮게 만든다: 받을 사람 · 글은 요청이 아니라 표를 보고 정하고, '보낸 때'를 먼저 찍은 줄만 보낸다.
+// 그래서 여러 번 불러도 같은 알림은 한 번만 간다.
+// ponytail: 주소를 아는 사람이 마구 부르면 조회만 헛돈다. 문제가 되면 Vault 비밀 값을 헤더로 확인한다.
+import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
+
+const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+const SA = JSON.parse(Deno.env.get('FCM_SA') || '{}');
+
+// 한국 날짜 (오늘에서 n일 뒤) · 한국 시각의 시
+const kst = () => new Date(Date.now() + 9 * 36e5);
+const day = (n = 0) => new Date(kst().getTime() + n * 864e5).toISOString().slice(0, 10);
+const md = (d: string) => `${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일`;
+
+// 서비스 계정 키로 구글 접근 토큰 받기 (1시간짜리 · 부를 때마다 한 번)
+const b64 = (b: ArrayBuffer | string) =>
+  btoa(typeof b === 'string' ? b : String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function googleToken() {
+  const now = Math.floor(Date.now() / 1000);
+  const head = b64(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const claim = b64(JSON.stringify({ iss: SA.client_email, scope: 'https://www.googleapis.com/auth/firebase.messaging',
+    aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 }));
+  const der = Uint8Array.from(atob(SA.private_key.replace(/-----[^-]+-----|\s/g, '')), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('pkcs8', der, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+  const sig = b64(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(`${head}.${claim}`)));
+  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST',
+    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${head}.${claim}.${sig}` }) });
+  if (!r.ok) throw new Error('google token ' + r.status);
+  return (await r.json()).access_token as string;
+}
+
+// 한 기기에 보내기. 지워진 앱의 토큰(404 · UNREGISTERED)은 표에서 지운다.
+async function send(at: string, token: string, title: string, body: string, data: Record<string, string>) {
+  const r = await fetch(`https://fcm.googleapis.com/v1/projects/${SA.project_id}/messages:send`, { method: 'POST',
+    headers: { Authorization: `Bearer ${at}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: { token, notification: { title, body }, data, android: { priority: 'high' } } }) });
+  if (r.status === 404 || (r.status === 400 && /UNREGISTERED|not a valid FCM/.test(await r.text()))) await sb.from('push_tokens').delete().eq('token', token);
+  return r.ok;
+}
+// 사람 → 켜 둔 기기 토큰들
+async function tokensOf(users: string[], col: 'remind' | 'notice') {
+  const m = new Map<string, string[]>();
+  if (!users.length) return m;
+  const { data } = await sb.from('push_tokens').select('user_id,token').in('user_id', users).eq(col, true);
+  for (const t of data || []) m.set(t.user_id, [...(m.get(t.user_id) || []), t.token]);
+  return m;
+}
+
+// ① 전날 확인: 내일 등록한 사람에게. 저녁 7~8시에만 (그 밖의 시각에 불리면 아무것도 안 한다)
+async function remind() {
+  const h = kst().getUTCHours();
+  if (h < 19 || h > 20) return 0;
+  const d = day(1);
+  const { data: mine } = await sb.from('registrations').update({ reminded_at: new Date().toISOString() })
+    .eq('climb_date', d).is('reminded_at', null).select('user_id,mountain,route');
+  if (!mine?.length) return 0;
+  const { data: all } = await sb.from('registrations').select('mountain,route,teams').eq('climb_date', d);
+  const cnt = new Map<string, number>();
+  for (const r of all || []) cnt.set(r.mountain + '/' + r.route, (cnt.get(r.mountain + '/' + r.route) || 0) + r.teams);
+  const by = new Map<string, typeof mine>();
+  for (const r of mine) by.set(r.user_id, [...(by.get(r.user_id) || []), r]);
+  const toks = await tokensOf([...by.keys()], 'remind'), at = await googleToken();
+  let n = 0;
+  for (const [u, rs] of by) {
+    const r = rs[0], k = r.mountain + '/' + r.route;
+    const body = `${r.route}${rs.length > 1 ? ` 외 ${rs.length - 1}곳` : ''} · 지금 앱 등록 ${cnt.get(k) || 0}팀`;
+    for (const t of toks.get(u) || []) n += +(await send(at, t, '내일 등반, 그대로 가시나요?', body, { kind: 'remind', r: k, d }));
+  }
+  return n;
+}
+
+// ② 주의 공지: 사람이 쓴 긴급 · 주의 공지가 승인되면, 그 산에 오늘부터 공지가 끝나는 날까지 등록한 사람에게
+// ponytail: 구역(인수봉 등)은 화면 쪽 자료라 서버가 모른다 → 그 산에 등록한 사람 모두에게 보낸다. 산마다 사람이 많아지면 길 → 구역 표를 서버에 둔다.
+async function notice() {
+  const t = day();
+  const { data: ns } = await sb.from('notices').update({ pushed_at: new Date().toISOString() })
+    .eq('approved', true).is('pushed_at', null).is('source', null).not('mountain', 'is', null).in('level', ['urgent', 'warn']).gte('ends', t).select('*');
+  if (!ns?.length) return 0;
+  const at = await googleToken();
+  let n = 0;
+  for (const x of ns) {
+    const { data: rs } = await sb.from('registrations').select('user_id,route,climb_date').eq('mountain', x.mountain).gte('climb_date', t).lte('climb_date', x.ends).order('climb_date');
+    const first = new Map<string, { route: string; climb_date: string }>();
+    for (const r of rs || []) if (!first.has(r.user_id)) first.set(r.user_id, r);          // 가장 가까운 등록 하나
+    const toks = await tokensOf([...first.keys()], 'notice');
+    const title = `${x.zone ? x.zone + ' ' : ''}${x.level === 'urgent' ? '긴급' : '주의'}: ${x.title}`;
+    for (const [u, r] of first)
+      for (const tk of toks.get(u) || [])
+        n += +(await send(at, tk, title, `${md(r.climb_date)} 등록하신 ${r.route} 쪽 공지예요. 눌러서 확인하세요`, { kind: 'notice', r: x.mountain + '/' + r.route, d: r.climb_date }));
+  }
+  return n;
+}
+
+Deno.serve(async (req) => {
+  try {
+    const { kind } = await req.json().catch(() => ({}));
+    const sent = kind === 'remind' ? await remind() : kind === 'notice' ? await notice() : 0;
+    return Response.json({ sent });
+  } catch (e) {
+    console.error(e);
+    return Response.json({ error: String(e) }, { status: 500 });
+  }
+});
