@@ -804,8 +804,6 @@ dialog p{color:var(--sub);margin-top:6px;font-weight:500}
 .prof .pfx{flex:1;min-width:0}
 .prof .pfx strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pfav{position:relative;flex:none;border-radius:50%}
-.pfav>i{position:absolute;right:-2px;bottom:-2px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--card);box-shadow:0 0 0 2px var(--card),0 1px 4px rgba(0,0,0,.3)}
-.pfav>i .ic{width:16px;height:16px;vertical-align:0}
 .pfedit{flex:none;min-height:40px;padding:0 14px;border-radius:12px;background:var(--bg);font-size:.85rem;font-weight:800;color:var(--ink)}
 html:not(.dark) .pfedit{background:#fff}
 .avatar.big{width:76px;height:76px;font-size:1.8rem}
@@ -1993,7 +1991,7 @@ function render() {
   if (view === 'me') {
     const nick = myNick();
     $('meProf').innerHTML = user
-      ? `${profOff ? avatarEl(myProf?.avatar || 0, nick, 'avatar') : `<button class="pfav" id="profOpen2" aria-label="프로필 바꾸기">${avatarEl(myProf?.avatar || 0, nick, 'avatar')}<i><img class="ic" src="img/ic/edit.webp" alt=""></i></button>`}<div class="pfx"><strong>${esc(nick)}</strong><small>${myProf ? '채팅 · 쪽지에 이 이름과 그림으로 보여요' : profOff ? '카카오로 로그인했어요' : '지금은 카카오 이름이 그대로 보여요'}</small></div>${profOff ? '' : `<button class="pfedit" id="profOpen">${myProf ? '바꾸기' : '프로필 만들기'}</button>`}`
+      ? `${profOff ? avatarEl(myProf?.avatar || 0, nick, 'avatar') : `<button class="pfav" id="profOpen2" aria-label="프로필 바꾸기">${avatarEl(myProf?.avatar || 0, nick, 'avatar')}</button>`}<div class="pfx"><strong>${esc(nick)}</strong><small>${myProf ? '채팅 · 쪽지에 이 이름과 그림으로 보여요' : profOff ? '카카오로 로그인했어요' : '지금은 카카오 이름이 그대로 보여요'}</small></div>${profOff ? '' : `<button class="pfedit" id="profOpen">${myProf ? '바꾸기' : '프로필 만들기'}</button>`}`
       : sb ? `<div style="flex:1 1 100%"><strong>로그인하면 가는 날을 알릴 수 있어요</strong><small>카카오로 한 번만 로그인하면 돼요</small></div><button class="kakao">카카오로 시작하기</button>`
       : `<div><strong>이 휴대폰에만 저장돼요</strong><small>아직 서버에 연결하지 않았어요</small></div>`;
     const n = mineAll().length;
