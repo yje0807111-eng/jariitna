@@ -1767,7 +1767,7 @@ const MT = new Map(MOUNTAINS.map(m => [m.id, m])), byId = id => MT.get(id);
 let mode = localStorage.getItem('mode') === 'a' && window.GYMS?.length ? 'a' : 'n';
 const artOn = () => mode === 'a', inMode = x => !!(x.art || x.gym) === artOn(), MTS = () => MOUNTAINS.filter(inMode);
 const setMode = v => { if (v === mode) return; mode = v; localStorage.setItem('mode', v); for (const k in F) F[k] = []; fq = ''; if ($('fq')) $('fq').value = ''; cs = null; };
-const gymIO = g => g.indoor === 'both' ? '실내 · 야외' : g.indoor ? '실내' : '야외';
+const gymIO = g => g.indoor == null ? '' : g.indoor === 'both' ? '실내 · 야외' : g.indoor ? '실내' : '야외';   // 모르면 안 적는다
 const gymBits = r => [r.mt?.area || byId(r.m).area, gymIO(r.gym), r.gym.h && `높이 ${r.gym.h}m`];
 const known = (...a) => a.filter(Boolean).join(' · ') || '루트 정보 확인 중';
 const knownH = (...a) => a.filter(Boolean).map(x => `<span class="nb">${x}</span>`).join(' · ') || '루트 정보 확인 중';
