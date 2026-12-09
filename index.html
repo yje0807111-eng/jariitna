@@ -1269,7 +1269,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
   <main id="vDetail" hidden style="padding-bottom:20px">
     <header class="sub stick">
       <button class="back" onclick="history.back()">‹ 뒤로</button>
-      <h1>루트 정보</h1>
+      <h1 id="dH">루트 정보</h1>
       <button class="ntpill" id="dPill" aria-controls="dNtc" aria-expanded="false" hidden></button>
       <div class="ntc" id="dNtc" data-pill="dPill" hidden></div>
     </header>
@@ -1992,6 +1992,7 @@ function render() {
     $('dArt').style.background = hero ? `url(img/${hero}-hero.jpg) center/cover` : `linear-gradient(180deg,${r.mt.c[1]},var(--card))`;
     $('dArt').innerHTML = hero ? '' : `<svg viewBox="0 0 300 132" preserveAspectRatio="none"><path d="${r.mt.path}" fill="${r.mt.c[0]}" opacity=".85"/></svg>`;
     $('dCredit').hidden = !hero; $('dCredit').textContent = hero ? `사진: ${HCRED[hero] || PHOTO[r.m]} · 위키미디어 공용` : '';
+    $('dH').textContent = r.gym ? '암장 정보' : '루트 정보';
     $('dName').textContent = r.gym ? r.mt.name : r.name;
     $('dMeta').textContent = r.gym ? known(r.mt.area, gymIO(r.gym), '인공 리드') : known(r.mt.name, r.z, r.ap && `어프로치 ${r.ap}분`);
     $('dInfo').innerHTML = (r.gym ? [['벽 높이', r.gym.h && r.gym.h + 'm'], ['종목', r.gym.kinds], ['이용료', r.gym.fee && r.gym.fee.length <= 12 ? r.gym.fee : '']] : [['난이도', r.grade], [r.n ? '길' : '길이', size(r).filter(Boolean).join(' · ')], ['소요 시간', r.h && `약 ${r.h}시간`]])
