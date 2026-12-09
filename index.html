@@ -1200,7 +1200,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
     <div class="blk">
     <div class="sec"><h2>정보</h2></div>
     <section class="card set">
-      <details><summary class="srow"><span>사진 출처</span><b></b></summary><p class="cap" id="credits" style="padding:0 0 16px;line-height:1.7"></p></details>
+      <details><summary class="srow"><span>사진 · 자료 출처</span><b></b></summary><p class="cap" id="credits" style="padding:0 0 16px;line-height:1.7"></p></details>
       <div class="srow"><span>루트 자료</span><small>공개 자료 · 등반 전 확인</small></div>
       <a class="srow" href="privacy.html" style="color:inherit;text-decoration:none"><span>개인정보처리방침</span><small>보기 ›</small></a>
     </section>
@@ -2039,7 +2039,8 @@ function render() {
     $('meQuick').innerHTML = crews.length
       ? crews.map((c, i) => `<div class="srow"><span><strong>${esc(c.name)}</strong><small style="text-align:left">${crewLine(c)}</small></span><button class="del" data-crewdel="${i}">지우기</button></div>`).join('')
       : `<p class="cap" style="padding:18px 0">알릴 때 팀 이름을 적으면 여기에 남아요</p>`;
-    $('credits').innerHTML = '모두 위키미디어 공용의 사진을 잘라 썼어요.<br>' + MOUNTAINS.filter(m => PHOTO[m.id]).map(m => `${m.name}: ${PHOTO[m.id]}`).join('<br>') + '<br>북한산 숨은벽: ' + HCRED.sumeun + '<br>북한산 노적봉: ' + HCRED.nojeok + '<br>도봉산 오봉: ' + HCRED.obong;
+    $('credits').innerHTML = '모두 위키미디어 공용의 사진을 잘라 썼어요.<br>' + MOUNTAINS.filter(m => PHOTO[m.id]).map(m => `${m.name}: ${PHOTO[m.id]}`).join('<br>') + '<br>북한산 숨은벽: ' + HCRED.sumeun + '<br>북한산 노적봉: ' + HCRED.nojeok + '<br>도봉산 오봉: ' + HCRED.obong
+      + (window.GYMS?.length ? '<br><br>인공 암장의 높이 · 요금 일부는 전국 인공암벽 목록(haebyeok.app · heenoaerock.kr, CC BY-NC 4.0)과 맞춰 보았어요.' : '');
     $('logoutGo').hidden = !user;
     $('pushBlk').hidden = !(PUSH && user);
     document.querySelectorAll('[data-push]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === '1') === !!(pushOk && pushPref[b.dataset.push])));
