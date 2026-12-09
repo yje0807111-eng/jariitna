@@ -803,6 +803,7 @@ dialog p{color:var(--sub);margin-top:6px;font-weight:500}
 .mtab button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -2.5px 0 var(--brand)}
 .hhead .mtab{margin-left:-2px}.fhead header .mtab{margin-left:2px;transition:opacity .2s}
 .fhead.q .mtab{opacity:0;pointer-events:none}
+.goff{color:var(--mid);font-weight:800}
 .ball.gymb{background:radial-gradient(circle at 28% 30%,#E0703A 0 9%,transparent 10%),radial-gradient(circle at 68% 22%,#4F86C6 0 7%,transparent 8%),radial-gradient(circle at 50% 55%,#E7B93C 0 10%,transparent 11%),radial-gradient(circle at 24% 74%,#5FA777 0 7%,transparent 8%),radial-gradient(circle at 76% 72%,#D85C7A 0 8%,transparent 9%),linear-gradient(160deg,#5A6670,#2F383F)}
 .prof{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .prof strong{display:block;font-size:1.11rem;font-weight:800}
@@ -1768,11 +1769,11 @@ let mode = localStorage.getItem('mode') === 'a' && window.GYMS?.length ? 'a' : '
 const artOn = () => mode === 'a', inMode = x => !!(x.art || x.gym) === artOn(), MTS = () => MOUNTAINS.filter(inMode);
 const setMode = v => { if (v === mode) return; mode = v; localStorage.setItem('mode', v); for (const k in F) F[k] = []; fq = ''; if ($('fq')) $('fq').value = ''; cs = null; };
 const gymIO = g => g.indoor == null ? '' : g.indoor === 'both' ? '실내 · 야외' : g.indoor ? '실내' : '야외';   // 모르면 안 적는다
-const gymBits = r => [r.mt?.area || byId(r.m).area, gymIO(r.gym), r.gym.h && `높이 ${r.gym.h}m`];
+const gymBits = r => [r.gym.off && `<b class="goff">${r.gym.off}</b>`, r.mt?.area || byId(r.m).area, gymIO(r.gym), r.gym.h && `높이 ${r.gym.h}m`];
 const known = (...a) => a.filter(Boolean).join(' · ') || '루트 정보 확인 중';
 const knownH = (...a) => a.filter(Boolean).map(x => `<span class="nb">${x}</span>`).join(' · ') || '루트 정보 확인 중';
 const size = r => r.n ? [`길 ${r.n}개`, r.len && `최고 ${r.len}m`] : [r.pitch && r.pitch + '피치', r.len && r.len + 'm'];   // n = 그 벽에 묶인 단피치 길 수
-const brief = r => r.gym ? known(...gymBits(r)) : known(r.grade, ...size(r), r.h && '약 ' + r.h + '시간');
+const brief = r => r.gym ? known(r.gym.off, ...gymBits(r).slice(1)) : known(r.grade, ...size(r), r.h && '약 ' + r.h + '시간');
 // 값이 없는 루트는 어느 정렬에서든 뒤로 보낸다.
 const by = (get, dir = 1) => (a, b) => (get(a) == null) - (get(b) == null) || (get(a) - get(b)) * dir || 0;
 const gradeNum = g => { if (!g) return null; const m = /5\.(\d+)([a-d])?/.exec(g); if (!m) return null; return +m[1] + (m[2] ? (m[2].charCodeAt(0) - 96) / 5 : 0); }; // 5.10a < 5.10b < 5.11a
@@ -1994,7 +1995,7 @@ function render() {
     $('dCredit').hidden = !hero; $('dCredit').textContent = hero ? `사진: ${HCRED[hero] || PHOTO[r.m]} · 위키미디어 공용` : '';
     $('dH').textContent = r.gym ? '암장 정보' : '루트 정보';
     $('dName').textContent = r.gym ? r.mt.name : r.name;
-    $('dMeta').textContent = r.gym ? known(r.mt.area, gymIO(r.gym), '인공 리드') : known(r.mt.name, r.z, r.ap && `어프로치 ${r.ap}분`);
+    $('dMeta').textContent = r.gym ? known(r.gym.off, r.mt.area, gymIO(r.gym), '인공 리드') : known(r.mt.name, r.z, r.ap && `어프로치 ${r.ap}분`);
     $('dInfo').innerHTML = (r.gym ? [['벽 높이', r.gym.h && r.gym.h + 'm'], ['종목', r.gym.kinds], ['이용료', r.gym.fee && r.gym.fee.length <= 12 ? r.gym.fee : '']] : [['난이도', r.grade], [r.n ? '길' : '길이', size(r).filter(Boolean).join(' · ')], ['소요 시간', r.h && `약 ${r.h}시간`]])
       .filter(([, v]) => v).map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('');
     $('dInfo').hidden = !$('dInfo').innerHTML;
@@ -2095,7 +2096,7 @@ function render() {
     $('mlist').innerHTML = [...ms].sort((a, b) => b.t - a.t || (RN.get(b.id) >= 10) - (RN.get(a.id) >= 10) || a.km - b.km).slice(0, 8)   /* 팀 많은 순 → 길이 열 개 넘는 산 먼저 → 가까운 순 */.map(m => { const cls = m.t >= 10 ? ' hf' : m.t >= 5 ? ' hm' : '', zs = zonesOf(m.id); return `
       <button class="route" ${m.art ? `data-r="${m.id}/리드벽"` : `data-m="${m.id}"`}>
         ${mtArt(m)}
-        <span class="info"><strong>${m.name}</strong><small>${m.art ? known(m.area, gymIO(routeOf(m.id, '리드벽').gym)) : zs.length > 2 ? `${zs[0]} 외 ${zs.length - 1}곳` : zs.join(" · ")}</small></span>
+        <span class="info"><strong>${m.name}</strong><small>${m.art ? known(routeOf(m.id, '리드벽').gym.off, m.area, gymIO(routeOf(m.id, '리드벽').gym)) : zs.length > 2 ? `${zs[0]} 외 ${zs.length - 1}곳` : zs.join(" · ")}</small></span>
         <span class="cnt${cls}">${m.t ? m.t + '팀' : '<small>등록 0팀</small>'}</span>
       </button>`; }).join('');
     return;
@@ -2227,7 +2228,7 @@ function renderMore(r) {
   const link = ([k, u, note]) => `<a class="lnk" href="${u}" target="_blank" rel="noopener"><span><strong>${k}</strong>${note ? `<small>${note}</small>` : ''}</span></a>`;
   // 칸 아래에 붙는 곁가지 링크(출처 · 지도 · 더 찾기)는 작은 글씨 한 줄로. 참고 글 칸의 본문 링크만 큰 줄(link)로 둔다.
   const mini = (label, arr) => `<p class="srcs"><b>${label}</b>${arr.map(([k, u]) => `<a href="${u}" target="_blank" rel="noopener">${k}</a>`).join('')}</p>`;
-  if (r.gym) { const g = r.gym, ll = window.GEO?.m?.[r.m], rows = [['운영 시간', g.hours], ['이용료', g.fee], ['벽', [g.h && `높이 ${g.h}m`, g.w && `너비 ${g.w}m`, g.lanes].filter(Boolean).join(' · ')], ['준비 · 규칙', g.needs], ['운영 · 문의', [g.op, g.tel].filter(Boolean).join(' · ')]].filter(([, v]) => v);
+  if (r.gym) { const g = r.gym, ll = window.GEO?.m?.[r.m], rows = [['지금 상태', g.off], ['운영 시간', g.hours], ['이용료', g.fee], ['벽', [g.h && `높이 ${g.h}m`, g.w && `너비 ${g.w}m`, g.lanes].filter(Boolean).join(' · ')], ['준비 · 규칙', g.needs], ['운영 · 문의', [g.op, g.tel].filter(Boolean).join(' · ')]].filter(([, v]) => v);
     box.innerHTML = sect('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>', '이용 안내', g.hours || g.fee || '가기 전에 꼭 확인', (rows.length ? dl(rows) : '<p class="cap">아직 찾은 안내가 없어요.</p>') + '<p class="cap" style="margin-top:10px">운영 시간 · 요금 · 휴장은 바뀔 수 있어요. 가기 전에 운영하는 곳에 꼭 확인하세요.</p>')
       + sect('<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>', '가는 길', g.addr || r.mt.area, (g.addr ? `<p style="font-weight:500;margin-bottom:12px">${g.addr}</p>` : '') + (g.approx ? '<p class="cap" style="margin-bottom:12px;color:var(--mid)">지도 핀은 대략적인 자리예요</p>' : '')
         + `<a class="origbtn" href="${ll && !g.approx ? `https://map.kakao.com/link/map/${encodeURIComponent(g.name)},${ll[0]},${ll[1]}` : `https://map.kakao.com/link/search/${encodeURIComponent(g.name)}`}" target="_blank" rel="noopener">카카오맵에서 보기 ↗</a>`)
