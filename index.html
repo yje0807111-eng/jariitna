@@ -1914,9 +1914,10 @@ const genKind = m => GENK[m.id] || (/해벽|해양대/.test(m.name) ? 'sea'
   : ROUTES.some(r => r.m === m.id) && ROUTES.filter(r => r.m === m.id).every(r => kindOf(r) === '릿지') ? 'ridge'
   : /암장|바위|암$|도약대|병풍|해골/.test(m.name) ? 'crag' : 'mt');
 const genImg = m => `img/gen-${genKind(m)}${[...m.id].reduce((a, c) => (a * 41 + c.charCodeAt(0)) % 9973, 7) % 3 + 1}.jpg`;
-// 인공 암장 그림: 실내 · 야외 그림 3장씩 중 하나 (우리가 만든 그림이다. 실제 암장 사진이 아님)
+// 인공 암장 기본 그림: 실내 · 야외 그림 3장씩 중 하나 (암장별 그림이 없을 때)
 const gymImg = m => `img/gen-gym${window.GYMS.find(g => g.id === m.id)?.indoor === true ? 'in' : 'out'}${[...m.id].reduce((a, c) => (a * 41 + c.charCodeAt(0)) % 9973, 7) % 3 + 1}.jpg`;
-const mtArt = m => m.art ? `<span class="ball" style="background-image:url(${gymImg(m)})"></span>` : `<span class="ball" style="background-image:url(${PHOTO[m.id] ? `img/${m.id}-icon.jpg` : genImg(m)})"></span>`;
+// 암장별 그림(img/gym/<id>.jpg, 실제 사진을 바탕으로 새로 그린 것)이 없으면 뒤의 기본 그림이 보인다
+const mtArt = m => m.art ? `<span class="ball" style="background-image:url(img/gym/${m.id}.jpg),url(${gymImg(m)})"></span>` : `<span class="ball" style="background-image:url(${PHOTO[m.id] ? `img/${m.id}-icon.jpg` : genImg(m)})"></span>`;
 // 내 등록 줄들 (홈과 내 정보에서 함께 쓴다). 날짜 순.
 let lastMo = 0;
 const mineRows = (max = Infinity, dm = false) => (lastMo = 0, [...mineAll()]).sort((a, b) => a.date < b.date ? -1 : 1).slice(0, max).map(r => { const [y, mo, dd] = r.date.split('-').map(Number), dt = new Date(y, mo - 1, dd);
