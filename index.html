@@ -799,8 +799,18 @@ dialog p{color:var(--sub);margin-top:6px;font-weight:500}
 .pg{font-size:1.44rem;font-weight:800;letter-spacing:-.04em;padding:6px 0 4px}
 /* 자연 | 인공: 제목 바로 오른쪽 글자 탭. 고른 쪽에 주황 밑줄 */
 .mtab{display:flex;align-items:baseline;gap:12px;flex:none;margin-right:auto;padding-left:12px;border-left:1.5px solid var(--line)}
-.mtab button{min-height:36px;padding:0 1px;font-size:.94rem;font-weight:800;color:var(--ph);background:none;box-shadow:inset 0 -2px 0 transparent;transition:color .2s,box-shadow .2s}
-.mtab button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -2.5px 0 var(--brand)}
+.mtab button{position:relative;min-height:36px;padding:0 1px;font-size:.94rem;font-weight:800;color:var(--ph);background:none;transition:color .25s}
+.mtab button[aria-pressed=true]{color:var(--ink)}
+/* 밑줄은 옆 탭 쪽에서 자라나고 그쪽으로 줄어든다: 한 줄이 옆으로 건너가는 것처럼 보인다 */
+.mtab button::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:2.5px;border-radius:2px;background:var(--brand);transform:scaleX(0);transform-origin:right;transition:transform .3s cubic-bezier(.3,.7,.2,1)}
+.mtab button:last-child::after{transform-origin:left}
+.mtab button[aria-pressed=true]::after{transform:scaleX(1)}
+/* 자연 ↔ 인공: 제목 줄은 그대로 두고 아래 내용만 고른 쪽에서 밀려 들어온다 (인공 = 오른쪽에서, 자연 = 왼쪽에서). 칸마다 조금씩 늦게 */
+main.mode-r>*:not(header):not(.fhead),main.mode-r .fhead>*:not(header){animation:in-r .34s cubic-bezier(.2,.7,.2,1) backwards}
+main.mode-l>*:not(header):not(.fhead),main.mode-l .fhead>*:not(header){animation:in-l .34s cubic-bezier(.2,.7,.2,1) backwards}
+main[class*=mode-]>*:nth-child(3){animation-delay:.04s}main[class*=mode-]>*:nth-child(4){animation-delay:.08s}main[class*=mode-]>*:nth-child(n+5){animation-delay:.12s}
+main[class*=mode-] .pg,main[class*=mode-] #mlistH{animation:fade .3s ease-out}
+@media (prefers-reduced-motion:reduce){main[class*=mode-] *{animation:none!important}.mtab button::after{transition:none}}
 .hhead .mtab{margin-left:-2px}.fhead header .mtab{margin-left:2px;transition:opacity .2s}
 .fhead.q .mtab{opacity:0;pointer-events:none}
 .goff{color:var(--mid);font-weight:800}
@@ -2798,7 +2808,10 @@ document.addEventListener('click', async e => {
   if (el = hit('.sbtn')) { const h = el.closest('.fhead'); h.classList.add('q'); return h.querySelector('input').focus(); }
   if (el = hit('.scancel')) { const h = el.closest('.fhead'), i = h.querySelector('input'); h.classList.remove('q'); i.blur(); i.value = ''; return i.dispatchEvent(new Event('input')); }
   if (el = hit('[data-go]')) { const [m, ...n] = el.dataset.go.split('/'); return startReg(m, n.join('/')); }
-  if (el = hit('[data-mode]')) { setMode(el.dataset.mode); return render(); }
+  if (el = hit('[data-mode]')) { if (el.dataset.mode === mode) return; setMode(el.dataset.mode); render();
+    const m = el.closest('main'), c = mode === 'a' ? 'mode-r' : 'mode-l';   // 내용이 고른 쪽에서 밀려 들어온다
+    m.classList.remove('in-tab', 'in-back', 'in-fwd', 'mode-r', 'mode-l'); void m.offsetWidth; m.classList.add(c);
+    clearTimeout(m._mt); m._mt = setTimeout(() => m.classList.remove(c), 600); return; }
   if (el = hit('[data-m]')) return el.dataset.m ? pickMountain(el.dataset.m) : (location.hash = 'find');
   if (el = hit('[data-r]')) { const [m, name] = el.dataset.r.split('/');
     if (el.dataset.date) { const [y, mo, d] = el.dataset.date.split('-').map(Number); goDate(new Date(y, mo - 1, d)); }   // 내 등록에서 왔으면 그날로 맞춘다
