@@ -842,6 +842,9 @@ html:not(.dark) .pfedit{background:#fff}
 .pfgrid button:active{transform:scale(.92)}
 .pfgrid .av{width:100%;height:100%;font-size:1.2rem}
 .pfgrid button[aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--brand)}
+.pfgrid button.lk{position:relative}
+.pfgrid button.lk .av{filter:grayscale(1) brightness(.55);opacity:.55}
+.pfgrid .lki{position:absolute;width:38%;height:38%;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 @media (display-mode: standalone),(display-mode: fullscreen){#instBlk{display:none}}
 html.native #instBlk{display:none}   /* 앱(설치한 앱 · 플레이 스토어 앱)으로 열면 설치 안내는 필요 없다 */
 .pfwhy{min-height:1.2em;margin-top:6px;padding-left:92px;font-size:.8rem;font-weight:700;color:var(--full)}
@@ -871,6 +874,21 @@ button.srow{width:100%;text-align:left}
 .logc .lnum{display:flex;gap:6px;margin-bottom:12px}
 .logc .lnum div{flex:1;background:var(--bg);border-radius:14px;padding:9px 0 8px;text-align:center;font-size:.72rem;color:var(--sub);font-weight:700}
 .logc .lnum b{display:block;font-size:1.2rem;color:var(--ink);font-weight:800;line-height:1.3;font-variant-numeric:tabular-nums}
+.logc .lseg{display:flex;gap:2px;width:max-content;margin:0 auto 10px;padding:3px;border-radius:99px;background:var(--bg)}
+.logc .lseg button{min-height:32px;padding:0 16px;border-radius:99px;font-size:.78rem;font-weight:800;color:var(--sub);transition:background .2s,color .2s}
+.logc .lseg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+/* 연간: 12달을 3칸씩. 다녀온 날은 작은 그림 칸 */
+.logc .lgrid.lyear{grid-template-columns:repeat(3,1fr);gap:14px 10px}
+.logc .lym{display:flex;flex-direction:column;gap:5px;text-align:left;padding:4px;margin:-4px;border-radius:10px;transition:transform .15s,background .15s}
+.logc .lym:active{transform:scale(.95);background:var(--bg)}
+.logc .lym>span:first-child{display:flex;justify-content:space-between;font-size:.72rem;font-weight:800;color:var(--sub)}
+.logc .lym.now>span:first-child{color:var(--ink)}
+.logc .lym b{color:var(--brand);font-weight:800}
+.logc .lmini{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.logc .lyear .lmini i{aspect-ratio:1;border-radius:2.5px;padding:0}
+.logc .lmini .no{background:var(--line);opacity:.5}
+.logc .lmini .todo{box-shadow:inset 0 0 0 1px var(--brand)}
+.logc .lmini .went{background:var(--brand) center/cover}
 .logc .lhead{display:flex;align-items:center;justify-content:space-between;font-weight:800;margin:0 -4px 4px}
 .logc .lhead button{width:40px;height:40px;border-radius:12px;font-size:1.2rem;transition:transform .15s}
 .logc .lhead button:active{transform:scale(.85)}
@@ -929,6 +947,9 @@ button.srow{width:100%;text-align:left}
 @keyframes lbig{0%{transform:scale(.4) rotateY(180deg);opacity:0}100%{transform:none;opacity:1}}
 #bdDlg h2{margin-bottom:4px}
 #bdDlg .lbar{height:8px;margin:14px 8px 4px}
+#bdDlg .bdav{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 0;font-size:.82rem;font-weight:700;color:var(--sub)}
+#bdDlg .bdav .av{width:40px;height:40px;flex:none}
+#bdDlg .bdav.lk .av{filter:grayscale(1) brightness(.6);opacity:.6}
 #bdDlg .bdn{font-size:.8rem;color:var(--sub);font-weight:700}
 @media (prefers-reduced-motion:reduce){:is(.logc,#bdDlg) *{animation:none!important;transition:none!important}}
 #logDlg .ntsave{background:var(--brand);color:var(--on-brand)}
@@ -1463,6 +1484,8 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
   <p class="pfwhy" id="profWhy" role="status"></p>
   <p class="pfq">그림 고르기<button data-av="0" id="profNone" aria-pressed="false">그림 없이 첫 글자로</button></p>
   <div class="pfgrid" id="profGrid" role="group" aria-label="프로필 그림"></div>
+  <p class="pfq">업적 그림</p>
+  <div class="pfgrid" id="profGrid2" role="group" aria-label="업적으로 여는 프로필 그림"></div>
   <button class="close ntsave" id="profSave">저장하기</button>
   <button class="close" onclick="this.closest('dialog').close()">닫기</button>
 </dialog>
@@ -1488,11 +1511,11 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
 </dialog>
 <dialog id="logDlg" aria-labelledby="logH" tabindex="-1">
   <span class="grab"></span>
-  <h2 id="logH">다녀온 날 기록</h2>
+  <h2 id="logH">그날 기록</h2>
   <p id="logSub"></p>
-  <textarea class="field" id="logMemo" maxlength="200" rows="3" placeholder="완등한 루트, 날씨, 함께 간 사람… (비워 둬도 돼요)"></textarea>
+  <textarea class="field" id="logMemo" maxlength="200" rows="3" placeholder="완등한 루트, 날씨"></textarea>
   <button class="close ntsave" id="logSave">다녀왔어요</button>
-  <button class="close" id="logDel" hidden>인증 지우기</button>
+  <button class="close" id="logDel" hidden>기록 지우기</button>
   <button class="close" onclick="this.closest('dialog').close()">닫기</button>
 </dialog>
 <dialog id="bdDlg" aria-labelledby="bdH" tabindex="-1">
@@ -1501,6 +1524,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
   <h2 id="bdH"></h2>
   <p id="bdSub"></p>
   <div id="bdProg"></div>
+  <p class="bdav" id="bdAv"></p>
   <button class="close" onclick="this.closest('dialog').close()">닫기</button>
 </dialog>
 <dialog id="askDlg" aria-labelledby="askH" tabindex="-1">
@@ -1821,9 +1845,10 @@ const logStat = past => { const w = past.filter(r => logs.has(String(r.id))), da
 const earned = st => BADGES.filter(([, k, v]) => st[k] >= v).map(b => b[0]);
 // 그곳 그림: 암장은 암장별 그림, 자연 암벽은 사진 아이콘(없으면 그린 그림)
 const artBg = m => m.art ? `url(img/gym/${m.id}.jpg),url(${gymImg(m)})` : `url(${PHOTO[m.id] ? `img/${m.id}-icon.jpg` : genImg(m)})`;
-const bdTip = ([nm, k, v]) => ({n: v === 1 ? '처음 다녀온 날을 인증하면' : `${v}번 다녀오면`, p: `서로 다른 ${v}곳에 다녀오면`, s: `${v}달 연속으로 다녀오면`, k: '자연 암벽과 인공 암장을 둘 다 다녀오면'})[k] + ` 「${nm}」`;
-const bdLeft = (i, st) => { const [, k, v] = BADGES[i], n = v - st[k]; return {n: `${n}번 더 다녀오면 돼요`, p: `새로운 곳 ${n}곳 더`, s: `${st[k]}달 연속 중 · ${n}달 더 이어 가요`, k: st[k] ? `${pastAll().some(r => logs.has(String(r.id)) && byId(r.m)?.art) ? '자연 암벽' : '인공 암장'}도 한 번 다녀와요` : '자연 · 인공 한 번씩 다녀와요'}[k]; };
-let logStamp = null, logPop = [], logDir = 0;   // 방금 인증한 날 · 방금 얻은 업적 · 달 넘긴 쪽 (한 번만 움직인다)
+const bdTip = ([nm, k, v]) => ({n: v === 1 ? '처음 기록하면' : `${v}번 다녀오면`, p: `${v}곳 다녀오면`, s: `${v}달 연속 다녀오면`, k: '자연 · 인공 둘 다 다녀오면'})[k] + ' 받아요';
+const bdLeft = (i, st) => { const [, k, v] = BADGES[i], n = v - st[k]; return {n: `${n}번 남았어요`, p: `${n}곳 남았어요`, s: `${n}달 남았어요`,
+  k: st[k] ? `${pastAll().some(r => logs.has(String(r.id)) && byId(r.m)?.art) ? '자연 암벽' : '인공 암장'}만 남았어요` : '자연 · 인공 한 번씩'}[k]; };
+let logStamp = null, logPop = [], logDir = 0, logView = 'm';   // logView: 'm' 한 달 · 'y' 한 해   // 방금 인증한 날 · 방금 얻은 업적 · 달 넘긴 쪽 (한 번만 움직인다)
 function drawLog(past) {
   $('logBlk').hidden = logOff;
   if (logOff) return;
@@ -1833,27 +1858,31 @@ function drawLog(past) {
   const byDay = {}; for (const r of past) (byDay[r.date] ||= []).push(r);
   const cells = '<span></span>'.repeat(new Date(Y, M, 1).getDay()) + Array.from({length: last}, (_, i) => { const k = `${ym}-${String(i + 1).padStart(2, '0')}`, rs = byDay[k] || [];
     const w = rs.find(r => logs.has(String(r.id))), r = w || rs[0], cls = `lc${w ? ' went' : r ? ' todo' : ''}${k === t ? ' today' : ''}${w && k === logStamp ? ' stamp' : ''}`;
-    return r ? `<button class="${cls}" data-logday="${k}" aria-label="${M + 1}월 ${i + 1}일 ${byId(r.m)?.name || ''} ${w ? '다녀옴' : '인증 전'}"><em>${i + 1}</em><b style="background-image:${artBg(byId(r.m) || {id: r.m})}"></b></button>`
+    return r ? `<button class="${cls}" data-logday="${k}" aria-label="${M + 1}월 ${i + 1}일 ${byId(r.m)?.name || ''} ${w ? '다녀옴' : '기록 전'}"><em>${i + 1}</em><b style="background-image:${artBg(byId(r.m) || {id: r.m})}"></b></button>`
       : `<span class="${cls}"><em>${i + 1}</em><b></b></span>`; }).join('');
   const now = Y === today0.getFullYear() && M === today0.getMonth();
-  $('logSum').textContent = st.n ? `모두 ${st.n}번` : '';
+  $('logSum').textContent = st.n ? `${st.n}번` : '';
   const on = earned(st).length;
   // 다음 목표: 못 얻은 것 중 가장 많이 채운 것 (같으면 앞의 것)
   const nx = BADGES.map((b, i) => [i, st[b[1]] >= b[2] ? -1 : st[b[1]] / b[2]]).filter(x => x[1] >= 0).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0] ?? -1;
   $('logCard').innerHTML = `<div class="lnum"><div><b>${st.days.filter(d => d.startsWith(ym)).length}</b>${now ? '이번 달' : M + 1 + '월'}</div><div><b>${st.days.filter(d => d.startsWith(Y + '-')).length}</b>${Y}년</div><div><b>${st.p}</b>가 본 곳</div></div>
-    <div class="lhead"><button data-logm="-1" aria-label="전달">‹</button>${Y}년 ${M + 1}월<button data-logm="1" aria-label="다음 달">›</button></div>
-    <div class="lgrid">${[...'일월화수목금토'].map(x => `<i>${x}</i>`).join('')}${cells}</div>
-    <p class="lhint">${past.some(r => !logs.has(String(r.id))) ? '점선 칸은 아직 인증 전이에요. 눌러서 「다녀왔어요」를 남겨 주세요' : st.n ? '그림 칸을 누르면 그날 기록을 볼 수 있어요' : '미리 올린 일정이 지나면 「다녀왔어요」로 인증할 수 있어요'}</p>
+    <div class="lseg" role="group" aria-label="달력 보기"><button data-logv="m" aria-pressed="${logView === 'm'}">월간</button><button data-logv="y" aria-pressed="${logView === 'y'}">연간</button></div>
+    <div class="lhead"><button data-logm="-1" aria-label="${logView === 'y' ? '지난해' : '전달'}">‹</button>${logView === 'y' ? Y + '년' : `${Y}년 ${M + 1}월`}<button data-logm="1" aria-label="${logView === 'y' ? '다음 해' : '다음 달'}">›</button></div>
+    ${logView === 'y' ? `<div class="lgrid lyear">${Array.from({length: 12}, (_, m) => { const p = `${Y}-${String(m + 1).padStart(2, '0')}`, n = st.days.filter(d => d.startsWith(p)).length;
+      return `<button class="lym${m === M && Y === today0.getFullYear() ? ' now' : ''}" data-logym="${m}" aria-label="${m + 1}월 ${n}번"><span>${m + 1}월${n ? `<b>${n}</b>` : ''}</span><span class="lmini">${'<i></i>'.repeat(new Date(Y, m, 1).getDay())}${Array.from({length: new Date(Y, m + 1, 0).getDate()}, (_, d) => { const k = `${p}-${String(d + 1).padStart(2, '0')}`, rs = byDay[k] || [], w = rs.find(r => logs.has(String(r.id)));
+        return w ? `<i class="went" style="background-image:${artBg(byId(w.m) || {id: w.m})}"></i>` : rs.length ? '<i class="todo"></i>' : '<i class="no"></i>'; }).join('')}</span></button>`; }).join('')}</div>`
+    : `<div class="lgrid">${[...'일월화수목금토'].map(x => `<i>${x}</i>`).join('')}${cells}</div>`}
+    ${past.some(r => !logs.has(String(r.id))) ? '<p class="lhint">테두리 칸은 기록 전이에요</p>' : st.n ? '' : '<p class="lhint">다녀온 날이 여기 쌓여요</p>'}
     <div class="lbt">업적<small>${on} / ${BADGES.length}</small></div>${nx < 0 ? '' : `
-    <button class="lnext" data-bd="${nx}">${medal(nx, st)}<div><strong>다음 목표 「${BADGES[nx][0]}」</strong><small>${bdLeft(nx, st)}</small><div class="lbar"><i style="--p:${Math.round(st[BADGES[nx][1]] / BADGES[nx][2] * 100)}%"></i></div></div></button>`}
-    <div class="lbdg">${BADGES.map((b, i) => `<button class="bd${st[b[1]] >= b[2] ? ' on' : ''}${logPop.includes(b[0]) ? ' pop' : ''}" data-bd="${i}" aria-label="${b[0]} ${st[b[1]] >= b[2] ? '얻음' : `${st[b[1]]}/${b[2]}`}">${medal(i, st)}${b[0]}</button>`).join('')}</div>`;
-  if (logDir) $('logCard').querySelector('.lgrid').animate([{opacity: 0, transform: `translateX(${logDir * 28}px)`}, {opacity: 1, transform: 'none'}], {duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)'});
+    <button class="lnext" data-bd="${nx}">${medal(nx, st)}<div><strong>다음 업적 · ${BADGES[nx][0]}</strong><small>${bdLeft(nx, st)}</small><div class="lbar"><i style="--p:${Math.round(st[BADGES[nx][1]] / BADGES[nx][2] * 100)}%"></i></div></div></button>`}
+    <div class="lbdg">${BADGES.map((b, i) => `<button class="bd${st[b[1]] >= b[2] ? ' on' : ''}${logPop.includes(b[0]) ? ' pop' : ''}" data-bd="${i}" aria-label="${b[0]} ${st[b[1]] >= b[2] ? '받음' : `${st[b[1]]}/${b[2]}`}">${medal(i, st)}${b[0]}</button>`).join('')}</div>`;
+  if (logDir) $('logCard').querySelector('.lgrid').animate([{opacity: 0, transform: logDir === 2 ? 'scale(.94)' : `translateX(${logDir * 28}px)`}, {opacity: 1, transform: 'none'}], {duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)'});   // logDir 2 = 월간 ↔ 연간 바꿈, ±1 = 옆으로 넘김
   if (logPop.length) $('logCard').querySelector('.bd.pop')?.scrollIntoView({block: 'nearest', inline: 'center', behavior: 'smooth'});
   logStamp = null; logPop = []; logDir = 0;
 }
 function logOpen(id) { const r = pastAll().find(x => String(x.id) === String(id)); if (!r) return; logId = String(r.id); const lg = logs.get(logId);
   $('logSub').textContent = `${r.date.replaceAll('-', '.')} · ${fullOf(r.m, r.route)}`;
-  $('logMemo').value = lg || ''; $('logSave').textContent = lg == null ? '다녀왔어요' : '메모 저장'; $('logDel').hidden = lg == null;
+  $('logMemo').value = lg || ''; $('logSave').textContent = lg == null ? '다녀왔어요' : '저장'; $('logDel').hidden = lg == null;
   $('logDlg').showModal(); $('logDlg').focus(); }
 async function logPut(del) {
   if (busy) return; const id = logId, memo = $('logMemo').value.trim().slice(0, 200), before = earned(logStat(pastAll()));
@@ -1863,7 +1892,8 @@ async function logPut(del) {
   const got = earned(logStat(pastAll())).filter(b => !before.includes(b)), r = pastAll().find(x => String(x.id) === id);
   if (!del && !had && r) { logStamp = r.date; logYM = [+r.date.slice(0, 4), +r.date.slice(5, 7) - 1]; }   // 인증한 달로 넘겨서 도장 찍히는 걸 보여 준다
   logPop = got; $('logDlg').close(); render();
-  toast(got.length ? `새 업적: ${got.join(' · ')}` : del ? '인증을 지웠어요' : '기록했어요');
+  if (got.length && user && !profOff) return toast(`${got.join(', ')} 업적을 받았어요`, ['그림 보기', () => $('profOpen')?.click()]);   // 새 프로필 그림이 열렸으니 바로 고를 수 있게
+  toast(got.length ? `${got.join(', ')} 업적을 받았어요` : del ? '기록을 지웠어요' : had ? '저장했어요' : '기록했어요');
 }
 let cur = null, f = {}, editing = null;                        // editing = 고치는 중인 내 등록 (없으면 새 등록)
 //                                        // 등록 화면: 고른 루트 · 입력값
@@ -2204,12 +2234,12 @@ function render() {
     const cnt = {}; for (const r of past) cnt[r.m + '/' + r.route] = (cnt[r.m + '/' + r.route] || 0) + 1;
     const fav = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
     const pastRow = r => { const [y, mo, dd] = r.date.split('-').map(Number), dt = new Date(y, mo - 1, dd), lg = logs.get(String(r.id));
-      return `<div class="srow past"><button class="pgo" data-r="${r.m}/${r.route}"><strong>${fullOf(r.m, r.route)}</strong><small>${y}.${mo}.${dd} (${WD[dt.getDay()]}) · ${r.people}명 · ${r.teams}팀</small>${lg ? `<small class="memo">${esc(lg)}</small>` : ''}</button>${logOff ? '' : `<button class="chip${lg == null ? ' go' : ''}" data-log="${r.id}">${lg == null ? '다녀왔어요' : '기록 ✓'}</button>`}</div>`; };
+      return `<div class="srow past"><button class="pgo" data-r="${r.m}/${r.route}"><strong>${fullOf(r.m, r.route)}</strong><small>${y}.${mo}.${dd} (${WD[dt.getDay()]}) · ${r.people}명 · ${r.teams}팀</small>${lg ? `<small class="memo">${esc(lg)}</small>` : ''}</button>${logOff ? '' : `<button class="chip${lg == null ? ' go' : ''}" data-log="${r.id}">${lg == null ? '다녀왔어요' : '기록함'}</button>`}</div>`; };
     $('mePastCount').textContent = past.length ? `${past.length}번` : '';
     $('mePast').innerHTML = past.length
       ? (fav[1] > 1 ? `<p class="cap" style="padding:14px 0 4px">가장 자주 간 길은 ${fullOf(...fav[0].split('/'))} · ${fav[1]}번</p>` : '')
         + past.slice(0, 5).map(pastRow).join('') + (past.length > 5 ? `<details><summary class="srow"><span>나머지 ${past.length - 5}번</span><b></b></summary>${past.slice(5).map(pastRow).join('')}</details>` : '')
-      : `<p class="cap" style="padding:18px 0">다녀온 날이 지나면 여기에 차곡차곡 쌓여요.</p>`;
+      : `<p class="cap" style="padding:18px 0">지난 일정이 여기에 모여요</p>`;
     drawLog(past);
     $('meQuick').innerHTML = crews.length
       ? crews.map((c, i) => `<div class="srow"><span><strong>${esc(c.name)}</strong><small style="text-align:left">${crewLine(c)}</small></span><button class="del" data-crewdel="${i}">지우기</button></div>`).join('')
@@ -2535,7 +2565,9 @@ const hm = s => { const d = new Date(s); return d.getHours() + ':' + String(d.ge
 const bubble = (body, mine, name, meta, acts, cont, av = '') => `<div class="cm${mine ? ' me' : ''}${cont ? ' cont' : ''}${av && !mine ? ' ha' : ''}">${av && !mine && !cont ? av : ''}${name && !cont && !mine ? `<small>${name}</small>` : ''}<div class="cb"><p>${esc(body)}</p><time>${meta}</time></div>${acts ? `<span class="cx">${acts}</span>` : ''}</div>`;
 const DMCOLS0 = 'id,created_at,sender,recipient,mountain,route,climb_date,sender_nick,body,read_at';
 // 프로필 그림: 0 = 그림 없음(이름 첫 글자), 1~12 = img/av 의 그림. 채팅 · 쪽지에는 서버가 글을 쓸 때 찍어 둔 번호가 온다.
-const AVN = 12, avSrc = n => n > 0 && n <= AVN ? `img/av/${n}.webp` : '';
+const AVN = 12, avSrc = n => n > 0 && n <= AVN + 10 ? `img/av/${n}.webp` : '';   // 13~22 = 업적 그림 (13 + 업적 순서, migrate-avatar-unlock.sql 이 받았는지 확인)
+const AVTIER = [0, 1, 6, 2, 8, 9, 7, 3, 4, 5];   // 업적 그림 보이는 순서: 쉬운 업적(아기 다람쥐) → 어려운 업적(100번 호랑이). 뒤로 갈수록 센 동물
+const avOpen = i => !logOff && (st => st[BADGES[i][1]] >= BADGES[i][2])(logStat(pastAll()));   // 업적 i 를 받았나
 const avatarEl = (n, name, cls = 'av') => `<span class="${cls}"${avSrc(n) ? ` style="background-image:url(${avSrc(n)})"` : ''} aria-hidden="true">${avSrc(n) ? '' : esc([...(name || '회')][0])}</span>`;
 // 서버에 프로필 칸(migrate-profile.sql)이 아직 없으면 그 칸만 빼고 다시 받는다
 let avCols = true;
@@ -2831,6 +2863,8 @@ function profDraw() {
   const name = $('profName').value.trim() || myNick();
   $('profPrev').outerHTML = avatarEl(profPick, name, 'avatar big" id="profPrev');
   $('profGrid').innerHTML = Array.from({length: AVN}, (_, i) => `<button data-av="${i + 1}" aria-pressed="${i + 1 === profPick}" aria-label="그림 ${i + 1}">${avatarEl(i + 1, name, 'av')}</button>`).join('');
+  $('profGrid2').innerHTML = AVTIER.map(i => [BADGES[i], i]).map(([b, i]) => avOpen(i) ? `<button data-av="${13 + i}" aria-pressed="${13 + i === profPick}" aria-label="${b[0]} 그림">${avatarEl(13 + i, name, 'av')}</button>`
+    : `<button class="lk" data-avlk="${i}" aria-label="${b[0]} 그림, 잠김">${avatarEl(13 + i, name, 'av')}<svg class="lki" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>`).join('');
   $('profNone').setAttribute('aria-pressed', !profPick);
   const v = $('profName').value.trim(), bad = nickBad(v);
   $('profSave').disabled = !!bad; $('profCnt').textContent = `${[...v].length}/12`;
@@ -2838,6 +2872,7 @@ function profDraw() {
 }
 document.addEventListener('click', e => {
   if (e.target.closest('#profOpen,#profOpen2')) { if (needLogin()) return; profPick = myProf?.avatar || 0; $('profName').value = myNick().slice(0, 12); profDraw(); $('profDlg').showModal(); return $('profDlg').focus(); }
+  const lk = e.target.closest('[data-avlk]'); if (lk) { lk.animate([{transform: 'rotate(-8deg)'}, {transform: 'rotate(8deg)'}, {transform: 'none'}], 300); return toast(bdTip(BADGES[lk.dataset.avlk])); }
   const b = e.target.closest('[data-av]'); if (b) { profPick = +b.dataset.av; profDraw(); }
 });
 $('profName').addEventListener('input', profDraw);
@@ -2847,7 +2882,7 @@ $('profSave').addEventListener('click', async () => {
   $('profSave').disabled = true;
   const {data, error} = await sb.from('profiles').upsert({user_id: user.id, nick, avatar: profPick, updated_at: new Date().toISOString()}).select('nick,avatar').single();
   $('profSave').disabled = false;
-  if (error) return toast(error.code === '23514' ? '쓸 수 없는 이름이에요. 다른 이름으로 적어 주세요' : '저장하지 못했어요. 잠시 뒤 다시 눌러 주세요');
+  if (error) return toast(error.code === '23514' ? '쓸 수 없는 이름이에요. 다른 이름으로 적어 주세요' : error.code === 'P0001' ? '아직 받지 않은 업적의 그림이에요' : '저장하지 못했어요. 잠시 뒤 다시 눌러 주세요');
   myProf = data; $('profDlg').close(); render(); toast('프로필을 바꿨어요. 이제부터 쓰는 글에 보여요');
 });
 // 화면을 부드럽게 내려 el 을 맨 위(scroll-margin 만큼 아래)에 둔다. 내려가는 동안 채팅 글이 늦게 붙어 높이가 바뀌어도 매 장면 목표를 다시 잰다.
@@ -2981,12 +3016,15 @@ document.addEventListener('click', async e => {
   if (el = hit('[data-m]')) return el.dataset.m ? pickMountain(el.dataset.m) : (location.hash = 'find');
   if (el = hit('[data-log]')) return logOpen(el.dataset.log);
   if (el = hit('[data-logday]')) { const ds = pastAll().filter(x => x.date === el.dataset.logday); const r = ds.find(x => logs.has(String(x.id))) || ds[0]; return r && logOpen(r.id); }
-  if (el = hit('[data-logm]')) { const d = new Date(logYM[0], logYM[1] + +el.dataset.logm, 1); logYM = [d.getFullYear(), d.getMonth()]; logDir = +el.dataset.logm; return render(); }
+  if (el = hit('[data-logv]')) { if (logView !== el.dataset.logv) { logView = el.dataset.logv; logDir = 2; render(); } return; }
+  if (el = hit('[data-logym]')) { logYM = [logYM[0], +el.dataset.logym]; logView = 'm'; logDir = 2; return render(); }
+  if (el = hit('[data-logm]')) { const d = new Date(logYM[0], logYM[1] + el.dataset.logm * (logView === 'y' ? 12 : 1), 1); logYM = [d.getFullYear(), d.getMonth()]; logDir = +el.dataset.logm; return render(); }
   if (el = hit('[data-bd]')) { const i = +el.dataset.bd, b = BADGES[i], ps = pastAll(), st = logStat(ps), got = st[b[1]] >= b[2], d = got && bdDay(i, ps);
     $('bdBig').innerHTML = medal(i, st); $('bdH').textContent = b[0];
-    $('bdSub').textContent = `${bdTip(b)} 업적을 얻어요`;
-    $('bdProg').innerHTML = got ? `<p class="bdn">${d ? d.replaceAll('-', '.') + '에 얻었어요' : '얻었어요'}</p>`
-      : `<div class="lbar"><i style="--p:${Math.round(st[b[1]] / b[2] * 100)}%"></i></div><p class="bdn">${st[b[1]]} / ${b[2]} · ${bdLeft(i, st)}</p>`;
+    $('bdSub').textContent = got ? (d ? d.replaceAll('-', '.') + '에 받았어요' : '받았어요') : bdTip(b);
+    $('bdProg').innerHTML = got ? ''
+      : `<div class="lbar"><i style="--p:${Math.round(st[b[1]] / b[2] * 100)}%"></i></div><p class="bdn">${st[b[1]]} / ${b[2]}</p>`;
+    $('bdAv').innerHTML = `${avatarEl(13 + i, '', 'av')}${got ? '프로필 그림이 열렸어요' : '받으면 프로필 그림이 열려요'}`; $('bdAv').classList.toggle('lk', !got);
     $('bdDlg').showModal(); return $('bdDlg').focus(); }
   if (hit('#logSave')) return logPut(false);
   if (hit('#logDel')) return logPut(true);
