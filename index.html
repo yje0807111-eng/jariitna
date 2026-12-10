@@ -3088,10 +3088,13 @@ document.addEventListener('click', async e => {
   if (hit('#goQuick')) { const h = document.querySelector('#vGo .fhead'); h.classList.add('q'); return h.querySelector('input').focus(); }
   if (el = hit('[data-soon]')) toast(`'${el.dataset.soon}' 화면은 다음 단계에서 만들어요`);
 });
-for (const d of [$('login'), $('sheet'), $('cal'), $('ntcDlg'), $('rptDlg'), $('profDlg'), $('moreDlg'), $('askDlg')]) d.addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right)) e.currentTarget.close(); });   // 창 안의 단추를 누른 것은 닫는 것으로 치지 않는다
+for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { const r = d.getBoundingClientRect(); if (e.target === d && !d.dataset.closing && (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right)) {   // 창 위 빈 곳을 누르면 아래로 내려가며 닫힌다 (모든 창 공통)
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return d.close();
+  d.dataset.closing = 1; d.style.transition = 'transform .22s cubic-bezier(.4,0,.8,.6)'; d.style.transform = `translateY(${d.offsetHeight + 40}px)`; d.style.setProperty('--drag', 1);
+  setTimeout(() => { d.style.transition = d.style.transform = ''; d.style.removeProperty('--drag'); delete d.dataset.closing; d.close(); }, 220); } });   // 창 안의 단추를 누른 것은 닫는 것으로 치지 않는다
 // 아래에서 올라온 창 끌어내려 닫기: 위쪽 손잡이 줄을 잡고 아래로 끌 때만 창이 손가락을 따라 내려온다. (안의 내용을 끄는 것은 스크롤로만)
 // 손을 떼면 창 높이의 1/4 넘게 내렸거나 아래로 빠르게 튕긴 경우 끝까지 내려가며 닫히고, 아니면 제자리로 돌아간다.
-for (const d of [$('login'), $('sheet'), $('cal'), $('ntcDlg'), $('rptDlg'), $('profDlg'), $('moreDlg'), $('askDlg')]) {
+for (const d of document.querySelectorAll('dialog')) {
   let y0, x0, pts, mode, eat = false;
   const set = dy => { d.style.transform = dy ? `translateY(${dy}px)` : ''; d.style.setProperty('--drag', Math.max(0, Math.min(1, dy / d.offsetHeight))); };
   d.addEventListener('touchstart', e => {
