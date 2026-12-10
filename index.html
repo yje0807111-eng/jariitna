@@ -140,6 +140,9 @@ header.sub h1{font-size:1.11rem;font-weight:800;letter-spacing:-.04em}
 .dmain::after{content:"";width:7px;height:7px;border-right:2.2px solid currentColor;border-bottom:2.2px solid currentColor;transform:translateY(-3px) rotate(45deg);opacity:.5;flex:none}
 .dmain strong{display:block;font-size:1.11rem;font-weight:800;white-space:nowrap}
 .dmain small{display:flex;align-items:center;justify-content:center;gap:5px;font-size:.83rem;font-weight:700;color:var(--sub);margin-top:1px}
+.dmain>span{min-width:0;max-width:100%}
+.dmain small .dnm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}   /* 이름이 길면 … 으로 줄이고 팀 수는 늘 보인다 */
+.dmain small .dct{flex:none;white-space:nowrap}
 /* (예전 날짜 칩 줄) */
 .days{margin-top:16px}
 .dhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 6px}
@@ -814,6 +817,7 @@ main[class*=mode-] .pg,main[class*=mode-] #mlistH{animation:fade .3s ease-out}
 .hhead .mtab{margin-left:-2px}.fhead header .mtab{margin-left:2px;transition:opacity .2s}
 .fhead.q .mtab{opacity:0;pointer-events:none}
 .goff{color:var(--mid);font-weight:800}
+.route small .goff{display:block;margin-bottom:1px}   /* 휴장 안내는 따로 한 줄, 길면 접힌다 */
 .prof{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .prof strong{display:block;font-size:1.11rem;font-weight:800}
 .prof small{display:block;color:var(--sub);font-size:.83rem;font-weight:500;margin-top:2px}
@@ -1803,7 +1807,7 @@ const routeRow = (r, no, more) => `
   <button class="route" data-r="${r.m}/${r.name}">
     ${no ? `<span class="no">${no}</span>` : ''}
     <span class="info"><strong>${full(r)}</strong>
-      <small>${r.gym ? knownH(...gymBits(r)) : knownH(r.grade, ...size(r), r.h && '약 ' + r.h + '시간', more && r.ap && '어프로치 ' + r.ap + '분')}</small>${r.gym ? '' : tags(r)}</span>
+      <small>${r.gym ? (r.gym.off ? `<b class="goff">${r.gym.off}</b>` : '') + knownH(...gymBits(r).slice(1)) : knownH(r.grade, ...size(r), r.h && '약 ' + r.h + '시간', more && r.ap && '어프로치 ' + r.ap + '분')}</small>${r.gym ? '' : tags(r)}</span>
     <span class="cnt">${r.t}팀<small>${r.t ? '약 ' + r.p + '명' : '등록 0팀'}</small></span>
   </button>`;
 
@@ -1991,7 +1995,7 @@ function render() {
   // 날짜: 칩 줄 대신 한 칸. 가운데를 누르면 달력이 열리고, 양옆 ‹ › 는 하루씩 옮긴다.
   const daysHtml = `<div class="dhero"><p class="dq">${artOn() ? '언제, 어느 암장 가세요?' : '언제, 어디로 가세요?'}</p><div class="dfield"><button class="dstep" data-dstep="-1" aria-label="전날">‹</button>
     <button class="dmain" data-cal aria-label="${selInfo} ${d.getDate()}일, ${tSum}팀 예정. 누르면 달력이 열려요"><span><strong>${d.getMonth() + 1}월 ${d.getDate()}일 ${hol(d) || WD[d.getDay()] + '요일'}${fromToday(d) === 0 ? ' · 오늘' : ''}</strong>
-      <small><i class="bdot ${dayLv[sel][1]}"></i>${(sc.rt && !byId(sc.m)?.art && sc.rt) || (sc.m ? byId(sc.m).name : sc.r || '전체')} ${tSum ? `앱 등록 ${tSum}팀 · ${dayLv[sel][0]}` : '아직 등록 0팀'}</small></span></button>
+      <small><i class="bdot ${dayLv[sel][1]}"></i><span class="dnm">${(sc.rt && !byId(sc.m)?.art && sc.rt) || (sc.m ? byId(sc.m).name : sc.r || '전체')}</span><span class="dct">${tSum ? `${tSum}팀 · ${dayLv[sel][0]}` : '등록 0팀'}</span></small></span></button>
     <button class="dstep" data-dstep="1" aria-label="다음 날">›</button></div><p class="dnote">앱에 올린 팀만 세요. 실제로는 더 있을 수 있어요</p><button class="dgo" data-cal>내 일정 등록하기</button></div>`;
   document.querySelectorAll('.days').forEach(el => { el.innerHTML = daysHtml; });
   const ms = MTS().map(m => ({...m, t: teams(m, sel), p: sample(m, sel) * 4 + countOn('people', sel, m.id)}));
@@ -2001,13 +2005,14 @@ function render() {
     const r = rs.find(x => x.m === cur.m && x.name === cur.name);
     drawNtcFor('dNtc', r);
     const hero = HERO[r.m + '/' + r.z] || HERO[r.m];
-    $('dArt').classList.toggle('photo', !!hero);
-    $('dArt').style.background = hero ? `url(img/${hero}-hero.jpg) center/cover` : `linear-gradient(180deg,${r.mt.c[1]},var(--card))`;
-    $('dArt').innerHTML = hero ? '' : `<svg viewBox="0 0 300 132" preserveAspectRatio="none"><path d="${r.mt.path}" fill="${r.mt.c[0]}" opacity=".85"/></svg>`;
+    $('dArt').classList.toggle('photo', !!hero || !!r.gym);
+    $('dArt').style.background = r.gym ? `url(img/gym/${r.m}.jpg) center/cover, url(${gymImg(r.mt)}) center/cover` : hero ? `url(img/${hero}-hero.jpg) center/cover` : `linear-gradient(180deg,${r.mt.c[1]},var(--card))`;
+    $('dArt').innerHTML = hero || r.gym ? '' : `<svg viewBox="0 0 300 132" preserveAspectRatio="none"><path d="${r.mt.path}" fill="${r.mt.c[0]}" opacity=".85"/></svg>`;
     $('dCredit').hidden = !hero; $('dCredit').textContent = hero ? `사진: ${HCRED[hero] || PHOTO[r.m]} · 위키미디어 공용` : '';
     $('dH').textContent = r.gym ? '암장 정보' : '루트 정보';
     $('dName').textContent = r.gym ? r.mt.name : r.name;
-    $('dMeta').textContent = r.gym ? known(r.gym.off, r.mt.area, gymIO(r.gym), '인공 리드') : known(r.mt.name, r.z, r.ap && `어프로치 ${r.ap}분`);
+    $('dMeta').textContent = r.gym ? known(r.mt.area, gymIO(r.gym), '인공 리드') : known(r.mt.name, r.z, r.ap && `어프로치 ${r.ap}분`);
+    if (r.gym?.off) $('dMeta').insertAdjacentHTML('afterbegin', `<b class="goff" style="display:block">${esc(r.gym.off)}</b>`);   // 휴장 안내는 따로 한 줄
     $('dInfo').innerHTML = (r.gym ? [['벽 높이', r.gym.h && r.gym.h + 'm'], ['종목', r.gym.kinds], ['이용료', r.gym.fee && r.gym.fee.length <= 12 ? r.gym.fee : '']] : [['난이도', r.grade], [r.n ? '길' : '길이', size(r).filter(Boolean).join(' · ')], ['소요 시간', r.h && `약 ${r.h}시간`]])
       .filter(([, v]) => v).map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('');
     $('dInfo').hidden = !$('dInfo').innerHTML;
