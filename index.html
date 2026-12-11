@@ -871,11 +871,11 @@ button.srow{width:100%;text-align:left}
 .srow.past .memo{color:var(--ink);opacity:.8;margin-top:2px}
 /* 등반 캘린더: 다녀온 날은 그곳 그림 칸으로 쌓인다 (오클고 달력처럼). 인증 전 날은 점선 칸 */
 .logc{padding:16px 14px 14px;overflow:hidden}
-.logc .lnum{display:flex;gap:6px;margin-bottom:12px}
-.logc .lnum div{flex:1;background:var(--bg);border-radius:14px;padding:9px 0 8px;text-align:center;font-size:.72rem;color:var(--sub);font-weight:700}
+.logc .lnum{display:flex;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.logc .lnum div{flex:1;text-align:center;font-size:.72rem;color:var(--sub);font-weight:700}
 .logc .lnum b{display:block;font-size:1.2rem;color:var(--ink);font-weight:800;line-height:1.3;font-variant-numeric:tabular-nums}
-.logc .lseg{display:flex;gap:2px;width:max-content;margin:0 auto 10px;padding:3px;border-radius:99px;background:var(--bg)}
-.logc .lseg button{min-height:32px;padding:0 16px;border-radius:99px;font-size:.78rem;font-weight:800;color:var(--sub);transition:background .2s,color .2s}
+.logc .lseg{display:flex;gap:2px;padding:3px;border-radius:99px;background:var(--bg)}
+.logc .lseg button{min-height:30px;padding:0 13px;border-radius:99px;font-size:.76rem;font-weight:800;color:var(--sub);transition:background .2s,color .2s}
 .logc .lseg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.25)}
 /* 연간: 12달을 3칸씩. 다녀온 날은 작은 그림 칸 */
 .logc .lgrid.lyear{grid-template-columns:repeat(3,1fr);gap:14px 10px}
@@ -889,23 +889,26 @@ button.srow{width:100%;text-align:left}
 .logc .lmini .no{background:var(--line);opacity:.5}
 .logc .lmini .todo{box-shadow:inset 0 0 0 1px var(--brand)}
 .logc .lmini .went{background:var(--brand) center/cover}
-.logc .lhead{display:flex;align-items:center;justify-content:space-between;font-weight:800;margin:0 -4px 4px}
-.logc .lhead button{width:40px;height:40px;border-radius:12px;font-size:1.2rem;transition:transform .15s}
-.logc .lhead button:active{transform:scale(.85)}
-.logc .lgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 4px;text-align:center}
-.logc .lgrid i{font-style:normal;color:var(--sub);font-size:.7rem;font-weight:700;padding:2px 0}
-.logc .lc{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.68rem;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums}
-.logc .lc em{font-style:normal}
-.logc span.lc b{background:none;position:relative}
-.logc span.lc b::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:var(--line)}   /* 빈 날은 작은 점만 */
-.logc .lc b{width:100%;max-width:40px;aspect-ratio:1;border-radius:11px;background:var(--bg) center/cover;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
-.logc .lc.today em{color:var(--ink);font-weight:800;text-decoration:underline;text-underline-offset:2px}
+.logc .lhead{display:flex;align-items:center;justify-content:space-between;font-weight:800;margin:0 0 10px -8px}
+.logc .lnav{display:flex;align-items:center}
+.logc .lnav button{width:34px;height:40px;border-radius:12px;font-size:1.2rem;color:var(--sub);transition:transform .15s}
+.logc .lnav button:active{transform:scale(.85)}
+.logc .lgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.logc .lgrid i{font-style:normal;color:var(--sub);font-size:.7rem;font-weight:700;padding:0 0 4px}
+.logc .lc{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;font-size:.8rem;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums}
+.logc .lc em{font-style:normal;position:relative;z-index:1}
+.logc span.lc b{background:none}
+
+.logc .lc b{position:absolute;inset:0;border-radius:11px;background:center/cover;overflow:hidden;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+.logc .lc.today em{color:var(--brand);font-weight:800}
+.logc span.lc.today b{background:var(--brand-soft)}
 .logc button.lc:active b{transform:scale(.86)}
 .logc .lc.went b{box-shadow:0 2px 8px rgba(0,0,0,.28)}
-.logc .lc.went em{color:var(--ink)}
-.logc .lc.todo b{background-color:transparent;box-shadow:inset 0 0 0 1.5px var(--brand);opacity:.9;filter:grayscale(1) brightness(.75);position:relative}
-.logc .lc.todo b::after{content:"+";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--brand);font-size:1.1rem;font-weight:800;filter:grayscale(0)}
-.logc .lc.todo{position:relative}
+.logc .lc.went b::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.3)}
+.logc .lc.went em{color:#fff;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.logc .lc.todo b{background-image:none!important;box-shadow:inset 0 0 0 1.5px var(--brand)}
+.logc .lc.todo em{color:var(--brand);font-weight:800}
+
 .logc .lc.stamp b{animation:lstamp .55s cubic-bezier(.2,1.4,.4,1)}
 @keyframes lstamp{0%{transform:scale(1.9) rotate(-14deg);opacity:0}60%{transform:scale(.9) rotate(3deg);opacity:1}100%{transform:none}}
 .logc .lhint{font-size:.76rem;color:var(--sub);margin:12px 0 0;text-align:center;line-height:1.45}
@@ -1865,14 +1868,13 @@ function drawLog(past) {
   const on = earned(st).length;
   // 다음 목표: 못 얻은 것 중 가장 많이 채운 것 (같으면 앞의 것)
   const nx = BADGES.map((b, i) => [i, st[b[1]] >= b[2] ? -1 : st[b[1]] / b[2]]).filter(x => x[1] >= 0).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0] ?? -1;
-  $('logCard').innerHTML = `<div class="lnum"><div><b>${st.days.filter(d => d.startsWith(ym)).length}</b>${now ? '이번 달' : M + 1 + '월'}</div><div><b>${st.days.filter(d => d.startsWith(Y + '-')).length}</b>${Y}년</div><div><b>${st.p}</b>가 본 곳</div></div>
-    <div class="lseg" role="group" aria-label="달력 보기"><button data-logv="m" aria-pressed="${logView === 'm'}">월간</button><button data-logv="y" aria-pressed="${logView === 'y'}">연간</button></div>
-    <div class="lhead"><button data-logm="-1" aria-label="${logView === 'y' ? '지난해' : '전달'}">‹</button>${logView === 'y' ? Y + '년' : `${Y}년 ${M + 1}월`}<button data-logm="1" aria-label="${logView === 'y' ? '다음 해' : '다음 달'}">›</button></div>
+  $('logCard').innerHTML = `<div class="lhead"><span class="lnav"><button data-logm="-1" aria-label="${logView === 'y' ? '지난해' : '전달'}">‹</button>${logView === 'y' ? Y + '년' : `${Y}년 ${M + 1}월`}<button data-logm="1" aria-label="${logView === 'y' ? '다음 해' : '다음 달'}">›</button></span><div class="lseg" role="group" aria-label="달력 보기"><button data-logv="m" aria-pressed="${logView === 'm'}">월간</button><button data-logv="y" aria-pressed="${logView === 'y'}">연간</button></div></div>
     ${logView === 'y' ? `<div class="lgrid lyear">${Array.from({length: 12}, (_, m) => { const p = `${Y}-${String(m + 1).padStart(2, '0')}`, n = st.days.filter(d => d.startsWith(p)).length;
       return `<button class="lym${m === M && Y === today0.getFullYear() ? ' now' : ''}" data-logym="${m}" aria-label="${m + 1}월 ${n}번"><span>${m + 1}월${n ? `<b>${n}</b>` : ''}</span><span class="lmini">${'<i></i>'.repeat(new Date(Y, m, 1).getDay())}${Array.from({length: new Date(Y, m + 1, 0).getDate()}, (_, d) => { const k = `${p}-${String(d + 1).padStart(2, '0')}`, rs = byDay[k] || [], w = rs.find(r => logs.has(String(r.id)));
         return w ? `<i class="went" style="background-image:${artBg(byId(w.m) || {id: w.m})}"></i>` : rs.length ? '<i class="todo"></i>' : '<i class="no"></i>'; }).join('')}</span></button>`; }).join('')}</div>`
     : `<div class="lgrid">${[...'일월화수목금토'].map(x => `<i>${x}</i>`).join('')}${cells}</div>`}
-    ${past.some(r => !logs.has(String(r.id))) ? '<p class="lhint">테두리 칸은 기록 전이에요</p>' : st.n ? '' : '<p class="lhint">다녀온 날이 여기 쌓여요</p>'}
+    ${past.some(r => !logs.has(String(r.id))) ? '<p class="lhint">테두리 칸은 기록 전이에요</p>' : ''}
+    <div class="lnum"><div><b>${st.days.filter(d => d.startsWith(ym)).length}</b>${now ? '이번 달' : M + 1 + '월'}</div><div><b>${st.days.filter(d => d.startsWith(Y + '-')).length}</b>${Y}년</div><div><b>${st.p}</b>가 본 곳</div></div>
     <div class="lbt">업적<small>${on} / ${BADGES.length}</small></div>${nx < 0 ? '' : `
     <button class="lnext" data-bd="${nx}">${medal(nx, st)}<div><strong>다음 업적 · ${BADGES[nx][0]}</strong><small>${bdLeft(nx, st)}</small><div class="lbar"><i style="--p:${Math.round(st[BADGES[nx][1]] / BADGES[nx][2] * 100)}%"></i></div></div></button>`}
     <div class="lbdg">${BADGES.map((b, i) => `<button class="bd${st[b[1]] >= b[2] ? ' on' : ''}${logPop.includes(b[0]) ? ' pop' : ''}" data-bd="${i}" aria-label="${b[0]} ${st[b[1]] >= b[2] ? '받음' : `${st[b[1]]}/${b[2]}`}">${medal(i, st)}${b[0]}</button>`).join('')}</div>`;
