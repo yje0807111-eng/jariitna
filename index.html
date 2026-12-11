@@ -925,7 +925,14 @@ button.srow{width:100%;text-align:left}
 .lbar i{display:block;height:100%;width:var(--p);border-radius:inherit;background:linear-gradient(90deg,var(--brand),#FFD27A);animation:lbar .9s cubic-bezier(.2,.8,.2,1)}
 @keyframes lbar{from{width:0}}
 /* 메달: 횟수는 동 · 은 · 금, 곳은 청록, 연속은 주홍, 둘 다는 초록. 못 얻은 건 회색 고리에 진행도 */
-.logc .lbdg{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 4px;margin-top:14px}
+.logc .lbdg{margin-top:12px}
+.logc .lgr+.lgr{margin-top:14px}
+.logc .lgh{display:flex;justify-content:space-between;align-items:baseline;font-size:.8rem;font-weight:800;margin-bottom:8px}
+.logc .lgh small{font-size:.72rem;color:var(--sub);font-weight:700}
+.logc .lst{display:flex;align-items:center}
+.logc .lst .md{width:40px;height:40px}
+.logc .lst u{flex:1;min-width:6px;height:3px;margin:0 3px;border-radius:3px;background:var(--line);overflow:hidden}
+.logc .lst u i{display:block;height:100%;background:var(--brand);border-radius:3px}
 .logc .bd{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:.66rem;font-weight:700;color:var(--sub);line-height:1.25;text-align:center}
 .md{width:50px;height:50px;border-radius:50%;position:relative;display:block;flex:none;
   background:conic-gradient(var(--brand) var(--p,0%),var(--line) 0);transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
@@ -1835,7 +1842,9 @@ const pastAll = () => sb ? myPast : regs.filter(r => r.mine && r.date < iso(toda
 // 기록은 climb_logs 표(migrate-climb-log.sql). 표가 없으면 logOff 로 칸을 숨긴다. 서버가 없거나 데모면 이 휴대폰에만 둔다.
 const LOGLOCAL = !sb || DEMO;
 let logs = new Map(LOGLOCAL ? Object.entries(JSON.parse(localStorage.getItem('logs') || '{}')) : []), logOff = false, logYM = null, logId = null;
-const BADGES = [['첫 등반', 'n', 1], ['5번', 'n', 5], ['10번', 'n', 10], ['30번', 'n', 30], ['50번', 'n', 50], ['100번', 'n', 100], ['5곳', 'p', 5], ['10곳', 'p', 10], ['3달 연속', 's', 3], ['자연 · 인공 둘 다', 'k', 2]];
+const BADGES = [['첫 등반', 'n', 1], ['5번', 'n', 5], ['10번', 'n', 10], ['30번', 'n', 30], ['50번', 'n', 50], ['100번', 'n', 100], ['5곳', 'p', 5], ['10곳', 'p', 10], ['3달 연속', 's', 3], ['자연 · 인공 둘 다', 'k', 2],
+  ['3곳', 'p', 3], ['20곳', 'p', 20], ['한 달 4번', 'm', 4], ['6달 연속', 's', 6], ['12달 연속', 's', 12]];   // 새 업적은 뒤에만 붙인다 (그림 번호 = 13 + 순서)
+const BDGRP = [['횟수', [0, 1, 2, 3, 4, 5]], ['장소', [10, 6, 7, 11, 9]], ['꾸준함', [12, 8, 13, 14]]];   // 업적 칸: 갈래별로 쉬운 것 → 어려운 것
 const medal = (i, st) => { const [, k, v] = BADGES[i], p = Math.min(1, st[k] / v);   // 메달 그림: img/medal/<i>.webp (힉스필드로 그림). 못 얻은 건 흑백 + 진행도 고리
   return `<span class="md${p >= 1 ? ' on' : ''}" style="--p:${Math.round(p * 100)}%"><img src="img/medal/${i}.webp" alt="" loading="lazy"></span>`; };
 // 업적을 얻은 날: 다녀온 날을 하루씩 더해 가며 처음 조건을 채운 날. ponytail: 기록 수만큼 다시 센다(수백 번까지는 충분)
@@ -1844,12 +1853,13 @@ const bdDay = (i, past) => { const [, k, v] = BADGES[i], w = past.filter(r => lo
 const logStat = past => { const w = past.filter(r => logs.has(String(r.id))), days = [...new Set(w.map(r => r.date))].sort();
   const mos = [...new Set(days.map(d => d.slice(0, 7)))].map(x => +x.slice(0, 4) * 12 + +x.slice(5, 7)); let s = 0, run = 0;
   mos.forEach((x, i) => { run = i && x === mos[i - 1] + 1 ? run + 1 : 1; s = Math.max(s, run); });
-  return {days, n: days.length, p: new Set(w.map(r => r.m)).size, s, k: new Set(w.map(r => !!byId(r.m)?.art)).size}; };
+  const per = {}; for (const d of days) per[d.slice(0, 7)] = (per[d.slice(0, 7)] || 0) + 1;   // m = 한 달에 가장 많이 다녀온 날 수
+  return {days, n: days.length, p: new Set(w.map(r => r.m)).size, s, m: Math.max(0, ...Object.values(per)), k: new Set(w.map(r => !!byId(r.m)?.art)).size}; };
 const earned = st => BADGES.filter(([, k, v]) => st[k] >= v).map(b => b[0]);
 // 그곳 그림: 암장은 암장별 그림, 자연 암벽은 사진 아이콘(없으면 그린 그림)
 const artBg = m => m.art ? `url(img/gym/${m.id}.jpg),url(${gymImg(m)})` : `url(${PHOTO[m.id] ? `img/${m.id}-icon.jpg` : genImg(m)})`;
-const bdTip = ([nm, k, v]) => ({n: v === 1 ? '처음 기록하면' : `${v}번 다녀오면`, p: `${v}곳 다녀오면`, s: `${v}달 연속 다녀오면`, k: '자연 · 인공 둘 다 다녀오면'})[k] + ' 받아요';
-const bdLeft = (i, st) => { const [, k, v] = BADGES[i], n = v - st[k]; return {n: `${n}번 남았어요`, p: `${n}곳 남았어요`, s: `${n}달 남았어요`,
+const bdTip = ([nm, k, v]) => ({n: v === 1 ? '처음 기록하면' : `${v}번 다녀오면`, p: `${v}곳 다녀오면`, s: `${v}달 연속 다녀오면`, m: `한 달에 ${v}번 다녀오면`, k: '자연 · 인공 둘 다 다녀오면'})[k] + ' 받아요';
+const bdLeft = (i, st) => { const [, k, v] = BADGES[i], n = v - st[k]; return {n: `${n}번 남았어요`, p: `${n}곳 남았어요`, s: `${n}달 남았어요`, m: `${n}번 남았어요`,
   k: st[k] ? `${pastAll().some(r => logs.has(String(r.id)) && byId(r.m)?.art) ? '자연 암벽' : '인공 암장'}만 남았어요` : '자연 · 인공 한 번씩'}[k]; };
 let logStamp = null, logPop = [], logDir = 0, logView = 'm';   // logView: 'm' 한 달 · 'y' 한 해   // 방금 인증한 날 · 방금 얻은 업적 · 달 넘긴 쪽 (한 번만 움직인다)
 function drawLog(past) {
@@ -1866,8 +1876,6 @@ function drawLog(past) {
   const now = Y === today0.getFullYear() && M === today0.getMonth();
   $('logSum').textContent = st.n ? `${st.n}번` : '';
   const on = earned(st).length;
-  // 다음 목표: 못 얻은 것 중 가장 많이 채운 것 (같으면 앞의 것)
-  const nx = BADGES.map((b, i) => [i, st[b[1]] >= b[2] ? -1 : st[b[1]] / b[2]]).filter(x => x[1] >= 0).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0] ?? -1;
   $('logCard').innerHTML = `<div class="lhead"><span class="lnav"><button data-logm="-1" aria-label="${logView === 'y' ? '지난해' : '전달'}">‹</button>${logView === 'y' ? Y + '년' : `${Y}년 ${M + 1}월`}<button data-logm="1" aria-label="${logView === 'y' ? '다음 해' : '다음 달'}">›</button></span><div class="lseg" role="group" aria-label="달력 보기"><button data-logv="m" aria-pressed="${logView === 'm'}">월간</button><button data-logv="y" aria-pressed="${logView === 'y'}">연간</button></div></div>
     ${logView === 'y' ? `<div class="lgrid lyear">${Array.from({length: 12}, (_, m) => { const p = `${Y}-${String(m + 1).padStart(2, '0')}`, n = st.days.filter(d => d.startsWith(p)).length;
       return `<button class="lym${m === M && Y === today0.getFullYear() ? ' now' : ''}" data-logym="${m}" aria-label="${m + 1}월 ${n}번"><span>${m + 1}월${n ? `<b>${n}</b>` : ''}</span><span class="lmini">${'<i></i>'.repeat(new Date(Y, m, 1).getDay())}${Array.from({length: new Date(Y, m + 1, 0).getDate()}, (_, d) => { const k = `${p}-${String(d + 1).padStart(2, '0')}`, rs = byDay[k] || [], w = rs.find(r => logs.has(String(r.id)));
@@ -1875,9 +1883,10 @@ function drawLog(past) {
     : `<div class="lgrid">${[...'일월화수목금토'].map(x => `<i>${x}</i>`).join('')}${cells}</div>`}
     ${past.some(r => !logs.has(String(r.id))) ? '<p class="lhint">테두리 칸은 기록 전이에요</p>' : ''}
     <div class="lnum"><div><b>${st.days.filter(d => d.startsWith(ym)).length}</b>${now ? '이번 달' : M + 1 + '월'}</div><div><b>${st.days.filter(d => d.startsWith(Y + '-')).length}</b>${Y}년</div><div><b>${st.p}</b>가 본 곳</div></div>
-    <div class="lbt">업적<small>${on} / ${BADGES.length}</small></div>${nx < 0 ? '' : `
-    <button class="lnext" data-bd="${nx}">${medal(nx, st)}<div><strong>다음 업적 · ${BADGES[nx][0]}</strong><small>${bdLeft(nx, st)}</small><div class="lbar"><i style="--p:${Math.round(st[BADGES[nx][1]] / BADGES[nx][2] * 100)}%"></i></div></div></button>`}
-    <div class="lbdg">${BADGES.map((b, i) => `<button class="bd${st[b[1]] >= b[2] ? ' on' : ''}${logPop.includes(b[0]) ? ' pop' : ''}" data-bd="${i}" aria-label="${b[0]} ${st[b[1]] >= b[2] ? '받음' : `${st[b[1]]}/${b[2]}`}">${medal(i, st)}${b[0]}</button>`).join('')}</div>`;
+    <div class="lbt">업적<small>${on} / ${BADGES.length}</small></div>
+    <div class="lbdg">${BDGRP.map(([g, ids]) => { const nx = ids.find(i => st[BADGES[i][1]] < BADGES[i][2]);
+      return `<div class="lgr"><div class="lgh">${g}<small>${nx == null ? '다 받았어요' : `${BADGES[nx][0]}까지 ${bdLeft(nx, st)}`}</small></div><div class="lst">${ids.map((i, k) => { const [nm, kd, v] = BADGES[i], on = st[kd] >= v;
+        return (k ? `<u><i style="width:${Math.round(Math.min(1, st[kd] / v) * 100)}%"></i></u>` : '') + `<button class="bd${on ? ' on' : ''}${logPop.includes(nm) ? ' pop' : ''}" data-bd="${i}" aria-label="${nm} ${on ? '받음' : `${st[kd]}/${v}`}">${medal(i, st)}</button>`; }).join('')}</div></div>`; }).join('')}</div>`;
   if (logDir) $('logCard').querySelector('.lgrid').animate([{opacity: 0, transform: logDir === 2 ? 'scale(.94)' : `translateX(${logDir * 28}px)`}, {opacity: 1, transform: 'none'}], {duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)'});   // logDir 2 = 월간 ↔ 연간 바꿈, ±1 = 옆으로 넘김
   if (logPop.length) $('logCard').querySelector('.bd.pop')?.scrollIntoView({block: 'nearest', inline: 'center', behavior: 'smooth'});
   logStamp = null; logPop = []; logDir = 0;
@@ -2567,8 +2576,8 @@ const hm = s => { const d = new Date(s); return d.getHours() + ':' + String(d.ge
 const bubble = (body, mine, name, meta, acts, cont, av = '') => `<div class="cm${mine ? ' me' : ''}${cont ? ' cont' : ''}${av && !mine ? ' ha' : ''}">${av && !mine && !cont ? av : ''}${name && !cont && !mine ? `<small>${name}</small>` : ''}<div class="cb"><p>${esc(body)}</p><time>${meta}</time></div>${acts ? `<span class="cx">${acts}</span>` : ''}</div>`;
 const DMCOLS0 = 'id,created_at,sender,recipient,mountain,route,climb_date,sender_nick,body,read_at';
 // 프로필 그림: 0 = 그림 없음(이름 첫 글자), 1~12 = img/av 의 그림. 채팅 · 쪽지에는 서버가 글을 쓸 때 찍어 둔 번호가 온다.
-const AVN = 12, avSrc = n => n > 0 && n <= AVN + 10 ? `img/av/${n}.webp` : '';   // 13~22 = 업적 그림 (13 + 업적 순서, migrate-avatar-unlock.sql 이 받았는지 확인)
-const AVTIER = [0, 1, 6, 2, 8, 9, 7, 3, 4, 5];   // 업적 그림 보이는 순서: 쉬운 업적(아기 다람쥐) → 어려운 업적(100번 호랑이). 뒤로 갈수록 센 동물
+const AVN = 12, avSrc = n => n > 0 && n <= AVN + BADGES.length ? `img/av/${n}.webp` : '';   // 13~22 = 업적 그림 (13 + 업적 순서, migrate-avatar-unlock.sql 이 받았는지 확인)
+const AVTIER = [0, 10, 1, 12, 6, 2, 8, 9, 7, 13, 3, 11, 4, 14, 5];   // 업적 그림 보이는 순서: 쉬운 업적(아기 다람쥐) → 어려운 업적(100번 호랑이). 뒤로 갈수록 센 동물
 const avOpen = i => !logOff && (st => st[BADGES[i][1]] >= BADGES[i][2])(logStat(pastAll()));   // 업적 i 를 받았나
 const avatarEl = (n, name, cls = 'av') => `<span class="${cls}"${avSrc(n) ? ` style="background-image:url(${avSrc(n)})"` : ''} aria-hidden="true">${avSrc(n) ? '' : esc([...(name || '회')][0])}</span>`;
 // 서버에 프로필 칸(migrate-profile.sql)이 아직 없으면 그 칸만 빼고 다시 받는다
