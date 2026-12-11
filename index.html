@@ -318,7 +318,7 @@ button.route:active,a.route:active{filter:brightness(.95)}
 .qcap b{font-size:1rem;font-weight:800;color:var(--ink);margin-right:8px}
 #regCrews{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;overflow:visible}
 .cchip{display:inline-flex;align-items:stretch;border-radius:12px;background:var(--bg);overflow:hidden;transition:box-shadow .2s,background-color .2s}
-.cchip>button:first-child{padding:8px 4px 8px 14px;text-align:left;font-weight:800;font-size:.83rem;line-height:1.25}
+.cchip>button:first-child{display:flex;align-items:center;gap:8px;padding:7px 4px 7px 7px;text-align:left;font-weight:800;font-size:.83rem;line-height:1.25}
 .cchip small{display:block;font-size:.72rem;font-weight:500;color:var(--sub)}
 .cchip .cx{padding:0 12px 0 8px;font-size:1.11rem;color:var(--ph)}
 .cchip[aria-current=true]{background:var(--brand-soft);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--brand) 45%,transparent)}
@@ -841,6 +841,7 @@ html:not(.dark) .pfedit{background:#fff}
 .pfgrid button{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;transition:transform .12s}
 .pfgrid button:active{transform:scale(.92)}
 .pfgrid .av{width:100%;height:100%;font-size:1.2rem}
+.pfgrid .phb{color:var(--sub);background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--hair)}
 .pfgrid button[aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--brand)}
 .pfgrid button.lk{position:relative}
 .pfgrid button.lk .av{filter:grayscale(1) brightness(.55);opacity:.55}
@@ -979,6 +980,29 @@ details[open]>.psum::after{transform:rotate(90deg)}
 #bdDlg .bdn{font-size:.8rem;color:var(--sub);font-weight:700}
 @media (prefers-reduced-motion:reduce){:is(.logc,#bdDlg) *{animation:none!important;transition:none!important}}
 #logDlg .ntsave{background:var(--brand);color:var(--on-brand)}
+.cini{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--bg) center/cover;color:#1b1206;font-weight:900;font-size:.95rem}
+.cini.s{width:28px;height:28px;font-size:.75rem}
+#meQuick{padding-top:0;padding-bottom:0}
+.crw{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 0;border-bottom:1px solid var(--line);text-align:left}
+.crw:active{opacity:.6}
+.crw>span:not(.cini){flex:1;min-width:0}
+.crw strong{display:block;font-weight:800}
+.crw small{display:block;color:var(--sub);font-size:.8rem;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crw i{font-style:normal;color:var(--ph);font-size:1.3rem;letter-spacing:1px;padding:0 4px}
+.crwadd{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:52px;font-weight:800;font-size:.88rem;color:var(--sub)}
+.crwadd b{font-size:1.2rem;color:var(--brand)}
+.crwadd:active{opacity:.6}
+#crewDlg .ntsave{background:var(--brand);color:var(--on-brand)}
+.crhead{display:flex;align-items:flex-end;gap:14px;margin-top:14px}
+#crewPic{position:relative;width:76px;height:76px;flex:none;border-radius:50%;padding:0}
+#crewPic .cini{width:100%;height:100%;font-size:1.8rem}
+#crewPic::after{content:"";position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23101816' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E") center/15px no-repeat;box-shadow:0 0 0 3px var(--card)}
+.crf{display:flex;align-items:center;justify-content:space-between;min-height:54px;border-bottom:1px solid var(--line);font-weight:700}
+.stp{display:flex;align-items:center;gap:4px}.stp button{width:40px;height:40px;border-radius:12px;background:var(--bg);font-size:1.2rem;font-weight:700}
+.stp b{min-width:78px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.crsel{height:40px;border-radius:12px;background:var(--bg);color:var(--ink);border:0;padding:0 12px;font:inherit;font-weight:700}
+.crchk{display:flex;gap:8px;margin-top:14px}.crchk button{flex:1;min-height:44px;border-radius:14px;background:var(--bg);font-weight:700;font-size:.83rem;color:var(--sub)}
+.crchk button[aria-pressed=true]{background:var(--brand-soft);color:var(--brand);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--brand) 45%,transparent)}
 #logDlg textarea.field{height:auto;padding:14px 16px;resize:none;line-height:1.5}
 summary.srow{cursor:pointer}
 summary.srow b::after{content:"›";display:inline-block;color:var(--ph);font-size:1.44rem;font-weight:700;transform:rotate(90deg);transition:transform .2s}
@@ -1306,7 +1330,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
     </div>
 
     <div class="blk">
-    <div class="sec"><h2>저장된 팀</h2></div>
+    <div class="sec"><h2>저장된 팀</h2><span class="cap" id="meQuickCap"></span></div>
     <section class="card set" id="meQuick"></section>
     </div>
 
@@ -1507,6 +1531,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
     <label class="pfname"><span>이름</span><input class="field" id="profName" maxlength="12" autocomplete="off" placeholder="2~12자로 적어 주세요"><small id="profCnt"></small></label></div>
   <p class="pfwhy" id="profWhy" role="status"></p>
   <p class="pfq">그림 고르기<button data-av="0" id="profNone" aria-pressed="false">그림 없이 첫 글자로</button></p>
+  <input type="file" id="profFile" accept="image/*" hidden>
   <div class="pfgrid" id="profGrid" role="group" aria-label="프로필 그림"></div>
   <p class="pfq">업적 그림</p>
   <div class="pfgrid" id="profGrid2" role="group" aria-label="업적으로 여는 프로필 그림"></div>
@@ -1531,6 +1556,20 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
   <input class="field" id="rptB" maxlength="200" placeholder="더 알려 줄 게 있다면 적어 주세요" autocomplete="off" enterkeyhint="send">
   <button class="close ntsave" id="rptSend" disabled>알리기</button>
   <p class="cap rptnote">확인한 뒤 공지로 올릴게요. 이름은 보이지 않아요.</p>
+  <button class="close" onclick="this.closest('dialog').close()">닫기</button>
+</dialog>
+<dialog id="crewDlg" aria-labelledby="crewH" tabindex="-1">
+  <span class="grab"></span>
+  <h2 id="crewH">팀 고치기</h2>
+  <div class="crhead"><button id="crewPic" aria-label="팀 사진 고르기"></button><input type="file" id="crewFile" accept="image/*" hidden>
+    <label class="pfname"><span>팀 이름</span><input class="field" id="crewName" maxlength="12" autocomplete="off" placeholder="예: 토요 클럽"></label></div>
+  <div class="crf"><span>인원</span><div class="stp"><button data-cst="people:-1" aria-label="인원 줄이기">−</button><b id="crewPpl"></b><button data-cst="people:1" aria-label="인원 늘리기">+</button></div></div>
+  <div class="crf"><span>팀 수</span><div class="stp"><button data-cst="teams:-1" aria-label="팀 수 줄이기">−</button><b id="crewTm"></b><button data-cst="teams:1" aria-label="팀 수 늘리기">+</button></div></div>
+  <div class="crf"><span>등반 시작</span><div class="stp"><button data-cst="start:-1" aria-label="한 시간 일찍">−</button><b id="crewSt"></b><button data-cst="start:1" aria-label="한 시간 늦게">+</button></div></div>
+  <div class="crf"><span>난이도</span><select id="crewLv" class="crsel"></select></div>
+  <div class="crchk"><button data-ctg="newbie" aria-pressed="false">처음 오는 사람 있음</button><button data-ctg="edu" aria-pressed="false">교육 팀</button></div>
+  <button class="close ntsave" id="crewSave">저장하기</button>
+  <button class="close" id="crewDel" hidden>팀 지우기</button>
   <button class="close" onclick="this.closest('dialog').close()">닫기</button>
 </dialog>
 <dialog id="logDlg" aria-labelledby="logH" tabindex="-1">
@@ -1930,14 +1969,19 @@ const lv = l => l === '입문' ? '입문 팀' : l + ' 선등';
 const clock = h => h == null ? '' : h < 12 ? `오전 ${h || 12}시` : `오후 ${h > 12 ? h - 12 : 12}시`;   // 오전 · 오후로만 적는다
 // 팀 상태 표시: 확정한 팀은 칸에 초록 기운과 테두리가 들어오고, 미정은 아무 표시 없이 그대로. 처음 오는 사람은 수준 옆의 노란 딱지.
 const teamLine = r => [r.start != null && clock(r.start) + ' 등반 시작', lv(r.level), r.newbie && '처음 오는 사람 있음', r.edu && '교육 팀'].filter(Boolean).join(' · ');
-// 저장된 팀: 어느 길에 가든 '누구와 어떻게 가는지'만 이름을 붙여 기억한다. 최근에 쓴 순으로 세 개까지.
+// 저장된 팀: 어느 길에 가든 '누구와 어떻게 가는지'만 이름을 붙여 기억한다. 최근에 쓴 순으로 다섯 개까지. img = 팀 사진(96px jpeg, 이 휴대폰에만)
 // ponytail: 휴대폰마다 따로 저장. 기기 간에 맞추려면 서버 표로 옮긴다.
 let crews = JSON.parse(localStorage.getItem('crews') || 'null') || (() => { const q = JSON.parse(localStorage.getItem('quick') || 'null');   // 예전 '빠른 입력' 한 건을 팀으로 옮긴다
   return q ? [{name: q.name || '우리 팀', people: q.people || 4, teams: q.teams || 1, level: q.level, start: q.start, newbie: !!q.newbie, edu: !!q.edu}] : []; })();
 crews.forEach(c => { c.level = OLDLV[c.level] || c.level || '5.9 이하'; c.start = Math.min(17, Math.max(5, c.start ?? 8)); });
-const crewLine = c => `${c.people}명 · ${c.teams}팀 · ${teamLine(c)}`;
 const keepCrew = r => { const c = {name: r.name || '우리 팀', people: r.people, teams: r.teams, level: r.level, start: r.start, newbie: !!r.newbie, edu: !!r.edu};
-  crews = [c, ...crews.filter(x => x.name !== c.name)].slice(0, 3); save('crews', crews); };
+  const old = crews.find(x => x.name === c.name); if (old?.img) c.img = old.img;
+  crews = [c, ...crews.filter(x => x.name !== c.name)].slice(0, CREWMAX); save('crews', crews); };
+const CREWMAX = 5, CREWC = ['#FFB86B', '#8FE3BD', '#9DC4F5', '#F5A3C7', '#D7C27A'];
+// 팀 동그라미: 사진이 있으면 사진, 없으면 이름 첫 글자 (색은 이름으로 정해서 순서가 바뀌어도 그대로)
+const crewIni = (c, cls = 'cini') => c.img ? `<span class="${cls}" style="background-image:url(${c.img})" aria-hidden="true"></span>`
+  : `<span class="${cls}" style="background:${CREWC[[...c.name].reduce((a, x) => a + x.charCodeAt(0), 0) % CREWC.length]}" aria-hidden="true">${esc([...c.name][0] || '팀')}</span>`;
+const crewShort = c => `${c.people}명 · ${c.teams}팀 · ${c.start > 12 ? c.start - 12 : c.start}시${c.newbie ? ' · 처음 오는 사람' : ''}${c.edu ? ' · 교육 팀' : ''}`;
 let hotList = [], hotI = 0, hotOpen = false;                                    // 홈 '요즘 인기': 길 다섯 곳과 지금 보여 주는 순서
 function drawHot(next) {
   const el = $('hot'); el.hidden = !hotList.length; if (!hotList.length) return;
@@ -2250,7 +2294,7 @@ function render() {
   if (view === 'me') {
     const nick = myNick();
     $('meProf').innerHTML = user
-      ? `${profOff ? avatarEl(myProf?.avatar || 0, nick, 'avatar') : `<button class="pfav" id="profOpen2" aria-label="프로필 바꾸기">${avatarEl(myProf?.avatar || 0, nick, 'avatar')}</button>`}<div class="pfx"><strong>${esc(nick)}</strong><small>${myProf ? '채팅 · 쪽지에 이 이름과 그림으로 보여요' : profOff ? '카카오로 로그인했어요' : '지금은 카카오 이름이 그대로 보여요'}</small></div>${profOff ? '' : `<button class="pfedit" id="profOpen">${myProf ? '바꾸기' : '프로필 만들기'}</button>`}`
+      ? `${profOff ? avatarEl(myProf?.avatar || 0, nick, 'avatar') : `<button class="pfav" id="profOpen2" aria-label="프로필 바꾸기">${avatarEl(myProf?.avatar || 0, nick, 'avatar', phUrl(user.id, myProf?.photo_v))}</button>`}<div class="pfx"><strong>${esc(nick)}</strong><small>${myProf ? '채팅 · 쪽지에 이 이름과 그림으로 보여요' : profOff ? '카카오로 로그인했어요' : '지금은 카카오 이름이 그대로 보여요'}</small></div>${profOff ? '' : `<button class="pfedit" id="profOpen">${myProf ? '바꾸기' : '프로필 만들기'}</button>`}`
       : sb ? `<div style="flex:1 1 100%"><strong>로그인하면 가는 날을 알릴 수 있어요</strong><small>카카오로 한 번만 로그인하면 돼요</small></div><button class="kakao">카카오로 시작하기</button>`
       : `<div><strong>이 휴대폰에만 저장돼요</strong><small>아직 서버에 연결하지 않았어요</small></div>`;
     const n = mineAll().length;
@@ -2268,9 +2312,9 @@ function render() {
         <div class="plist">${past.map(r => { const m = r.date.slice(0, 7), h = m !== ym ? `<p class="pm">${+m.slice(5)}월${m.slice(0, 4) != today0.getFullYear() ? ` ${m.slice(0, 4)}` : ''}</p>` : ''; ym = m; return h + pastRow(r); }).join('')}</div></details>`
       : `<p class="cap" style="padding:18px 0">지난 일정이 여기에 모여요</p>`;
     drawLog(past);
-    $('meQuick').innerHTML = crews.length
-      ? crews.map((c, i) => `<div class="srow"><span><strong>${esc(c.name)}</strong><small style="text-align:left">${crewLine(c)}</small></span><button class="del" data-crewdel="${i}">지우기</button></div>`).join('')
-      : `<p class="cap" style="padding:18px 0">알릴 때 팀 이름을 적으면 여기에 남아요</p>`;
+    $('meQuickCap').textContent = crews.length ? `${crews.length} / ${CREWMAX}` : '';
+    $('meQuick').innerHTML = crews.map((c, i) => `<button class="crw" data-crewed="${i}" aria-label="${esc(c.name)} 고치기">${crewIni(c)}<span><strong>${esc(c.name)}</strong><small>${crewShort(c)}</small></span><i aria-hidden="true">⋯</i></button>`).join('')
+      + (crews.length < CREWMAX ? '<button class="crwadd" data-crewed="new"><b>+</b>새 팀 만들기</button>' : '');
     $('credits').innerHTML = '모두 위키미디어 공용의 사진을 잘라 썼어요.<br>' + MOUNTAINS.filter(m => PHOTO[m.id]).map(m => `${m.name}: ${PHOTO[m.id]}`).join('<br>') + '<br>북한산 숨은벽: ' + HCRED.sumeun + '<br>북한산 노적봉: ' + HCRED.nojeok + '<br>도봉산 오봉: ' + HCRED.obong
       + (window.GYMS?.length ? '<br><br>인공 암장의 높이 · 요금 일부는 전국 인공암벽 목록(haebyeok.app · heenoaerock.kr, CC BY-NC 4.0)과 맞춰 보았어요.' : '');
     $('logoutGo').hidden = !user;
@@ -2304,7 +2348,7 @@ function render() {
         <p class="htip">${clock(peak)} ${mx}팀 몰림${calm != null ? ` · ${clock(calm)} ${hc[calm] || 0}팀` : ''}</p>`; }
     $('regCrewBox').hidden = !crews.length || !!editing;
     { const nm = $('teamName').value.trim() || '우리 팀', same = c => c.name === nm && c.people === f.people && c.teams === f.teams && c.level === f.level && c.start === f.start;   // 지금 값과 같은 팀은 켜진 칩으로
-      $('regCrews').innerHTML = crews.map((c, i) => `<span class="cchip" aria-current="${same(c)}"><button data-crewpick="${i}">${esc(c.name)}<small>${c.people}명 · ${c.teams}팀 · ${clock(c.start)}</small></button><button class="cx" data-crewdel="${i}" aria-label="${esc(c.name)} 지우기">×</button></span>`).join(''); }
+      $('regCrews').innerHTML = crews.map((c, i) => `<span class="cchip" aria-current="${same(c)}"><button data-crewpick="${i}">${crewIni(c, 'cini s')}<span>${esc(c.name)}<small>${c.people}명 · ${c.teams}팀 · ${clock(c.start)}</small></span></button><button class="cx" data-crewdel="${i}" aria-label="${esc(c.name)} 지우기">×</button></span>`).join(''); }
     document.querySelectorAll('[data-conf]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.conf === '1') === (f.confirmed !== false)));
     $('seg').innerHTML = LEVELS.map(l => `<button aria-pressed="${f.level === l}" data-level="${l}">${l}</button>`).join('');
     $('regH').textContent = editing ? '일정 수정하기' : '일정 등록하기';
@@ -2575,7 +2619,7 @@ async function load() {
   await dmLoad();
   if (user && !LOGLOCAL) { const {data, error} = await sb.from('climb_logs').select('reg_id,memo'); if (old()) return;
     logOff = !!error; logs = new Map((data || []).map(x => [x.reg_id, x.memo])); }
-  if (user && !profOff) { const {data, error} = await sb.from('profiles').select('nick,avatar').maybeSingle();   // 표가 없을 때만 프로필 칸을 숨긴다. 잠깐의 오류로는 숨기지 않는다
+  if (user && !profOff) { const {data, error} = await sb.from('profiles').select('nick,avatar,photo_v').maybeSingle();   // 표가 없을 때만 프로필 칸을 숨긴다. 잠깐의 오류로는 숨기지 않는다
     if (!error) myProf = data; else if (['PGRST205', '42P01'].includes(error.code)) profOff = true; } else if (!user) myProf = null;
   const adm = !!(user && (await sb.from('admins').select('user_id').maybeSingle()).data);
   await loadNotices();
@@ -2595,11 +2639,16 @@ const DMCOLS0 = 'id,created_at,sender,recipient,mountain,route,climb_date,sender
 const AVN = 12, avSrc = n => n > 0 && n <= AVN + BADGES.length ? `img/av/${n}.webp` : '';   // 13~22 = 업적 그림 (13 + 업적 순서, migrate-avatar-unlock.sql 이 받았는지 확인)
 const AVTIER = [0, 10, 1, 12, 6, 2, 8, 9, 7, 13, 3, 11, 4, 14, 5];   // 업적 그림 보이는 순서: 쉬운 업적(아기 다람쥐) → 어려운 업적(100번 호랑이). 뒤로 갈수록 센 동물
 const avOpen = i => !logOff && (st => st[BADGES[i][1]] >= BADGES[i][2])(logStat(pastAll()));   // 업적 i 를 받았나
-const avatarEl = (n, name, cls = 'av') => `<span class="${cls}"${avSrc(n) ? ` style="background-image:url(${avSrc(n)})"` : ''} aria-hidden="true">${avSrc(n) ? '' : esc([...(name || '회')][0])}</span>`;
+const avatarEl = (n, name, cls = 'av', ph = '') => { const s = ph || avSrc(n); return `<span class="${cls}"${s ? ` style="background-image:url(${s})"` : ''} aria-hidden="true">${s ? '' : esc([...(name || '회')][0])}</span>`; };
+// 내 사진: Storage avatars/<user_id>.jpg. 표에는 판 번호(photo_v)만 있고 주소는 여기서 만든다 (migrate-profile-photo.sql)
+const phUrl = (uid, v) => v && uid && sb ? `${JARI.url}/storage/v1/object/public/avatars/${uid}.jpg?v=${v}` : '';
+// 고른 사진을 가운데 정사각형으로 잘라 px 크기 캔버스로 (사진 · 팀 그림 공용)
+const cropPic = (file, px) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { const s = Math.min(im.width, im.height), c = document.createElement('canvas'); c.width = c.height = px;
+  c.getContext('2d').drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, px, px); URL.revokeObjectURL(im.src); ok(c); }; im.onerror = no; im.src = URL.createObjectURL(file); });
 // 서버에 프로필 칸(migrate-profile.sql)이 아직 없으면 그 칸만 빼고 다시 받는다
 let avCols = true;
 const withAv = async f => { let r = await f(avCols); if (avCols && r.error?.code === '42703') { avCols = false; r = await f(false); } return r; };
-const DMC = a => DMCOLS0 + (a ? ',sender_avatar' : ''), CHC = a => 'id,created_at,user_id,nick,body' + (a ? ',avatar' : '');
+const DMC = a => DMCOLS0 + (a ? ',sender_avatar,sender_photo_v' : ''), CHC = a => 'id,created_at,user_id,nick,body' + (a ? ',avatar,photo_v' : '');
 async function dmLoad() {
   if (!user || dmOff) { dms = []; return; }
   if (!chatBlocks) chatBlocks = new Set(((await sb.from('chat_blocks').select('blocked')).data || []).map(x => x.blocked));
@@ -2652,8 +2701,8 @@ function dmCard(r) {
   const head = `<button class="dmb" data-dmk="${esc(key)}" aria-expanded="${open}" aria-label="같은 날 ${teams.size}팀과 1:1 쪽지${nw ? `, 새 쪽지 ${nw}개` : ''}">쪽지${nw ? `<span class="nw">${nw}</span>` : ''}</button>`;
   if (!open) return [head, ''];
   const info = u => { const t = teams.get(u), raw = t?.name || msgs.find(x => x.sender === u)?.sender_nick || '';
-    const an = msgs.filter(x => x.sender === u).at(-1)?.sender_avatar || 0;
-    return {t, raw, label: raw ? esc(raw) : '이름 없는 팀', avh: avatarEl(an, raw || '팀'),
+    const lm = msgs.filter(x => x.sender === u).at(-1), an = lm?.sender_avatar || 0;
+    return {t, raw, label: raw ? esc(raw) : '이름 없는 팀', avh: avatarEl(an, raw || '팀', 'av', phUrl(u, lm?.sender_photo_v)),
       sub: t ? [t.start != null && clock(t.start) + ' 출발', t.people + '명', lv(t.level)].filter(Boolean).join(' · ') : '일정을 취소한 팀'}; };
   const thread = u => msgs.filter(x => x.sender === u || x.recipient === u), sel = dmTh.get(key);
   if (sel && who.includes(sel)) {   // 한 팀과의 1:1 대화
@@ -2713,7 +2762,7 @@ function chatDraw(toEnd) {
   el.innerHTML = list.map((x, i) => { const me = x.user_id === user?.id, p = list[i - 1];
     const cont = p && p.user_id === x.user_id && new Date(x.created_at) - new Date(p.created_at) < 5 * 60e3;   // 5분 안에 이어 쓴 글은 이름을 다시 안 쓴다
     return bubble(x.body, me, `<b>${esc(x.nick || '회원')}</b>${going.has(x.user_id) ? '<i>오는 팀</i>' : ''}`, hm(x.created_at),
-      me || reps ? `<button class="ca" data-cdel="${x.id}">지우기</button>` : user ? `<button class="ca" data-crep="${x.id}">신고</button><button class="ca" data-cblk="${x.user_id}">차단</button>` : '', cont, avatarEl(x.avatar, x.nick, 'cav')); }).join('')
+      me || reps ? `<button class="ca" data-cdel="${x.id}">지우기</button>` : user ? `<button class="ca" data-crep="${x.id}">신고</button><button class="ca" data-cblk="${x.user_id}">차단</button>` : '', cont, avatarEl(x.avatar, x.nick, 'cav', phUrl(x.user_id, x.photo_v))); }).join('')
     || `<p class="empty">아직 대화가 없어요<br>바위 상태나 붐비는 시간을 먼저 물어보세요</p>`;
   if (toEnd || end) el.scrollTop = el.scrollHeight;
 }
@@ -2888,8 +2937,9 @@ const nickBad = v => { const n = [...v].length;
 let profPick = 0;
 function profDraw() {
   const name = $('profName').value.trim() || myNick();
-  $('profPrev').outerHTML = avatarEl(profPick, name, 'avatar big" id="profPrev');
-  $('profGrid').innerHTML = Array.from({length: AVN}, (_, i) => `<button data-av="${i + 1}" aria-pressed="${i + 1 === profPick}" aria-label="그림 ${i + 1}">${avatarEl(i + 1, name, 'av')}</button>`).join('');
+  const myPh = profBlob ? profBlobUrl : phUrl(user?.id, myProf?.photo_v);
+  $('profPrev').outerHTML = avatarEl(profPick === 'ph' ? 0 : profPick, name, 'avatar big" id="profPrev', profPick === 'ph' ? myPh : '');
+  $('profGrid').innerHTML = `<button class="phb" id="profPh" aria-pressed="${profPick === 'ph'}" aria-label="내 사진 ${myPh ? '바꾸기' : '올리기'}">${myPh ? avatarEl(0, name, 'av', myPh) : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'}</button>` + Array.from({length: AVN}, (_, i) => `<button data-av="${i + 1}" aria-pressed="${i + 1 === profPick}" aria-label="그림 ${i + 1}">${avatarEl(i + 1, name, 'av')}</button>`).join('');
   $('profGrid2').innerHTML = AVTIER.map(i => [BADGES[i], i]).map(([b, i]) => avOpen(i) ? `<button data-av="${13 + i}" aria-pressed="${13 + i === profPick}" aria-label="${b[0]} 그림">${avatarEl(13 + i, name, 'av')}</button>`
     : `<button class="lk" data-avlk="${i}" aria-label="${b[0]} 그림, 잠김">${avatarEl(13 + i, name, 'av')}<svg class="lki" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>`).join('');
   $('profNone').setAttribute('aria-pressed', !profPick);
@@ -2898,19 +2948,60 @@ function profDraw() {
   $('profWhy').textContent = v && bad || ''; $('profName').setAttribute('aria-invalid', !!(v && bad));
 }
 document.addEventListener('click', e => {
-  if (e.target.closest('#profOpen,#profOpen2')) { if (needLogin()) return; profPick = myProf?.avatar || 0; $('profName').value = myNick().slice(0, 12); profDraw(); $('profDlg').showModal(); return $('profDlg').focus(); }
+  if (e.target.closest('#profPh')) { if (profPick === 'ph' || !(profBlob || myProf?.photo_v)) $('profFile').click(); else { profPick = 'ph'; profDraw(); } return; }   // 한 번 누르면 고르기, 고른 채로 또 누르면 다른 사진
+  if (e.target.closest('#profOpen,#profOpen2')) { if (needLogin()) return; profBlob = null; profPick = myProf?.photo_v ? 'ph' : myProf?.avatar || 0; $('profName').value = myNick().slice(0, 12); profDraw(); $('profDlg').showModal(); return $('profDlg').focus(); }
   const lk = e.target.closest('[data-avlk]'); if (lk) { lk.animate([{transform: 'rotate(-8deg)'}, {transform: 'rotate(8deg)'}, {transform: 'none'}], 300); return toast(bdTip(BADGES[lk.dataset.avlk])); }
   const b = e.target.closest('[data-av]'); if (b) { profPick = +b.dataset.av; profDraw(); }
 });
 $('profName').addEventListener('input', profDraw);
+// 저장된 팀 고치기 · 새로 만들기 창 (내 정보). crewE = 고치는 중인 값, crewI = 몇 번째 팀('new' 면 새 팀)
+let crewE = null, crewI = null;
+function crewDraw() {
+  const c = crewE; $('crewPic').innerHTML = crewIni({...c, name: $('crewName').value.trim() || '팀'});
+  $('crewPpl').textContent = c.people + '명'; $('crewTm').textContent = c.teams + '팀'; $('crewSt').textContent = clock(c.start);
+  document.querySelectorAll('[data-ctg]').forEach(b => b.setAttribute('aria-pressed', !!c[b.dataset.ctg]));
+}
+function crewOpen(i) {
+  crewI = i; const c = i === 'new' ? {name: '', people: 4, teams: 1, level: '5.9 이하', start: 8, newbie: false, edu: false} : crews[i];
+  crewE = {...c}; $('crewName').value = c.name === '우리 팀' && i === 'new' ? '' : c.name;
+  $('crewLv').innerHTML = LEVELS.map(l => `<option${l === c.level ? ' selected' : ''}>${l}</option>`).join('');
+  $('crewH').textContent = i === 'new' ? '새 팀 만들기' : '팀 고치기'; $('crewDel').hidden = i === 'new';
+  crewDraw(); $('crewDlg').showModal(); $('crewDlg').focus();
+}
+$('crewName').addEventListener('input', crewDraw);
+$('crewPic').addEventListener('click', () => crewE.img ? (crewE.img = null, crewDraw(), toast('팀 사진을 뺐어요. 한 번 더 누르면 새로 고를 수 있어요')) : $('crewFile').click());
+$('crewFile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { crewE.img = (await cropPic(f, 96)).toDataURL('image/jpeg', .8); crewDraw(); } catch { toast('이 사진은 열 수 없어요. 다른 사진을 골라 주세요'); } });
+$('crewDlg').addEventListener('click', e => {
+  const s = e.target.closest('[data-cst]'); if (s) { const [k, d] = s.dataset.cst.split(':'), lim = {people: [1, 30], teams: [1, 9], start: [5, 17]}[k];
+    crewE[k] = Math.max(lim[0], Math.min(lim[1], crewE[k] + +d)); return crewDraw(); }
+  const t = e.target.closest('[data-ctg]'); if (t) { crewE[t.dataset.ctg] = !crewE[t.dataset.ctg]; return crewDraw(); }
+});
+$('crewSave').addEventListener('click', () => {
+  const name = $('crewName').value.trim(); if (!name) return toast('팀 이름을 적어 주세요');
+  if (crews.some((x, k) => x.name === name && k !== crewI)) return toast('같은 이름의 팀이 있어요');
+  const c = {...crewE, name, level: $('crewLv').value}; if (!c.img) delete c.img;
+  if (crewI === 'new') crews.unshift(c); else crews[crewI] = c;
+  save('crews', crews); $('crewDlg').close(); render(); toast(crewI === 'new' ? `'${name}' 팀을 만들었어요` : '저장했어요');
+});
+$('crewDel').addEventListener('click', () => { const c = crews.splice(crewI, 1)[0]; save('crews', crews); $('crewDlg').close(); render(); toast(`'${c.name}' 팀을 지웠어요`); });
+let profBlob = null, profBlobUrl = '';   // 새로 고른 내 사진 (저장할 때 올린다)
+$('profFile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const c = await cropPic(f, 256); profBlob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .85)); URL.revokeObjectURL(profBlobUrl); profBlobUrl = URL.createObjectURL(profBlob); profPick = 'ph'; profDraw(); }
+  catch { toast('이 사진은 열 수 없어요. 다른 사진을 골라 주세요'); } });
 $('profSave').addEventListener('click', async () => {
   const nick = $('profName').value.trim();
   if (nickBad(nick)) return toast(nickBad(nick));
   $('profSave').disabled = true;
-  const {data, error} = await sb.from('profiles').upsert({user_id: user.id, nick, avatar: profPick, updated_at: new Date().toISOString()}).select('nick,avatar').single();
+  let photo_v = null, avatar = profPick;
+  if (profPick === 'ph') { avatar = myProf?.avatar || 0; photo_v = myProf?.photo_v || null;
+    if (profBlob) { const up = await sb.storage.from('avatars').upload(user.id + '.jpg', profBlob, {upsert: true, contentType: 'image/jpeg', cacheControl: '3600'});
+      if (up.error) { $('profSave').disabled = false; return toast('사진을 올리지 못했어요. 잠시 뒤 다시 눌러 주세요'); } photo_v = Date.now(); } }
+  else if (myProf?.photo_v) sb.storage.from('avatars').remove([user.id + '.jpg']);   // 그림으로 바꾸면 올렸던 사진은 지운다
+  const {data, error} = await sb.from('profiles').upsert({user_id: user.id, nick, avatar, photo_v, updated_at: new Date().toISOString()}).select('nick,avatar,photo_v').single();
   $('profSave').disabled = false;
   if (error) return toast(error.code === '23514' ? '쓸 수 없는 이름이에요. 다른 이름으로 적어 주세요' : error.code === 'P0001' ? '아직 받지 않은 업적의 그림이에요' : '저장하지 못했어요. 잠시 뒤 다시 눌러 주세요');
-  myProf = data; $('profDlg').close(); render(); toast('프로필을 바꿨어요. 이제부터 쓰는 글에 보여요');
+  myProf = data; profBlob = null; $('profDlg').close(); render(); toast('프로필을 바꿨어요. 이제부터 쓰는 글에 보여요');
 });
 // 화면을 부드럽게 내려 el 을 맨 위(scroll-margin 만큼 아래)에 둔다. 내려가는 동안 채팅 글이 늦게 붙어 높이가 바뀌어도 매 장면 목표를 다시 잰다.
 function glideTo(el, ms = 650) {
@@ -3011,6 +3102,7 @@ document.addEventListener('click', async e => {
     if (error) return toast('처리하지 못했어요. 잠시 뒤 다시 해 주세요');
     reps = reps.filter(r => r !== x); if (yes) RP.set(x.key, [x.lat, x.lng]);
     toast(yes ? '승인했어요. 지도 핀이 옮겨 갔어요' : '제보를 지웠어요'); return render(); }
+  if (el = hit('[data-crewed]')) return crewOpen(el.dataset.crewed === 'new' ? 'new' : +el.dataset.crewed);
   if (el = hit('[data-crewdel]')) { crews.splice(+el.dataset.crewdel, 1); save('crews', crews); toast('저장된 팀을 지웠어요'); return render(); }
   if (el = hit('[data-opt]')) { const k = $('sheet').dataset.key; setF(k, el.dataset.opt);
     if (k in F) { render(); return drawSheet(k); }                                      // 여러 개 고르는 조건: 창은 그대로 두고 뒤의 목록만 바뀐다
@@ -3231,10 +3323,19 @@ const toPx = ll => { if (mapKind === 'kakao') { const q = kmap.getProjection().c
   const q = lmap.latLngToContainerPoint(ll); return [q.x, q.y]; };
 // 목록에서 고르면 그 핀을 아래 칸 위 빈 자리 가운데로 '스르륵' 옮기고 카드를 연다. 아래 칸 높이는 그대로 둔다(화면이 뛰지 않게).
 // now: 처음 열 때처럼 바로 옮긴다.
+// 핀 · 목록을 누르면(now 아님): 멀리 보고 있었으면 그곳 둘레 봉우리들이 보일 만큼(카카오 레벨 5 · OSM 15, 보내 준 화면보다 한 단계 가까이) 확대하며 가운데로 온다. 이미 더 가까우면 옮기기만.
+const PINZ = {kakao: 5, osm: 15};
 function pinGo(p, now) {
-  const [x, y] = toPx(p.ll), dx = x - $('mapc').clientWidth / 2, dy = y - aimY();
-  if (mapKind === 'kakao') { if (now) kmap.setCenter(kmap.getProjection().coordsFromContainerPoint(new kakao.maps.Point($('mapc').clientWidth / 2 + dx, $('mapc').clientHeight / 2 + dy))); else kmap.panBy(dx, dy); }   // panBy 는 화면 크기 안이면 부드럽게 옮긴다
-  else lmap.panBy([dx, dy], now ? {animate: false} : {animate: true, duration: .35, easeLinearity: .4});
+  const W = $('mapc').clientWidth, H = $('mapc').clientHeight, [x, y] = toPx(p.ll), dx = x - W / 2, dy = y - aimY();
+  if (mapKind === 'kakao') {
+    if (now) kmap.setCenter(kmap.getProjection().coordsFromContainerPoint(new kakao.maps.Point(W / 2 + dx, H / 2 + dy)));
+    else if (kmap.getLevel() <= PINZ.kakao) kmap.panBy(dx, dy);
+    else {   // 옮기기와 확대를 한 번에: 확대(s 배)해도 제자리에 있는 점 A 를 잡으면 핀이 p → t(+ 자리)로 간다. A = (t - s·p) / (1 - s)
+      const s = 2 ** (kmap.getLevel() - PINZ.kakao), ax = (W / 2 - s * x) / (1 - s), ay = (aimY() - s * y) / (1 - s);
+      kmap.setLevel(PINZ.kakao, {anchor: kmap.getProjection().coordsFromContainerPoint(new kakao.maps.Point(ax, ay)), animate: {duration: 450}}); }
+  } else if (now) lmap.panBy([dx, dy], {animate: false});
+  else { const z = Math.max(lmap.getZoom(), PINZ.osm), c = lmap.unproject(lmap.project(p.ll, z).add([0, H / 2 - aimY()]), z);   // 핀이 + 자리에 오는 가운데
+    lmap.flyTo(c, z, {duration: z === lmap.getZoom() ? .35 : .8, easeLinearity: .2}); }
   pinOn(p.el?.(), p);
 }
 // 아래 칸 높이: 낮게(목록 한 줄) · 중간 · 높게. 끌다 놓으면 가까운 자리로, 빠르게 튕기면 그 방향 자리로 간다.
@@ -3282,7 +3383,7 @@ function drawKakao(ps) {
   }
   kmap.relayout(); kover.forEach(o => o.setMap(null));
   kover = ps.map(p => { const el = document.createElement('div'); el.className = 'kpin'; el.innerHTML = pinHtml(p); p.el = () => el.firstChild;
-    el.addEventListener('click', e => { e.stopPropagation(); pinOn(el.firstChild, p); });
+    el.addEventListener('click', e => { e.stopPropagation(); pinGo(p); });
     return new kakao.maps.CustomOverlay({map: kmap, position: new kakao.maps.LatLng(p.ll[0], p.ll[1]), content: el, xAnchor: .5, yAnchor: .5, zIndex: p.t ? 2 : 1, clickable: true}); });
   if (!ps.length) return toast('조건에 맞는 곳이 없어요');
   const b = new kakao.maps.LatLngBounds(); ps.forEach(p => b.extend(new kakao.maps.LatLng(p.ll[0], p.ll[1])));
@@ -3375,7 +3476,7 @@ async function openMap() {
   }
   lmap.invalidateSize(); mlayer?.remove();
   mlayer = L.layerGroup(ps.map(p => { const mk = L.marker(p.ll, {icon: L.divIcon({className: '', iconSize: null, html: pinHtml(p)})})
-    .on('click', () => pinOn(p.el(), p)); p.el = () => mk.getElement()?.firstChild; return mk; })).addTo(lmap);
+    .on('click', () => pinGo(p)); p.el = () => mk.getElement()?.firstChild; return mk; })).addTo(lmap);
   if (ps.length) lmap.fitBounds(L.latLngBounds(ps.map(p => p.ll)).pad(.15), {maxZoom: 13}); else toast('조건에 맞는 곳이 없어요');
   mapPs = ps; mapList(); focusPin(ps);
 }
