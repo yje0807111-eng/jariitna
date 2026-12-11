@@ -864,11 +864,27 @@ html.big .srow .segc button{min-width:0;padding:0 9px}
 .srow small{color:var(--sub);font-size:.83rem;font-weight:500;text-align:right}
 .srow strong{display:block;font-weight:800}
 button.srow{width:100%;text-align:left}
-.srow.past small{display:block;text-align:left;font-weight:500}
-.srow.past .pgo{flex:1;min-width:0;text-align:left}
-.srow.past .chip{min-height:40px;padding:0 14px}
-.srow.past .chip.go{background:var(--brand);color:var(--on-brand);box-shadow:none}
-.srow.past .memo{color:var(--ink);opacity:.8;margin-top:2px}
+#mePast{padding-top:0;padding-bottom:0}
+.psum{display:flex;align-items:center;gap:12px;min-height:66px;list-style:none;cursor:pointer}
+.psum::-webkit-details-marker{display:none}
+.psum::after{content:"›";color:var(--ph);font-size:1.44rem;font-weight:700;transition:transform .2s}
+details[open]>.psum::after{transform:rotate(90deg)}
+.pstk{display:flex;flex:none}
+.pstk i{width:30px;height:30px;border-radius:50%;background:var(--bg) center/cover;box-shadow:0 0 0 2px var(--card);margin-left:-10px}
+.pstk i:first-child{margin-left:0}
+.ptx{flex:1;min-width:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptx small{display:flex;align-items:center;gap:5px;color:var(--sub);font-size:.8rem;font-weight:600;margin-top:2px}
+.ptx small b{width:6px;height:6px;border-radius:50%;background:var(--brand)}
+.plist{border-top:1px solid var(--line);padding-bottom:8px;animation:fade .25s}
+.pm{font-size:.76rem;color:var(--sub);font-weight:800;padding:12px 0 2px}
+.prow{display:flex;align-items:center;gap:8px}
+.prow .pgo{flex:1;min-width:0;display:flex;align-items:baseline;gap:10px;padding:8px 0;text-align:left;font-weight:700;font-size:.9rem}
+.prow .pgo:active{opacity:.6}
+.prow em{font-style:normal;width:50px;flex:none;white-space:nowrap;color:var(--sub);font-size:.8rem;font-variant-numeric:tabular-nums}
+.prow span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow span small{display:block;color:var(--sub);font-size:.76rem;font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.plog{flex:none;min-height:36px;padding:0 4px;font-size:.78rem;font-weight:700;color:var(--ph)}
+.plog.go{color:var(--brand);font-weight:800}
 /* 등반 캘린더: 다녀온 날은 그곳 그림 칸으로 쌓인다 (오클고 달력처럼). 인증 전 날은 점선 칸 */
 .logc{padding:16px 14px 14px;overflow:hidden}
 .logc .lnum{display:flex;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
@@ -964,8 +980,6 @@ button.srow{width:100%;text-align:left}
 @media (prefers-reduced-motion:reduce){:is(.logc,#bdDlg) *{animation:none!important;transition:none!important}}
 #logDlg .ntsave{background:var(--brand);color:var(--on-brand)}
 #logDlg textarea.field{height:auto;padding:14px 16px;resize:none;line-height:1.5}
-.srow.past::after{content:"›";color:var(--ph);font-size:1.44rem;font-weight:700}
-.srow.past:active{background:var(--dim)}
 summary.srow{cursor:pointer}
 summary.srow b::after{content:"›";display:inline-block;color:var(--ph);font-size:1.44rem;font-weight:700;transform:rotate(90deg);transition:transform .2s}
 details[open]>summary.srow b::after{transform:rotate(-90deg)}
@@ -2242,14 +2256,16 @@ function render() {
     const n = mineAll().length;
     // 지난 등록: 최근 것부터. 다섯 건까지 보이고 나머지는 접어 둔다. 줄을 누르면 그 길 정보로.
     const past = pastAll();
-    const cnt = {}; for (const r of past) cnt[r.m + '/' + r.route] = (cnt[r.m + '/' + r.route] || 0) + 1;
-    const fav = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
-    const pastRow = r => { const [y, mo, dd] = r.date.split('-').map(Number), dt = new Date(y, mo - 1, dd), lg = logs.get(String(r.id));
-      return `<div class="srow past"><button class="pgo" data-r="${r.m}/${r.route}"><strong>${fullOf(r.m, r.route)}</strong><small>${y}.${mo}.${dd} (${WD[dt.getDay()]}) · ${r.people}명 · ${r.teams}팀</small>${lg ? `<small class="memo">${esc(lg)}</small>` : ''}</button>${logOff ? '' : `<button class="chip${lg == null ? ' go' : ''}" data-log="${r.id}">${lg == null ? '다녀왔어요' : '기록함'}</button>`}</div>`; };
+    // 지난 일정: 평소엔 한 줄로 접어 두고, 누르면 달별 글 목록이 펼쳐진다. 줄을 누르면 그 길 정보로.
+    const pastRow = r => { const [, mo, dd] = r.date.split('-').map(Number), lg = logs.get(String(r.id));
+      return `<div class="prow"><button class="pgo" data-r="${r.m}/${r.route}"><em>${dd}일 ${WD[new Date(r.date + 'T00:00').getDay()]}</em><span>${fullOf(r.m, r.route)}${lg ? `<small>${esc(lg)}</small>` : ''}</span></button>${logOff ? '' : `<button class="plog${lg == null ? ' go' : ''}" data-log="${r.id}">${lg == null ? '기록하기' : '✓ 다녀옴'}</button>`}</div>`; };   // 기록 전 = 할 일(주황 단추 글), 기록 후 = 다 한 표시(회색)
+    const todo = logOff ? 0 : past.filter(r => !logs.has(String(r.id))).length, wasOpen = $('mePast').querySelector('details')?.open;
+    const pics = [...new Set(past.map(r => r.m))].slice(0, 3).map(m => `<i style="background-image:${artBg(byId(m) || {id: m})}"></i>`).join('');
+    let ym = '';
     $('mePastCount').textContent = past.length ? `${past.length}번` : '';
     $('mePast').innerHTML = past.length
-      ? (fav[1] > 1 ? `<p class="cap" style="padding:14px 0 4px">가장 자주 간 길은 ${fullOf(...fav[0].split('/'))} · ${fav[1]}번</p>` : '')
-        + past.slice(0, 5).map(pastRow).join('') + (past.length > 5 ? `<details><summary class="srow"><span>나머지 ${past.length - 5}번</span><b></b></summary>${past.slice(5).map(pastRow).join('')}</details>` : '')
+      ? `<details${wasOpen ? ' open' : ''}><summary class="psum"><span class="pstk">${pics}</span><span class="ptx">${fullOf(past[0].m, past[0].route)}${past.length > 1 ? ` 외 ${past.length - 1}번` : ''}<small>${todo ? `<b></b>기록 전 ${todo}번` : `최근 ${past[0].date.slice(5).replace('-', '.').replace(/^0/, '')}`}</small></span></summary>
+        <div class="plist">${past.map(r => { const m = r.date.slice(0, 7), h = m !== ym ? `<p class="pm">${+m.slice(5)}월${m.slice(0, 4) != today0.getFullYear() ? ` ${m.slice(0, 4)}` : ''}</p>` : ''; ym = m; return h + pastRow(r); }).join('')}</div></details>`
       : `<p class="cap" style="padding:18px 0">지난 일정이 여기에 모여요</p>`;
     drawLog(past);
     $('meQuick').innerHTML = crews.length
