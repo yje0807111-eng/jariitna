@@ -1255,6 +1255,9 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
 :is(html,html.dark) .routes:has(.myreg){background:none;box-shadow:none;padding:0;overflow:visible}   /* 일정은 한 장씩 떨어진 카드로 */
 .route .cnt.hm{color:var(--mid)} .route .cnt.hf{color:var(--full)}
 .tags i.g{background:var(--dim);color:var(--sub)}
+/* 주황 큰 버튼: 유리 광택 (위 절반에 옅은 빛 + 위아래 얇은 선). 색은 테마의 --brand 그대로 */
+:is(#vHome .dgo,.quick .go,.cta button,#mapCard .mgo,#askYes,dialog .ntsave,#profSave){background-image:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.06) 48%,rgba(255,255,255,0) 48%,rgba(0,0,0,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(90,40,0,.2)}
+.kakao{display:flex;align-items:center;justify-content:center;gap:8px}
 </style>
 </head>
 <body>
@@ -1565,7 +1568,6 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
     <label class="pfname"><span>팀 이름</span><input class="field" id="crewName" maxlength="12" autocomplete="off" placeholder="예: 토요 클럽"></label></div>
   <div class="crf"><span>인원</span><div class="stp"><button data-cst="people:-1" aria-label="인원 줄이기">−</button><b id="crewPpl"></b><button data-cst="people:1" aria-label="인원 늘리기">+</button></div></div>
   <div class="crf"><span>팀 수</span><div class="stp"><button data-cst="teams:-1" aria-label="팀 수 줄이기">−</button><b id="crewTm"></b><button data-cst="teams:1" aria-label="팀 수 늘리기">+</button></div></div>
-  <div class="crf"><span>등반 시작</span><div class="stp"><button data-cst="start:-1" aria-label="한 시간 일찍">−</button><b id="crewSt"></b><button data-cst="start:1" aria-label="한 시간 늦게">+</button></div></div>
   <div class="crf"><span>난이도</span><select id="crewLv" class="crsel"></select></div>
   <div class="crchk"><button data-ctg="newbie" aria-pressed="false">처음 오는 사람 있음</button><button data-ctg="edu" aria-pressed="false">교육 팀</button></div>
   <button class="close ntsave" id="crewSave">저장하기</button>
@@ -1600,7 +1602,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
   <span class="grab"></span>
   <h2 id="loginTitle">가는 팀끼리 미리 알려요</h2>
   <p id="loginSub">카카오로 한 번만 로그인하면 돼요</p>
-  <button class="kakao">카카오로 시작하기</button>
+  <button class="kakao"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.6.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>카카오로 시작하기</button>
   <button class="close" onclick="this.closest('dialog').close()">닫기</button>
 </dialog>
 <dialog id="sheet" aria-labelledby="sheetTitle" tabindex="-1">
@@ -1973,15 +1975,15 @@ const teamLine = r => [r.start != null && clock(r.start) + ' 등반 시작', lv(
 // ponytail: 휴대폰마다 따로 저장. 기기 간에 맞추려면 서버 표로 옮긴다.
 let crews = JSON.parse(localStorage.getItem('crews') || 'null') || (() => { const q = JSON.parse(localStorage.getItem('quick') || 'null');   // 예전 '빠른 입력' 한 건을 팀으로 옮긴다
   return q ? [{name: q.name || '우리 팀', people: q.people || 4, teams: q.teams || 1, level: q.level, start: q.start, newbie: !!q.newbie, edu: !!q.edu}] : []; })();
-crews.forEach(c => { c.level = OLDLV[c.level] || c.level || '5.9 이하'; c.start = Math.min(17, Math.max(5, c.start ?? 8)); });
-const keepCrew = r => { const c = {name: r.name || '우리 팀', people: r.people, teams: r.teams, level: r.level, start: r.start, newbie: !!r.newbie, edu: !!r.edu};
+crews.forEach(c => { c.level = OLDLV[c.level] || c.level || '5.9 이하'; delete c.start; });   // 시작 시각은 팀이 아니라 그날마다 정한다
+const keepCrew = r => { const c = {name: r.name || '우리 팀', people: r.people, teams: r.teams, level: r.level, newbie: !!r.newbie, edu: !!r.edu};
   const old = crews.find(x => x.name === c.name); if (old?.img) c.img = old.img;
   crews = [c, ...crews.filter(x => x.name !== c.name)].slice(0, CREWMAX); save('crews', crews); };
 const CREWMAX = 5, CREWC = ['#FFB86B', '#8FE3BD', '#9DC4F5', '#F5A3C7', '#D7C27A'];
 // 팀 동그라미: 사진이 있으면 사진, 없으면 이름 첫 글자 (색은 이름으로 정해서 순서가 바뀌어도 그대로)
 const crewIni = (c, cls = 'cini') => c.img ? `<span class="${cls}" style="background-image:url(${c.img})" aria-hidden="true"></span>`
   : `<span class="${cls}" style="background:${CREWC[[...c.name].reduce((a, x) => a + x.charCodeAt(0), 0) % CREWC.length]}" aria-hidden="true">${esc([...c.name][0] || '팀')}</span>`;
-const crewShort = c => `${c.people}명 · ${c.teams}팀 · ${c.start > 12 ? c.start - 12 : c.start}시${c.newbie ? ' · 처음 오는 사람' : ''}${c.edu ? ' · 교육 팀' : ''}`;
+const crewShort = c => `${c.people}명 · ${c.teams}팀${c.newbie ? ' · 처음 오는 사람' : ''}${c.edu ? ' · 교육 팀' : ''}`;
 let hotList = [], hotI = 0, hotOpen = false;                                    // 홈 '요즘 인기': 길 다섯 곳과 지금 보여 주는 순서
 function drawHot(next) {
   const el = $('hot'); el.hidden = !hotList.length; if (!hotList.length) return;
@@ -2295,7 +2297,7 @@ function render() {
     const nick = myNick();
     $('meProf').innerHTML = user
       ? `${profOff ? avatarEl(myProf?.avatar || 0, nick, 'avatar') : `<button class="pfav" id="profOpen2" aria-label="프로필 바꾸기">${avatarEl(myProf?.avatar || 0, nick, 'avatar', phUrl(user.id, myProf?.photo_v))}</button>`}<div class="pfx"><strong>${esc(nick)}</strong><small>${myProf ? '채팅 · 쪽지에 이 이름과 그림으로 보여요' : profOff ? '카카오로 로그인했어요' : '지금은 카카오 이름이 그대로 보여요'}</small></div>${profOff ? '' : `<button class="pfedit" id="profOpen">${myProf ? '바꾸기' : '프로필 만들기'}</button>`}`
-      : sb ? `<div style="flex:1 1 100%"><strong>로그인하면 가는 날을 알릴 수 있어요</strong><small>카카오로 한 번만 로그인하면 돼요</small></div><button class="kakao">카카오로 시작하기</button>`
+      : sb ? `<div style="flex:1 1 100%"><strong>로그인하면 가는 날을 알릴 수 있어요</strong><small>카카오로 한 번만 로그인하면 돼요</small></div><button class="kakao"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.6.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>카카오로 시작하기</button>`
       : `<div><strong>이 휴대폰에만 저장돼요</strong><small>아직 서버에 연결하지 않았어요</small></div>`;
     const n = mineAll().length;
     // 지난 등록: 최근 것부터. 다섯 건까지 보이고 나머지는 접어 둔다. 줄을 누르면 그 길 정보로.
@@ -2347,8 +2349,8 @@ function render() {
         <div class="haxis">${hs.map(h => `<span class="${h === f.start ? 'on' : ''}">${h > 12 ? h - 12 : h}</span>`).join('')}</div>
         <p class="htip">${clock(peak)} ${mx}팀 몰림${calm != null ? ` · ${clock(calm)} ${hc[calm] || 0}팀` : ''}</p>`; }
     $('regCrewBox').hidden = !crews.length || !!editing;
-    { const nm = $('teamName').value.trim() || '우리 팀', same = c => c.name === nm && c.people === f.people && c.teams === f.teams && c.level === f.level && c.start === f.start;   // 지금 값과 같은 팀은 켜진 칩으로
-      $('regCrews').innerHTML = crews.map((c, i) => `<span class="cchip" aria-current="${same(c)}"><button data-crewpick="${i}">${crewIni(c, 'cini s')}<span>${esc(c.name)}<small>${c.people}명 · ${c.teams}팀 · ${clock(c.start)}</small></span></button><button class="cx" data-crewdel="${i}" aria-label="${esc(c.name)} 지우기">×</button></span>`).join(''); }
+    { const nm = $('teamName').value.trim() || '우리 팀', same = c => c.name === nm && c.people === f.people && c.teams === f.teams && c.level === f.level;   // 지금 값과 같은 팀은 켜진 칩으로
+      $('regCrews').innerHTML = crews.map((c, i) => `<span class="cchip" aria-current="${same(c)}"><button data-crewpick="${i}">${crewIni(c, 'cini s')}<span>${esc(c.name)}<small>${c.people}명 · ${c.teams}팀</small></span></button><button class="cx" data-crewdel="${i}" aria-label="${esc(c.name)} 지우기">×</button></span>`).join(''); }
     document.querySelectorAll('[data-conf]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.conf === '1') === (f.confirmed !== false)));
     $('seg').innerHTML = LEVELS.map(l => `<button aria-pressed="${f.level === l}" data-level="${l}">${l}</button>`).join('');
     $('regH').textContent = editing ? '일정 수정하기' : '일정 등록하기';
@@ -2895,15 +2897,6 @@ async function editReg(old, r) {
 }
 // 길에서 '등록'을 눌렀을 때: 저장된 팀이 있으면 어느 팀으로 갈지 고르는 창을 띄우고, 고르면 그 팀으로 바로 올린다. 팀이 없으면 등록 화면으로.
 function startReg(m, name) { openReg(m, name); }   // 팀은 등록 화면의 '저장된 팀'에서 고른다
-async function crewReg(c) {
-  if (busy || !pend) return;
-  const r = {date: dkey(sel), m: pend.m, route: pend.name, people: c.people, teams: c.teams, level: c.level, start: c.start, newbie: c.newbie, edu: c.edu, name: c.name === '우리 팀' ? '' : c.name, confirmed: true};
-  busy = true; const ok = await addReg(r); busy = false;
-  if (!ok) return;
-  keepCrew(r); toast(`${label(sel)} ${fullOf(r.m, r.route)} · ${c.name} 팀으로 등록했어요`); render();
-  const card = document.querySelector(`main:not([hidden]) .mr[data-date="${r.date}"][data-r="${r.m}/${r.route}"]`)?.closest('.myreg');   // 내 등록이 보이는 화면이면 방금 것을 보여 준다
-  if (card) { card.scrollIntoView({behavior: still ? 'auto' : 'smooth', block: 'center'}); if (!still) card.animate([{boxShadow: '0 0 0 2px var(--brand)'}, {boxShadow: '0 0 0 2px transparent'}], {duration: 1400, easing: 'ease-out'}); }
-}
 // 같은 날 같은 루트를 두 번 올리지 않게 막는다 (버튼을 연달아 눌러도 한 번만).
 async function addReg(r) {
   const dup = '이미 등록한 날이에요. 내 일정에서 볼 수 있어요';
@@ -2958,11 +2951,11 @@ $('profName').addEventListener('input', profDraw);
 let crewE = null, crewI = null;
 function crewDraw() {
   const c = crewE; $('crewPic').innerHTML = crewIni({...c, name: $('crewName').value.trim() || '팀'});
-  $('crewPpl').textContent = c.people + '명'; $('crewTm').textContent = c.teams + '팀'; $('crewSt').textContent = clock(c.start);
+  $('crewPpl').textContent = c.people + '명'; $('crewTm').textContent = c.teams + '팀';
   document.querySelectorAll('[data-ctg]').forEach(b => b.setAttribute('aria-pressed', !!c[b.dataset.ctg]));
 }
 function crewOpen(i) {
-  crewI = i; const c = i === 'new' ? {name: '', people: 4, teams: 1, level: '5.9 이하', start: 8, newbie: false, edu: false} : crews[i];
+  crewI = i; const c = i === 'new' ? {name: '', people: 4, teams: 1, level: '5.9 이하', newbie: false, edu: false} : crews[i];
   crewE = {...c}; $('crewName').value = c.name === '우리 팀' && i === 'new' ? '' : c.name;
   $('crewLv').innerHTML = LEVELS.map(l => `<option${l === c.level ? ' selected' : ''}>${l}</option>`).join('');
   $('crewH').textContent = i === 'new' ? '새 팀 만들기' : '팀 고치기'; $('crewDel').hidden = i === 'new';
@@ -2973,7 +2966,7 @@ $('crewPic').addEventListener('click', () => crewE.img ? (crewE.img = null, crew
 $('crewFile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try { crewE.img = (await cropPic(f, 96)).toDataURL('image/jpeg', .8); crewDraw(); } catch { toast('이 사진은 열 수 없어요. 다른 사진을 골라 주세요'); } });
 $('crewDlg').addEventListener('click', e => {
-  const s = e.target.closest('[data-cst]'); if (s) { const [k, d] = s.dataset.cst.split(':'), lim = {people: [1, 30], teams: [1, 9], start: [5, 17]}[k];
+  const s = e.target.closest('[data-cst]'); if (s) { const [k, d] = s.dataset.cst.split(':'), lim = {people: [1, 30], teams: [1, 9]}[k];
     crewE[k] = Math.max(lim[0], Math.min(lim[1], crewE[k] + +d)); return crewDraw(); }
   const t = e.target.closest('[data-ctg]'); if (t) { crewE[t.dataset.ctg] = !crewE[t.dataset.ctg]; return crewDraw(); }
 });
@@ -3087,11 +3080,10 @@ document.addEventListener('click', async e => {
   if (el = hit('[data-sheet]')) return openSheet(el.dataset.sheet);
   // 저장된 팀 수정: 그 팀 값으로 채운 등록 화면을 연다 (등록하면 그 팀이 고친 값으로 다시 저장된다)
   if (el = hit('[data-crewedit]')) { const c = crews[+el.dataset.crewedit]; $('sheet').close(); openReg(pend.m, pend.name);
-    f = {...f, people: c.people, teams: c.teams, level: c.level, start: c.start, newbie: c.newbie, edu: c.edu}; $('teamName').value = c.name === '우리 팀' ? '' : c.name; return render(); }
+    f = {...f, people: c.people, teams: c.teams, level: c.level, newbie: c.newbie, edu: c.edu}; $('teamName').value = c.name === '우리 팀' ? '' : c.name; return render(); }
   if (el = hit('[data-crewx]')) { const c = crews.splice(+el.dataset.crewx, 1)[0]; save('crews', crews); toast(`'${c.name}' 팀을 지웠어요`);
     if (!crews.length) { $('sheet').close(); return openReg(pend.m, pend.name); } return startReg(pend.m, pend.name); }
-  if (el = hit('[data-crew]')) { $('sheet').close(); return el.dataset.crew === 'new' ? openReg(pend.m, pend.name) : crewReg(crews[+el.dataset.crew]); }
-  if (el = hit('[data-crewpick]')) { const c = crews[+el.dataset.crewpick]; f = {...f, people: c.people, teams: c.teams, level: c.level, start: c.start, newbie: c.newbie, edu: c.edu}; $('teamName').value = c.name === '우리 팀' ? '' : c.name; render(); return pop(`[data-crewpick="${el.dataset.crewpick}"]`); }
+  if (el = hit('[data-crewpick]')) { const c = crews[+el.dataset.crewpick]; f = {...f, people: c.people, teams: c.teams, level: c.level, newbie: c.newbie, edu: c.edu}; $('teamName').value = c.name === '우리 팀' ? '' : c.name; render(); return pop(`[data-crewpick="${el.dataset.crewpick}"]`); }
   if (hit('[data-repgo]')) mapRep = true;
   if (hit('[data-navmap]')) { e.preventDefault(); return navMap(cur); }
   if (hit('[data-repgo]')) { mapSrc = {fv: 'r', hit: routesOn(sel).filter(x => x.m === cur.m), ms: []}; mapFocus = cur.m + '/' + cur.z; return openMap(); }
