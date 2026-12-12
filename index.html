@@ -644,7 +644,8 @@ html.demo .stick{top:26px}
 /* 지도: 산 찾기의 길 · 산 탭 줄 오른쪽 끝 단추로 연다 */
 #mapv{position:fixed;top:0;bottom:0;left:50%;width:min(480px,100%);transform:translateX(-50%);z-index:40;background:var(--bg)}
 #mapv[hidden]{display:none}
-#mapc{position:absolute;inset:0;background:var(--bg)}
+#mapc,.mghost{position:absolute;inset:0;background:var(--bg)}
+.mghost{z-index:400;pointer-events:none;overflow:hidden;will-change:transform,opacity}   /* 확대할 때 잠깐 덮는 이전 지도 */
 html.dark #mapc .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
 .maptop{position:absolute;left:14px;right:14px;top:calc(12px + env(safe-area-inset-top));z-index:500;display:flex;align-items:center;gap:10px;pointer-events:none}
 .maptop>*{pointer-events:auto}
@@ -658,15 +659,16 @@ html.dark #mapc .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightnes
 .leaflet-marker-icon:has(.pin.t){z-index:1000!important}
 .pin.t i{background:var(--brand);color:var(--on-brand)}
 .pin.on{outline:2.5px solid var(--brand)}
+.km div:has(>.kpin>.pin.on){z-index:9!important}   /* 고른 핀은 겹친 다른 핀 위로 */
 .zlo .pin b{display:none}.zlo .pin{padding:3px}
 .leaflet-div-icon{background:none;border:0}
 /* 카카오맵: 핀은 CustomOverlay 가 이미 가운데에 맞추니 옮기지 않는다. 어두운 화면에서는 바탕 지도 그림만 어둡게 뒤집는다 */
 .kpin .pin{transform:none;cursor:pointer}
 /* 바탕 지도 그림은 타일마다 따로가 아니라 타일 층(img 를 담은 div) 하나에 한 번만 뒤집는다 → 덜 깜빡인다.
    카카오가 타일을 0.2초 동안 흐렸다 밝히는 것도 끈다(이동 · 확대 때 번쩍이는 원인). ponytail: 카카오 내부 div 구조에 기댄다. 바뀌면 지도가 밝게 나올 뿐 깨지지는 않는다 */
-#mapc.km img,#mapc .leaflet-tile{transition:none!important}
-#mapc.km>div:first-child>div:first-child>div>img{transform:scale(1.008)}   /* 타일을 1px쯤 겹쳐 이음매 줄을 없앤다 */
-html.dark #mapc.km>div:first-child>div:first-child>div:has(>img){filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
+#mapc.km img,.mghost img,#mapc .leaflet-tile{transition:none!important}
+.km>div:first-child>div:first-child>div>img{transform:scale(1.008)}   /* 타일을 1px쯤 겹쳐 이음매 줄을 없앤다 */
+html.dark .km>div:first-child>div:first-child>div:has(>img){filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
 /* 아래 칸: 손잡이를 끌거나, 목록 맨 위에서 위아래로 밀면 높이가 바뀐다 (낮게 · 중간 · 높게 세 자리에 멈춤) */
 #mapSheet{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:500;display:flex;flex-direction:column;height:45%;border-radius:18px;background:var(--card);box-shadow:0 6px 24px rgba(0,0,0,.35);transition:height .3s cubic-bezier(.2,.8,.2,1)}
 #mapSheet.drag{transition:none}
@@ -1097,6 +1099,7 @@ header.stick{padding-top:10px;padding-bottom:8px}
 .calmts .chip{min-height:38px;padding:0 14px;font-size:.83rem;background:var(--bg)}
 .calmts .chip[aria-pressed=true]{background:var(--ink);color:var(--card)}
 .calmts{gap:6px;overflow:visible;margin:2px 0 8px;padding:0;display:grid;grid-template-columns:1fr 1.2fr 1.4fr}
+.calmts.two{grid-template-columns:1fr 2fr}
 .cfc{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 28px 7px 12px;border-radius:12px;background:var(--bg);position:relative;text-align:left;transition:background-color .2s,transform .12s}
 .cfc::after{content:"";position:absolute;right:12px;top:50%;width:6px;height:6px;margin-top:-5px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);opacity:.45}
 .cfc small{font-size:.7rem;font-weight:700;color:var(--sub)}
@@ -1236,7 +1239,7 @@ nav button[aria-current]{background:none}
 .blk{margin-top:14px;padding:4px 18px 6px;border-radius:var(--r);background:var(--glass);box-shadow:inset 0 0 0 1px var(--line)}
 .blk[hidden]{display:none}
 .blk>.sec{margin:6px 0 0;min-height:36px}   /* 구역 제목 줄: 위 · 아래 여백을 줄인다. 오른쪽 단추는 누르는 칸(44px)을 유지한 채 위아래로 겹친다 */
-.blk>.sec button{margin:-4px 0}
+.blk>.sec button{margin:-4px 0;white-space:nowrap}
 :is(html,html.dark) .blk>.routes.routes{background:none;box-shadow:none;border-radius:0;margin-top:0}
 :is(html,html.dark) .blk .routes .route{padding-left:0;padding-right:0}
 :is(html,html.dark) .blk>.card.card{background:none;box-shadow:none;padding:0;margin-top:0}
@@ -1413,11 +1416,11 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
         <div class="fsearch">
           <label class="search">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input id="gq" type="search" placeholder="가려는 길 이름 (예: 취나드B)" autocomplete="off" enterkeyhint="search">
+            <input id="gq" type="search" placeholder="길이나 암장 이름" autocomplete="off" enterkeyhint="search">
           </label>
           <button class="scancel">닫기</button>
         </div>
-        <button class="ibtn sbtn" aria-label="길 이름으로 검색"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+        <button class="ibtn sbtn" aria-label="길이나 암장 이름으로 검색"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
       </header>
     </div>
     <div id="goQuickBox">
@@ -1432,7 +1435,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
       <section class="card routes" id="goMine"></section>
     </div>
     <div class="blk">
-      <div class="sec"><h2 id="goTitle"></h2></div>
+      <div class="sec"><h2 id="goTitle"></h2><button id="goMapBtn"></button></div>
       <section class="card routes" id="goList"></section>
     </div>
   </main>
@@ -2047,7 +2050,8 @@ const MT = new Map(MOUNTAINS.map(m => [m.id, m])), byId = id => MT.get(id);
 // 자연 | 인공: 홈 · 산 찾기 · 지도 · 달력은 고른 쪽만 보여 준다. 내 일정 · 쪽지 · 내 정보는 둘 다 섞어서 보여 준다.
 let mode = localStorage.getItem('mode') === 'a' && window.GYMS?.length ? 'a' : 'n';
 const artOn = () => mode === 'a', inMode = x => !!(x.art || x.gym) === artOn(), MTS = () => MOUNTAINS.filter(inMode);
-const setMode = v => { if (v === mode) return; mode = v; localStorage.setItem('mode', v); for (const k in F) F[k] = []; fq = ''; if ($('fq')) $('fq').value = ''; cs = null; };
+const setMode = v => { if (v === mode) return; mode = v; localStorage.setItem('mode', v); for (const k in F) F[k] = []; fq = ''; if ($('fq')) $('fq').value = ''; cs = null; if (!SORTK().includes(fs)) fs = 'pop'; };
+const SORTK = () => artOn() ? ['pop', 'quiet', 'high'] : ['pop', 'quiet', 'grade', 'len', 'h'];   // 암장에는 난이도 · 소요시간이 없다
 const gymIO = g => g.indoor == null ? '' : g.indoor === 'both' ? '실내 · 야외' : g.indoor ? '실내' : '야외';   // 모르면 안 적는다
 const gymBits = r => [r.gym.off && `<b class="goff">${r.gym.off}</b>`, r.mt?.area || byId(r.m).area, gymIO(r.gym), r.gym.h && `높이 ${r.gym.h}m`];
 const known = (...a) => a.filter(Boolean).join(' · ') || '루트 정보 확인 중';
@@ -2063,6 +2067,7 @@ const SORTS = {
   pop:   ['인기',     '팀 많은 순',     (a, b) => b.t - a.t],
   grade: ['난이도',   '쉬운 순',        by(r => gradeNum(r.grade))],
   len:   ['길이',     '긴 순',          by(r => r.len, -1)],
+  high:  ['높이',     '높은 순',        by(r => r.len, -1)],   // 인공 암장의 벽 높이
   h:     ['소요시간', '짧은 순',        by(r => r.h)],
   ap:    ['어프로치', '짧은 순',        by(r => r.ap)],
   km:    ['위치',     '도심에서 가까운 순', (a, b) => a.mt.km - b.mt.km],
@@ -2070,6 +2075,12 @@ const SORTS = {
 
 const routesOn = i => ROUTES.map(r => { const s = Math.round(sample(byId(r.m), i) * r.share);
   return {...r, mt: byId(r.m), t: s + countOn('teams', i, r.m, r.name), p: s * 4 + countOn('people', i, r.m, r.name)}; });
+let goMap = null;   // 내 일정에서 찾은 길 전부 (지도로 보기에 쓴다). 찾는 중이 아니면 null
+const goRow = r => `
+  <button class="route" data-go="${r.m}/${r.name}">
+    <span class="info"><strong>${full(r)}</strong><small>${r.gym ? knownH(byId(r.m).area, gymIO(r.gym)) : knownH(regionOf(byId(r.m)), byId(r.m).name, r.grade, r.pitch && r.pitch + '피치')}</small></span>
+    <span class="cnt" style="color:var(--brand)">등록</span>
+  </button>`;
 const routeRow = (r, no, more) => `
   <button class="route" data-r="${r.m}/${r.name}">
     ${no ? `<span class="no">${no}</span>` : ''}
@@ -2095,7 +2106,7 @@ const setF = (k, v) => {
   if (k === 'st') return void (f.start = +v);
   if (['cr', 'cm', 'crt'].includes(k) && cs) cs.tmp = false;                              // 직접 고른 것은 남긴다
   if (k === 'cr') { const {m} = csNow(); csSet(m && regionOf(byId(m)) !== v && v ? {r: v, m: '', rt: ''} : {r: v}); return calRedraw(); }   // 달력: 지역 · 산 · 길
-  if (k === 'cm') { csSet({m: v, r: v ? regionOf(byId(v)) : csNow().r, rt: ''}); return calRedraw(); }
+  if (k === 'cm') { csSet({m: v, r: v ? regionOf(byId(v)) : csNow().r, rt: v && byId(v).art ? '리드벽' : ''}); return calRedraw(); }
   if (k === 'crt') { csSet({rt: v}); return calRedraw(); }
   if (k === 'fs') return void (fs = v);
   const a = F[k];                                                                        // 여러 개 고르기: 누르면 켜지고 다시 누르면 꺼진다. '전체'는 모두 끈다
@@ -2112,9 +2123,9 @@ const OPTS = {
   fg: () => ['난이도', Object.entries(GR).map(([k, [t]]) => [k, t])],
   fl: () => ['길이', Object.entries(GL).map(([k, [t]]) => [k, t, k === 's' ? '한 피치쯤' : k === 'l' ? '긴 멀티피치' : ''])],
   fh: () => ['소요시간', Object.entries(GH).map(([k, [t]]) => [k, t])],
-  fs: () => ['정렬', ['pop', 'quiet', 'grade', 'len', 'h'].map(k => [k, SORTS[k][0], SORTS[k][1]])],
+  fs: () => ['정렬', SORTK().map(k => [k, SORTS[k][0], SORTS[k][1]])],
   cr: () => ['지역', [['', '전체', '', pickCnt({})], ...[...new Set(MTS().map(regionOf))].map(x => [x, x, '', pickCnt({r: x})])]],
-  cm: () => ['산', [['', '전체', '', pickCnt({r: csNow().r})], ...MTS().filter(m => !csNow().r || regionOf(m) === csNow().r).map(m => [m.id, m.name, m.area, pickCnt({m: m.id})]).sort((a, b) => (b[3]?.[0] || 0) - (a[3]?.[0] || 0) || a[1].localeCompare(b[1], 'ko'))]],   // 그날 팀 많은 산부터
+  cm: () => [artOn() ? '암장' : '산', [['', '전체', '', pickCnt({r: csNow().r})], ...MTS().filter(m => !csNow().r || regionOf(m) === csNow().r).map(m => [m.id, m.name, m.area, pickCnt({m: m.id})]).sort((a, b) => (b[3]?.[0] || 0) - (a[3]?.[0] || 0) || a[1].localeCompare(b[1], 'ko'))]],   // 그날 팀 많은 산부터
   crt: () => [byId(csNow().m).name + '의 길', [['', '전체', '', pickCnt({m: csNow().m})], ...ROUTES.filter(r => r.m === csNow().m).map(r => [r.name, r.name, [r.z, r.grade].filter(Boolean).join(' · '), pickCnt({m: r.m, rt: r.name})]).sort((a, b) => (b[3]?.[0] || 0) - (a[3]?.[0] || 0) || a[1].localeCompare(b[1], 'ko'))]],   // 그날 팀 많은 길부터
   st: () => ['등반 시작 시각', Array.from({length: 13}, (_, i) => [String(i + 5), clock(i + 5)])],   // 새벽 5시 ~ 오후 5시
 };
@@ -2156,7 +2167,7 @@ function drawSheet(k) {
   const [, pm, pd] = (calPick || '').split('-').map(Number);
   $('sheetTitle').innerHTML = title + (multi ? '<small>여러 개 고를 수 있어요</small>' : ['cr', 'cm', 'crt'].includes(k) && calPick ? `<small>${pm}월 ${pd}일 ${WD[new Date(+calPick.slice(0, 4), pm - 1, pd).getDay()]}요일</small>` : '');
   $('sheetDone').hidden = !multi;
-  if (multi) $('sheetDone').textContent = '길 ' + $('mtTitle').textContent + ' 보기';
+  if (multi) $('sheetDone').textContent = (artOn() ? '암장 ' : '길 ') + $('mtTitle').textContent + ' 보기';
   const on = v => multi ? (v === '' ? !F[k].length : F[k].includes(v)) : getF(k) === v;
   const rows = opts.map(([v, t, sub, c]) => `<button class="opt" data-opt="${v}" aria-pressed="${on(v)}"><span>${t}${sub ? `<small>${sub}</small>` : ''}</span>${c ? `<b class="ocnt ${c[1] ? 'badge ' + c[1] : ''}">${c[0]}팀</b>` : ''}</button>`).join('');
   const grid = opts.length >= 7 && opts.every(([, t, sub, c]) => !sub && !c && t.length <= 7);          // 짧은 선택지가 일곱 개 넘으면 격자
@@ -2168,11 +2179,11 @@ function drawSheet(k) {
       <p class="tcap">오후 (5시까지)</p><div class="tgrid">${[12, 13, 14, 15, 16, 17].map(cell).join('')}</div>
       <p class="cap" style="padding:14px 2px 2px">이보다 이르거나 늦게 시작하면 가장 가까운 시각을 골라 주세요.</p>`;
   }
-  if (k === 'fs') $('sheetList').insertAdjacentHTML('beforeend', '<p class="cap" style="padding:14px 2px 2px">위의 난이도 · 길이 · 시간을 누르면 범위를 좁힐 수 있어요.</p>');
+  if (k === 'fs' && !artOn()) $('sheetList').insertAdjacentHTML('beforeend', '<p class="cap" style="padding:14px 2px 2px">위의 난이도 · 길이 · 시간을 누르면 범위를 좁힐 수 있어요.</p>');
   $('sheet').dataset.key = k;
   const find = k === 'cm' || k === 'crt';                                                // 목록이 긴 산 · 길에만 검색칸
   if ($('sheetFind').hidden === find || $('sheetQ').dataset.k !== k) { $('sheetQ').value = ''; $('sheetQ').dataset.k = k; }
-  $('sheetFind').hidden = !find; $('sheetQ').placeholder = k === 'crt' ? '길 이름' : '산 이름이나 지역'; sheetFilter();
+  $('sheetFind').hidden = !find; $('sheetQ').placeholder = k === 'crt' ? '길 이름' : artOn() ? '암장 이름이나 지역' : '산 이름이나 지역'; sheetFilter();
   $('sheetList').scrollTop = multi ? top : 0;
 }
 
@@ -2228,7 +2239,7 @@ function render() {
   if ((view === 'reg' || view === 'detail') && !inMode(byId(cur.m))) setMode(byId(cur.m).art ? 'a' : 'n');   // 내 일정에서 인공 암장을 열면 그쪽으로 맞춘다
   document.querySelectorAll('.mtab').forEach(el => el.hidden = !window.GYMS?.length);
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
-  $('fPg').textContent = $('tabFindT').textContent = artOn() ? '인공암벽 찾기' : '산 찾기'; $('tabFindT').className = artOn() ? 'long' : ''; $('mlistH').textContent = artOn() ? '인공 암장' : '산';
+  $('fPg').textContent = $('tabFindT').textContent = artOn() ? '인공암벽 찾기' : '산 찾기'; $('tabFindT').className = artOn() ? 'long' : ''; $('mlistH').textContent = artOn() ? '인공 암장' : '산'; $('fq').placeholder = artOn() ? '암장 이름이나 지역' : '산 · 길 이름이나 지역';
   $('nav').classList.toggle('off', view === 'reg' || view === 'detail');
   if (view !== 'detail') chatClose();
   $('tabGo').classList.toggle('dot', dms.some(x => x.recipient === user?.id && !x.read_at && !chatBlocks?.has(x.sender)));
@@ -2432,13 +2443,10 @@ function render() {
     }
     const key = gq.trim().toLowerCase();
     const recent = [...new Set([...mineAll().map(r => r.m + '/' + r.route), ...seen])].map(k => { const [m, ...n] = k.split('/'); return routeOf(m, n.join('/')); }).filter(Boolean).slice(0, 3);   // 최근 세 곳만
-    const list = key ? ROUTES.filter(r => (byId(r.m).name + r.z + r.name).toLowerCase().includes(key)).slice(0, 40) : recent;
-    $('goTitle').textContent = key ? `찾은 길 ${list.length}개` : recent.length ? '최근에 본 길' : '길 이름을 적어 보세요';
-    $('goList').innerHTML = list.map(r => `
-      <button class="route" data-go="${r.m}/${r.name}">
-        <span class="info"><strong>${full(r)}</strong><small>${knownH(byId(r.m).name, r.grade, r.pitch && r.pitch + '피치')}</small></span>
-        <span class="cnt" style="color:var(--brand)">등록</span>
-      </button>`).join('') || `<p class="empty">${key ? '그런 이름의 길이 없어요.<br>' + $('tabFindT').textContent + '에서 둘러볼 수 있어요' : '위 칸에 길 이름을 적으면<br>바로 알릴 수 있어요'}</p>`;
+    const k2 = key.replace(/[\s·]/g, ''), found = k2 ? routesOn(sel).filter(r => hayOf(r).includes(k2)) : [], list = key ? found.slice(0, 40) : recent;
+    goMap = key ? found : null; $('goMapBtn').hidden = !!key && !found.length; $('goMapBtn').textContent = key ? '지도로 보기 ›' : '지도에서 고르기 ›';
+    $('goTitle').textContent = key ? `찾은 곳 ${found.length}개` : recent.length ? '최근에 본 길' : '길 · 암장 찾기';
+    $('goList').innerHTML = list.map(goRow).join('') + (found.length > 40 ? '<p class="cap" style="padding:12px 2px 4px">앞의 40개만 보여요. 나머지는 지도에서 볼 수 있어요</p>' : '') || `<p class="empty">${key ? '그런 이름의 길이나 암장이 없어요.<br>' + $('tabFindT').textContent + '에서 둘러볼 수 있어요' : '돋보기로 찾거나 지도에서 고르면<br>바로 등록할 수 있어요'}</p>`;
     return;
   }
 
@@ -2818,7 +2826,7 @@ const calDay = (k, sc = csNow()) => { const o = calCnt.get(k.slice(0, 4) + '-' +
 const calMtName = csName;
 function drawCalMts() {                                                                    // 지역 › 산 › 길. 누르면 고르는 창
   const {r, m, rt} = csNow(), b = (k, lab, v, off) => `<button class="cfc" data-csheet="${k}"${off ? ' disabled' : ''} aria-pressed="${!!v}"><small>${lab}</small><span>${v || '전체'}</span></button>`;
-  $('calMts').innerHTML = b('cr', '지역', r) + b('cm', '산', m && byId(m).name) + b('crt', '길', rt, !m);
+  $('calMts').innerHTML = b('cr', '지역', r) + b('cm', artOn() ? '암장' : '산', m && byId(m).name) + (artOn() ? '' : b('crt', '길', rt, !m)); $('calMts').classList.toggle('two', artOn());   // 암장은 벽이 하나라 길 칸이 없다
 }
 function openCal() { if (location.hash === '#detail' && cur) csSet({r: regionOf(byId(cur.m)), m: cur.m, rt: cur.name, tmp: true}, false);   // 길 화면에서 열면 그 길로 (기억하지는 않는다)
   const d = dates[sel]; calY = d.getFullYear(); calM = d.getMonth(); calMode = 'd'; calPick = dkey(sel); drawCal(0); $('cal').showModal(); $('cal').focus(); }
@@ -3123,6 +3131,7 @@ document.addEventListener('click', async e => {
   if (hit('#fMoreBtn')) { fmax += 60; return render(); }
   if (el = hit('#hotX')) { hotOpen = !hotOpen; $('hot').classList.toggle('open', hotOpen); $('hot').querySelector('.hotl').inert = !hotOpen;
     el.ariaExpanded = hotOpen; el.ariaLabel = hotOpen ? '접기' : '펼치기'; return; }
+  if (hit('#goMapBtn')) { document.activeElement?.blur(); mapSrc = {fv: 'r', hit: goMap || routesOn(sel).filter(inMode), ms: [], reg: true}; mapFocus = null; return openMap(); }   // 내 일정: 찾은 곳만(안 찾았으면 전부) 지도로, 카드에서 바로 등록
   if (hit('#mapBtn')) return openMap();
   if (hit('#mlistMore')) { mapSrc = {fv: 'r', hit: routesOn(sel).filter(inMode), ms: []}; mapFocus = null; return openMap(); }   // 홈 '산 전체 보기'는 지도로
   if (hit('#fReset, #fClear')) { for (const k in F) F[k] = []; csFromF(); fq = ''; $('fq').value = ''; $('fhead').classList.remove('q'); return render(); }
@@ -3323,7 +3332,7 @@ function mapList() {
   const vis = mapPs.filter(p => { const [x, y] = toPx(p.ll); return x >= 0 && x <= W && y >= 0 && y <= bot; }).sort(meLL ? (x, y) => kmDist(meLL, x.ll) - kmDist(meLL, y.ll) : (x, y) => y.t - x.t || y.n - x.n);   // 내 위치를 알면 가까운 순
   $('mapSheet').hidden = false; c.scrollTop = 0;
   c.innerHTML = `<p class="mlh">화면 안 ${vis.length}곳${vis.length > 40 ? '<small>팀 많은 40곳</small>' : ''}</p>`
-    + (vis.slice(0, 40).map(p => `<button class="mli" data-pk="${esc(p.key)}"><span><b>${p.name}</b><small>${[meLL && fmtKm(kmDist(meLL, p.ll)), p.sub || p.m.area, (mapSrc.fv === 'm' ? '맞는 길 ' : '길 ') + p.n + '개'].filter(Boolean).join(' · ')}</small></span><em${p.t ? ' class="t"' : ''}>${p.t ? p.t + '팀' : '0팀'}</em></button>`).join('')
+    + (vis.slice(0, 40).map(p => `<button class="mli" data-pk="${esc(p.key)}"><span><b>${p.name}</b><small>${[meLL && fmtKm(kmDist(meLL, p.ll)), p.sub || p.m.area, p.m.art ? gymIO(p.rs?.[0]?.gym || {}) : (mapSrc.fv === 'm' ? '맞는 길 ' : '길 ') + p.n + '개'].filter(Boolean).join(' · ')}</small></span><em${p.t ? ' class="t"' : ''}>${p.t ? p.t + '팀' : '0팀'}</em></button>`).join('')
       || '<p class="cap" style="padding:8px 0 14px">이 화면엔 핀이 없어요. 지도를 움직이거나 줄여 보세요.</p>');
 }
 const mapIdle = () => { if (cardMode === 'list' && !$('mapv').hidden) mapList(); };
@@ -3333,14 +3342,25 @@ const toPx = ll => { if (mapKind === 'kakao') { const q = kmap.getProjection().c
 // now: 처음 열 때처럼 바로 옮긴다.
 // 핀 · 목록을 누르면(now 아님): 멀리 보고 있었으면 그곳 둘레 봉우리들이 보일 만큼(카카오 레벨 5 · OSM 15, 보내 준 화면보다 한 단계 가까이) 확대하며 가운데로 온다. 이미 더 가까우면 옮기기만.
 const PINZ = {kakao: 5, osm: 15};
+// 카카오맵 확대: 카카오 기본 확대는 멀리서 오면 그림을 수백 배 늘려 깨지고, 자리 계산 오차도 같이 커져 엉뚱한 곳에 선다.
+// 그래서 지도는 바로 그 자리 · 그 배율로 옮겨 놓고, 이전 화면을 한 장 덮어 핀 쪽으로 다가가게 한 뒤 새 그림이 다 오면 걷어 낸다.
+function kmZoom(ll, x, y, dx, dy) {
+  document.querySelector('.mghost')?.remove();
+  const el = $('mapc'), g = !still && el.cloneNode(true), n = kmap.getLevel() - PINZ.kakao;
+  if (g) { g.removeAttribute('id'); g.classList.add('mghost'); g.querySelectorAll('.kpin').forEach(k => k.remove()); g.style.transformOrigin = `${x}px ${y}px`; el.after(g);
+    g.animate([{transform: 'none'}, {transform: `translate(${-dx}px,${-dy}px) scale(${Math.min(2.2, 2 ** n)})`}], {duration: 520, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'forwards'});
+    const t0 = performance.now(), off = () => { const t = performance.now() - t0;   // 카카오의 tilesloaded 는 그림이 오기 전에 울려서 그림을 직접 본다. 느려도 2초면 걷는다
+      if (t < 260 || (t < 2000 && [...el.querySelectorAll('img')].some(i => !i.complete))) return setTimeout(off, 40);
+      g.animate([{opacity: 1}, {opacity: 0}], {duration: 280, easing: 'ease-out', fill: 'forwards'}).onfinish = () => g.remove(); };
+    setTimeout(off, 260); }
+  kmap.setLevel(PINZ.kakao); centerAt(ll);
+}
 function pinGo(p, now) {
   const W = $('mapc').clientWidth, H = $('mapc').clientHeight, [x, y] = toPx(p.ll), dx = x - W / 2, dy = y - aimY();
   if (mapKind === 'kakao') {
     if (now) kmap.setCenter(kmap.getProjection().coordsFromContainerPoint(new kakao.maps.Point(W / 2 + dx, H / 2 + dy)));
     else if (kmap.getLevel() <= PINZ.kakao) kmap.panBy(dx, dy);
-    else {   // 옮기기와 확대를 한 번에: 확대(s 배)해도 제자리에 있는 점 A 를 잡으면 핀이 p → t(+ 자리)로 간다. A = (t - s·p) / (1 - s)
-      const s = 2 ** (kmap.getLevel() - PINZ.kakao), ax = (W / 2 - s * x) / (1 - s), ay = (aimY() - s * y) / (1 - s);
-      kmap.setLevel(PINZ.kakao, {anchor: kmap.getProjection().coordsFromContainerPoint(new kakao.maps.Point(ax, ay)), animate: {duration: 450}}); }
+    else kmZoom(p.ll, x, y, dx, dy);
   } else if (now) lmap.panBy([dx, dy], {animate: false});
   else { const z = Math.max(lmap.getZoom(), PINZ.osm), c = lmap.unproject(lmap.project(p.ll, z).add([0, H / 2 - aimY()]), z);   // 핀이 + 자리에 오는 가운데
     lmap.flyTo(c, z, {duration: z === lmap.getZoom() ? .35 : .8, easeLinearity: .2}); }
@@ -3418,7 +3438,7 @@ function mapCard(p) {
   const nav = ap ? '' : `<a class="mrep" href="https://map.kakao.com/link/to/${encodeURIComponent(p.name)},${p.ll[0]},${p.ll[1]}" target="_blank" rel="noopener">카카오맵 길찾기 ↗</a>`;
   const foot = `<button class="mrep" data-rep>핀이 틀렸나요? 위치 알려 주기</button>`;
   if (!p.rs) { c.innerHTML = `${back}<h3>${p.name}</h3><p class="cap">${p.m.area} · 맞는 길 ${p.n}개 · ${label(sel)} ${p.t}팀</p>${ap}<button class="mgo" data-mapm="${p.m.id}">이 산의 길 보기</button>${nav}${foot}`; return; }
-  c.innerHTML = `${back}<h3>${p.name}${p.sub ? ` <small class="cap">${p.sub}</small>` : ''}</h3><p class="cap">길 ${p.n}개 · ${label(sel)} ${p.t}팀</p>${ap}${nav && `<div style="margin-top:12px">${nav}</div>`}<div class="routes" style="margin-top:10px">${p.rs.sort(SORTS[fs][2]).slice(0, 30).map(r => routeRow(r, 0, false)).join('')}</div>${foot}`;
+  c.innerHTML = `${back}<h3>${p.name}${p.sub ? ` <small class="cap">${p.sub}</small>` : ''}</h3><p class="cap">${p.m.art ? '' : `길 ${p.n}개 · `}${label(sel)} ${p.t}팀</p>${ap}${nav && `<div style="margin-top:12px">${nav}</div>`}<div class="routes" style="margin-top:10px">${p.rs.sort(SORTS[fs][2]).slice(0, mapSrc.reg ? 99 : 30).map(r => mapSrc.reg ? goRow(r) : routeRow(r, 0, false)).join('')}</div>${foot}`;
 }
 // 위치 알려 주기: 카드 대신 고르는 칸을 띄우고, 지도 가운데 + 자리를 보낸다. 관리자가 승인하면 핀이 그 자리로 옮겨 간다.
 function repStart() {
@@ -3471,7 +3491,7 @@ async function openMap() {
   if (!mapSrc) return;
   $('mapv').hidden = false; $('mapSheet').hidden = true; aim(false); sheetTo(sheetStops()[1]); history.pushState({map: MAPTOK}, '');
   await rpFind(); const ps = mapPins();
-  $('mapCap').textContent = `${mapSrc.fv === 'm' ? '산' : '길'} ${ps.reduce((a, p) => a + (mapSrc.fv === 'm' ? 1 : p.n), 0)}${mapSrc.fv === 'm' ? '곳' : '개'} · ${label(sel)}`;
+  $('mapCap').textContent = `${mapSrc.fv === 'm' ? '산' : goMap && mapSrc.reg ? '찾은 곳' : artOn() ? '암장' : '길'} ${ps.reduce((a, p) => a + (mapSrc.fv === 'm' ? 1 : p.n), 0)}${mapSrc.fv === 'm' ? '곳' : '개'} · ${label(sel)}`;
   if (window.JARI?.kakaoMap && mapKind !== 'osm') {
     try { await loadKakao(); mapKind = 'kakao'; await kmFind(); const kp = mapPs = mapPins(); drawKakao(kp); mapList(); return focusPin(kp); } catch { mapKind = 'osm'; console.warn('카카오맵을 불러오지 못해 OpenStreetMap 으로 보여요 (키 · 사이트 주소 등록을 확인)'); }
   }
