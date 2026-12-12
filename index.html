@@ -1165,6 +1165,7 @@ nav .in{pointer-events:auto;max-width:452px;margin:0 auto;background:var(--nav);
   box-shadow:0 8px 28px rgba(10,20,15,.14),0 0 0 1px var(--line);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px}
 nav button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;justify-content:center;border-radius:18px;font-size:.83rem;font-weight:700;color:var(--sub);transition:background .15s}
 nav button[aria-current]{color:var(--ink);background:var(--dim)}
+#tabFindT{white-space:nowrap}#tabFindT.long{font-size:min(.75rem,12px);letter-spacing:-.03em;line-height:1.66}   /* '인공암벽 찾기'도 한 줄에 */
 nav button:active{background:var(--dim)}
 
 .toast{position:fixed;left:50%;bottom:120px;transform:translate(-50%,20px);background:var(--inv-bg);color:var(--inv-fg);padding:14px 20px;border-radius:18px;
@@ -1512,7 +1513,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
 
 <nav id="nav"><div class="nextc" id="nextChip" hidden></div><div class="in">
   <button id="tabHome" onclick="location.hash=''"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5z"/></svg>홈</button>
-  <button id="tabFind" onclick="location.hash='find'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>산 찾기</button>
+  <button id="tabFind" onclick="location.hash='find'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span id="tabFindT">산 찾기</span></button>
   <button id="tabGo" onclick="location.hash='go'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>내 일정</button>
   <button id="tabMe" onclick="location.hash='me'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>내 정보</button>
 </div></nav>
@@ -2220,7 +2221,7 @@ function render() {
   if ((view === 'reg' || view === 'detail') && !inMode(byId(cur.m))) setMode(byId(cur.m).art ? 'a' : 'n');   // 내 일정에서 인공 암장을 열면 그쪽으로 맞춘다
   document.querySelectorAll('.mtab').forEach(el => el.hidden = !window.GYMS?.length);
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
-  $('fPg').textContent = artOn() ? '암장 찾기' : '산 찾기'; $('mlistH').textContent = artOn() ? '인공 암장' : '산';
+  $('fPg').textContent = $('tabFindT').textContent = artOn() ? '인공암벽 찾기' : '산 찾기'; $('tabFindT').className = artOn() ? 'long' : ''; $('mlistH').textContent = artOn() ? '인공 암장' : '산';
   $('nav').classList.toggle('off', view === 'reg' || view === 'detail');
   if (view !== 'detail') chatClose();
   $('tabGo').classList.toggle('dot', dms.some(x => x.recipient === user?.id && !x.read_at && !chatBlocks?.has(x.sender)));
@@ -2416,7 +2417,7 @@ function render() {
     $('goQuickBox').hidden = true;                                                   // 빠른 입력은 없앴다: 홈 맨 위 달력에서 골라 등록한다
     $('goMineBox').hidden = !!gq.trim();                                              // 길을 찾는 중에는 찾은 길이 먼저 보이게 숨긴다
     $('goMineCap').textContent = mineAll().length ? `${mineAll().length}개` : '';
-    $('goMine').innerHTML = mineRows(mineOpen ? Infinity : 6, true) + (mineAll().length > 6 ? `<button class="tmore" id="mineFold" aria-expanded="${mineOpen}">${mineOpen ? '접기' : `${mineAll().length - 6}개 더 보기`}</button>` : '') || `<p class="empty">아직 일정이 없어요.<br>홈에서 날짜와 길을 고르면 바로 등록할 수 있어요</p>`;
+    $('goMine').innerHTML = mineRows(mineOpen ? Infinity : 6, true) + (mineAll().length > 6 ? `<button class="tmore" id="mineFold" aria-expanded="${mineOpen}">${mineOpen ? '접기' : `${mineAll().length - 6}개 더 보기`}</button>` : '') || `<button class="crwadd" onclick="location.hash='find'"><b>+</b>일정 추가하기</button>`;
     if (crews.length) {
       $('goQuickTitle').textContent = '날짜를 고르고 길을 누르면 바로 알릴 수 있어요';
       $('goQuickSub').textContent = '저장된 팀 · ' + crews.map(c => `${c.name} ${c.people}명`).join(' · ');
@@ -2430,7 +2431,7 @@ function render() {
       <button class="route" data-go="${r.m}/${r.name}">
         <span class="info"><strong>${full(r)}</strong><small>${knownH(byId(r.m).name, r.grade, r.pitch && r.pitch + '피치')}</small></span>
         <span class="cnt" style="color:var(--brand)">등록</span>
-      </button>`).join('') || `<p class="empty">${key ? '그런 이름의 길이 없어요.<br>산 찾기에서 둘러볼 수 있어요' : '위 칸에 길 이름을 적으면<br>바로 알릴 수 있어요'}</p>`;
+      </button>`).join('') || `<p class="empty">${key ? '그런 이름의 길이 없어요.<br>' + $('tabFindT').textContent + '에서 둘러볼 수 있어요' : '위 칸에 길 이름을 적으면<br>바로 알릴 수 있어요'}</p>`;
     return;
   }
 
