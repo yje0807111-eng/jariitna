@@ -709,13 +709,20 @@ html.dark #mapc.km>div:first-child>div:first-child>div:has(>img){filter:invert(1
 .nt .ntl{margin-right:6px;font-weight:800;color:var(--c)}
 .nt .ntb{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .nt .ntb b{font-weight:800;line-height:1.35}
-.nt .ntd{font-size:.89rem;font-weight:500;color:var(--sub);line-height:1.45;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.nt .ntd{font-size:.75rem;font-weight:600;color:var(--ph);line-height:1.5;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .nt.open .ntd{-webkit-line-clamp:unset;display:block}
 .nt small{font-size:.75rem;font-weight:600;color:var(--ph)}
 .nt .ntgo{align-self:flex-start;margin-top:4px;padding:6px 10px;border-radius:10px;font-size:.8rem;font-weight:800;color:var(--ink);background:var(--dim)}
 .nt:not(.open) .ntgo{display:none}
-.ntlink{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:var(--dim);color:var(--ink);font-size:.85rem;font-weight:700;text-decoration:none}
-.ntlink span{color:var(--sub);font-weight:600;white-space:nowrap}
+/* 탐방로 통제 정보: 위의 공지들과 같은 줄 모양 + 오른쪽 화살표 (국립공원공단 누리집으로 나간다) */
+.ntlink{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 8px 0 4px;color:var(--ink);text-decoration:none}
+.nt+.ntlink{padding-top:12px;border-top:1px solid var(--hair)}
+.ntlink .ic{flex:none;width:28px;height:28px;margin:0}
+.ntlink span{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ntlink b{font-weight:800;line-height:1.35}
+.ntlink small{font-size:.75rem;font-weight:600;color:var(--ph)}
+.ntlink svg{flex:none;color:var(--sub)}
+.ntlink:active{opacity:.6}
 .nt .ntx{flex:none;width:36px;height:36px;margin:-6px -2px -6px 0;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;color:var(--ph)}
 .nt:not(.open) .ntb b,.nt:not(.open) small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -3505,11 +3512,12 @@ $('mapCard').addEventListener('click', e => {
     () => toast('내 위치를 알 수 없어요. 위치 권한을 확인해 주세요'), {enableHighAccuracy: true, timeout: 10000}) : toast('이 기기에선 내 위치를 쓸 수 없어요');
   const b = e.target.closest('[data-mapm]'); if (b) { closeMap(); setTimeout(() => pickMountain(b.dataset.mapm), 60); } });
 // ── 공지 ── notices 표(supabase/migrate-notices.sql)에서 끝나는 날이 안 지난 것만 받는다. 관리자는 지난 30일 것까지 받아서 내 정보에서 고친다.
-// 홈: 닫은 공지는 이 휴대폰에 기억해 두고 안 보인다. 공지를 고치면(updated_at 이 바뀌면) 다시 뜬다. 두 개까지 보이고 나머지는 접는다.
+// 홈: × 로 닫은 공지는 이 휴대폰에서 그날 하루 안 보이고 다음 날 다시 뜬다. 공지를 고치면(updated_at 이 바뀌면) 그날에도 다시 뜬다. 산불 조심은 길 화면에서도 같이 닫힌다.
 // 길 정보 · 등록 화면: 그 산(구역을 적었으면 그 구역)의 공지와 그날 그 산의 비 예보를 닫을 수 없게 보여 준다.
 const NLV = {urgent: ['긴급', 0], warn: ['주의', 1], rain: ['비 예보', 2], snow: ['눈 예보', 2], wind: ['강풍', 2], fire: ['산불 조심', 2], cold: ['한파', 2], heat: ['폭염', 2], info: ['알림', 3]};
+const ntcDay = () => iso(new Date());
 const ntcKey = n => n.source === 'kma' ? `kma@${n.mountain || ''}@${n.title}` : n.id + '@' + (n.updated_at || '');
-const ntcGone = () => { try { return JSON.parse(localStorage.getItem('ntcGone') || '[]'); } catch { return []; } };
+const ntcGone = () => { try { const g = JSON.parse(localStorage.getItem('ntcGone')); return g?.d === ntcDay() ? g.k : []; } catch { return []; } };   // {d: 닫은 날, k: 닫은 공지들}
 const ntcLive = () => { const t = iso(today0); return notices.filter(n => n.ends >= t && n.approved !== false); };   // 승인 안 된 제보는 빼고
 const ntcSort = (a, b) => NLV[a.level][1] - NLV[b.level][1] || (b.created_at || '').localeCompare(a.created_at || '');
 // 공지 앞 이름표. 기상청 특보는 제목(강풍주의보)에 이미 종류가 있어 '주의'가 겹치니 '특보'로
@@ -3520,7 +3528,7 @@ function ntcItem(n, x) {
   const foot = n.foot || [where, n.source === 'kma' ? '기상청 특보' : n.ends && `${mmdd(n.ends)}까지`].filter(Boolean).join(' · ');
   return `<div class="nt nt-${n.level}" data-ntopen role="button" tabindex="0" aria-expanded="false"><i class="ndot"></i>
     <span class="ntb"><b><span class="ntl">${ntLb(n)}</span>${esc(n.title)}</b>${n.body ? `<span class="ntd">${esc(n.body)}</span>` : ''}${foot ? `<small>${esc(foot)}</small>` : ''}${x && n.mountain && byId(n.mountain) ? `<button class="ntgo" data-m="${n.mountain}">${esc(byId(n.mountain).name)} 길 보기 ›</button>` : ''}</span>
-    ${x ? `<button class="ntx" data-ntx="${esc(ntcKey(n))}" aria-label="이 공지 닫기">×</button>` : ''}</div>`;
+    ${x || n.level === 'fire' ? `<button class="ntx" data-ntx="${esc(ntcKey(n))}" aria-label="이 공지 오늘 하루 닫기">×</button>` : ''}</div>`;
 }
 function drawNtc() {
   const gone = ntcGone(), list = [...rainNotes(), ...(artOn() ? [] : fireNotes()), ...kmaGroup(ntcLive())].filter(n => !gone.includes(ntcKey(n))).sort(ntcSort);
@@ -3550,9 +3558,8 @@ function fireNotes(r) {
   const d = dates[sel], md = (d.getMonth() + 1) * 100 + d.getDate();
   const f = FIRE.find(([, m1, d1, m2, d2]) => md >= m1 * 100 + d1 && md <= m2 * 100 + d2); if (!f) return [];
   const park = r ? KNPS[r.m] : '';
-  return [{level: 'fire', id: `fire-${d.getFullYear()}-${f[0]}`, updated_at: '', title: `${f[0]} 산불조심기간 ~${f[3]}/${f[4]}`,
-    body: '산에서는 불씨 · 버너 · 흡연 금지예요.' + (r ? park ? ` ${park}국립공원은 이 기간에 일부 탐방로가 통제돼요. 아래 통제 정보에서 확인할 수 있어요.` : '' : ' 국립공원은 일부 탐방로가 통제돼요. 길 정보에서 통제 정보를 볼 수 있어요.'),
-    foot: '산림청 산불조심기간', short: `~${f[3]}/${f[4]}`}];
+  return [{level: 'fire', id: `fire-${d.getFullYear()}-${f[0]}`, updated_at: '', title: `${f[3]}/${f[4]}까지`,
+    body: '불씨 · 버너 · 흡연 금지' + (!r || park ? '\n국립공원 탐방로 일부 통제' : ''), short: `~${f[3]}/${f[4]}`}];
 }
 function kmaGroup(l) {
   const g = new Map();
@@ -3565,9 +3572,9 @@ function kmaGroup(l) {
 // 국립공원 안의 산: 탐방로 · 바위 통제는 국립공원공단 공식 안내로 보낸다(그 사이트는 긁어 오지 않고 링크만).
 const KNPS = {bukhan: '북한산', dobong: '북한산', seorak: '설악산'};
 function drawNtcFor(id, r) {
-  const list = [...rainNotes(r), ...(r.gym ? [] : fireNotes(r)), ...ntcLive().filter(n => n.mountain === r.m && (!n.zone || n.zone === r.z))].sort(ntcSort), el = $(id);
+  const gone = ntcGone(), list = [...rainNotes(r), ...(r.gym ? [] : fireNotes(r).filter(n => !gone.includes(ntcKey(n)))), ...ntcLive().filter(n => n.mountain === r.m && (!n.zone || n.zone === r.z))].sort(ntcSort), el = $(id);
   const park = id === 'dNtc' && KNPS[r.m];
-  ntcFill(el, list, false, park ? `<a class="ntlink" href="https://www.knps.or.kr/front/portal/safe/acsCtrList.do?menuNo=8000340" target="_blank" rel="noopener"><img class="ic" src="img/ic/mt.webp" alt=""> ${park}국립공원 탐방로 통제 정보 <span>국립공원공단 ›</span></a>` : '');
+  ntcFill(el, list, false, park ? `<a class="ntlink" href="https://www.knps.or.kr/front/portal/safe/acsCtrList.do?menuNo=8000340" target="_blank" rel="noopener"><img class="ic" src="img/ic/mt.webp" alt=""><span><b>탐방로 통제 확인하기</b><small>${park}국립공원 · 국립공원공단</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>` : '');
 }
 async function loadNotices() {
   if (!sb) return;
@@ -3605,7 +3612,8 @@ function rainNotes(r) {
   const kma = n === 0 ? new Set(ntcLive().filter(x => x.source === 'kma').map(x => x.mountain)) : new Set();   // 오늘 특보가 걸린 산
   const hz = id => { const v = !kma.has(id) && wx[id]?.[k]; return v ? HZ.filter(h => h[1](v)).map(h => [h[0], h[2](v), h[3](v)]) : []; };   // 그 산 그날의 위험들
   const foot = 'Open-Meteo 예보 · 바뀔 수 있어요';
-  const note = (list, title, body, key, short) => ({level: list[0][0], id: 'wx-' + key, updated_at: title + body, title, body, foot, short});
+  const note = (list, title, body, key, short) => ({level: list[0][0], id: 'wx-' + key, updated_at: list[0][0],   // 예보 숫자가 바뀌어도 닫은 것은 그날 다시 안 뜬다
+    title, body, foot, short});
   if (r) { const h = hz(r.m); return h.length ? [note(h, `${when} ${r.mt?.name || ''} ${h[0][1]}`, h.slice(1).map(x => `${NLV[x[0]][0]} ${x[1]}`).join(' · '), k, h[0][1])] : []; }   // 단추에는 값만: 산 · 날짜는 화면에 이미 있다
   const mine = [...new Set(mineAll().filter(x => x.date === k).map(x => x.m))].map(id => [id, hz(id)]).find(x => x[1].length);
   let ids = MTS().filter(m => teams(m, sel) > 0).map(m => m.id);
@@ -3669,11 +3677,14 @@ $('meNtcList').addEventListener('click', async e => {
     if ((await sb.from('notices').delete().eq('id', n.id)).error) return toast('내리지 못했어요. 잠시 뒤 다시 해 주세요');
     notices = notices.filter(x => x !== n); toast('공지를 내렸어요'); render(); }
 });
-// 공지 누르기: 내용 펼치기 · 접기. × 는 이 휴대폰에서 닫기. '더 보기'는 나머지 공지까지.
+// 공지 누르기: 내용 펼치기 · 접기. × 는 이 휴대폰에서 오늘 하루 닫기.
+let ntcToast = false;   // 안내는 한 번만
 for (const id of ['ntc', 'dNtc', 'rNtc']) $(id).addEventListener('click', e => {
   const x = e.target.closest('[data-ntx]');
-  if (x) { save('ntcGone', [...ntcGone(), x.dataset.ntx].slice(-60)); const it = x.closest('.nt');
-    return still ? drawNtc() : it.animate([{opacity: 1}, {opacity: 0, transform: 'translateX(24px)'}], {duration: 180, easing: 'ease-in'}).onfinish = drawNtc; }
+  if (x) { save('ntcGone', {d: ntcDay(), k: [...ntcGone(), x.dataset.ntx]}); const it = x.closest('.nt');
+    if (it.parentNode.querySelectorAll('.ntx').length < 2) ntcOpen[id] = false;   // 닫을 공지가 더 없으면 칸도 접는다
+    if (!ntcToast) { ntcToast = true; toast('오늘은 다시 안 보여요'); }
+    return still ? render() : it.animate([{opacity: 1}, {opacity: 0, transform: 'translateX(24px)'}], {duration: 180, easing: 'ease-in'}).onfinish = () => render(); }
   const it = !e.target.closest('[data-m]') && e.target.closest('[data-ntopen]');
   if (it) { it.classList.toggle('open'); it.setAttribute('aria-expanded', it.classList.contains('open')); }
 });
