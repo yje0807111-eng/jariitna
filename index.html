@@ -397,6 +397,7 @@ button.route:active,a.route:active{filter:brightness(.95)}
 .seg button[aria-pressed=true]{background:var(--inv-bg);color:var(--inv-fg)}
 .field{width:100%;height:56px;border-radius:18px;background:var(--bg);padding:0 16px;font-weight:500;margin-top:14px;outline:0}
 .field:focus{outline:2px solid var(--brand)}
+.rules{margin:14px 0 8px;padding-left:20px;display:grid;gap:10px;line-height:1.5} #rulesOkBox[hidden],#rulesYes[hidden]{display:none}
 .check{display:flex;align-items:center;gap:12px;min-height:56px;font-weight:700;margin-top:10px;padding:0 4px}
 .check input{width:26px;height:26px;accent-color:var(--brand);flex:none}
 .check small{display:block;color:var(--sub);font-size:.83rem;font-weight:500}
@@ -731,6 +732,7 @@ html.dark .km>div:first-child>div:first-child>div:has(>img){filter:invert(1) hue
 .ntlink small{font-size:.75rem;font-weight:600;color:var(--ph)}
 .ntlink svg{flex:none;color:var(--sub)}
 .ntlink:active{opacity:.6}
+.parkn{padding:14px 18px;min-height:64px} .parkn[hidden]{display:none} .parkn small{color:var(--sub);font-size:.83rem;line-height:1.45}
 .nt .ntx{flex:none;width:36px;height:36px;margin:-6px -2px -6px 0;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;color:var(--ph)}
 .nt:not(.open) .ntb b,.nt:not(.open) small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -760,6 +762,7 @@ header .ntc .nt .ntgo{display:block}
 header .ntc .nt{cursor:default}
 .ntend{display:block;margin-top:14px;font-size:.83rem;font-weight:700;color:var(--sub)}.ntend .field{margin-top:6px}
 #ntcDlg .ntsave{background:var(--brand);color:var(--on-brand)}
+#meFlagL small{display:block;margin-top:3px;overflow-wrap:anywhere} #meFlagL button{white-space:nowrap}
 .ntrow small{text-align:left}.ntrow .ntl{margin-right:6px;font-size:.72rem;font-weight:800}
 
 
@@ -1341,6 +1344,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
     <section class="card prof" id="meProf"></section>
     <div class="blk" id="meNtc" hidden><div class="sec"><h2>공지 관리<small class="cap" id="meNtcCount" style="margin-left:8px;color:var(--mid)"></small></h2><button class="chip" id="ntcNew">새 공지 쓰기</button></div><section class="card set" id="meNtcList"></section></div>
     <div class="blk" id="meRep" hidden><div class="sec"><h2>위치 제보 확인</h2><span class="cap" id="meRepCount"></span></div><section class="card set" id="meRepList"></section></div>
+    <div class="blk" id="meFlag" hidden><div class="sec"><h2>신고된 글</h2><span class="cap" id="meFlagN"></span></div><section class="card set" id="meFlagL"></section></div>
 
     <div class="blk" id="logBlk">
     <div class="sec"><h2>등반 캘린더</h2><span class="cap" id="logSum"></span></div>
@@ -1384,6 +1388,8 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
     <section class="card set">
       <details><summary class="srow"><span>사진 · 자료 출처</span><b></b></summary><p class="cap" id="credits" style="padding:0 0 16px;line-height:1.7"></p></details>
       <div class="srow"><span>루트 자료</span><small>공개 자료 · 등반 전 확인</small></div>
+      <details id="meBlk" hidden><summary class="srow"><span>차단한 사람</span><small id="meBlkN"></small></summary><div id="meBlkL"></div></details>
+      <button class="srow" id="rulesOpen" style="width:100%;text-align:left"><span>이용 규칙</span><small>보기 ›</small></button>
       <a class="srow" href="privacy.html" style="color:inherit;text-decoration:none"><span>개인정보처리방침</span><small>보기 ›</small></a>
     </section>
     </div>
@@ -1525,6 +1531,8 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
       <input class="field" id="teamName" placeholder="팀 이름 (안 적어도 돼요)" maxlength="20" autocomplete="off">
     </section>
 
+    <a class="card ntlink parkn" id="regPark" href="https://www.knps.or.kr/" target="_blank" rel="noopener" hidden><img class="ic" src="img/ic/mt.webp" alt=""><span><b>공단 신청은 따로예요</b><small></small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+
     <div class="cta"><button id="regGo"></button></div>
   </main>
 </div>
@@ -1611,6 +1619,14 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
   <p id="bdSub"></p>
   <div id="bdProg"></div>
   <p class="bdav" id="bdAv"></p>
+  <button class="close" onclick="this.closest('dialog').close()">닫기</button>
+</dialog>
+<dialog id="rulesDlg" aria-labelledby="rulesH" tabindex="-1">
+  <span class="grab"></span>
+  <h2 id="rulesH">함께 지킬 약속이에요</h2>
+  <ul class="rules"><li>정말 갈 일정만 올려요. 못 가게 되면 지워요</li><li>욕설, 광고, 남의 이름이나 연락처는 쓰지 않아요</li><li>신고된 글은 운영자가 확인하고 지울 수 있어요. 되풀이하면 이용을 막을 수 있어요</li><li>등록은 예약도 공단 신청도 아니에요. 길 정보와 안전은 가기 전에 직접 확인해요</li></ul>
+  <label class="check" id="rulesOkBox"><input type="checkbox" id="rulesAge"><span>만 14세 이상이고, 약속을 지킬게요</span></label>
+  <button class="close ntsave" id="rulesYes" disabled>동의하고 계속하기</button>
   <button class="close" onclick="this.closest('dialog').close()">닫기</button>
 </dialog>
 <dialog id="askDlg" aria-labelledby="askH" tabindex="-1">
@@ -1892,8 +1908,8 @@ const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 // regs: 화면에서 세는 모든 등록 (mine 으로 내 것 표시). got = 어느 날부터 어느 날까지, 언제 받았나. netBad = 마지막으로 받으려다 못 받았다.
 let regs = [], got = null, netBad = !sb, myOk = false;
 const gotDay = k => !!got && k >= got.from && k <= got.to;
-const noTeam = (k = dkey(sel)) => gotDay(k) ? '아직 등록 없음' : netBad ? '못 불러왔어요' : '불러오는 중';   // 팀 수가 0일 때 쓰는 말: '없다'와 '모른다'를 가른다
-const netNote = () => !netBad ? '앱에 올린 팀만 세요. 실제로는 더 있을 수 있어요'
+const noTeam = (k = dkey(sel)) => k < iso(today0) ? '지난 날' : gotDay(k) ? '아직 등록 없음' : netBad ? '못 불러왔어요' : '불러오는 중';   // 팀 수가 0일 때 쓰는 말: '없다'와 '모른다'를 가른다
+const netNote = () => dkey(sel) < iso(today0) ? '지난 날은 내 일정만 보여요' : !netBad ? '앱에 올린 팀만 세요. 실제로는 더 있을 수 있어요'
   : `${gotDay(dkey(sel)) ? `${got.at.getHours()}시 ${pad(got.at.getMinutes())}분에 받은 숫자예요` : '팀 수를 못 불러왔어요'} <button class="retry" data-retry>다시 시도</button>`;
 let notices = [], isAdmin = false, ntcOpen = {}, ntcEdit = null, ntcLv = 'warn', wx = null;   // 공지 · 관리자인지 · 비 예보(산 id → 날짜 → [비 올 확률 %, 강수량 mm])
 let myRegs = [], dayRegs = [], myPast = [], reps = null;   // reps = 승인 기다리는 위치 제보 (관리자만, 아니면 null)                    // myPast = 날짜가 지난 내 등록 (내 정보에서 본다)
@@ -2316,7 +2332,7 @@ function render() {
     $('dTeams').innerHTML = list.slice(0, 6).map(teamRow).join('')                         // 여섯 팀까지만. 나머지는 '전체 보기' 창에서 시각별로
       + (list.length > 6 ? `<button class="tmore" id="teamsAll">전체 ${list.reduce((t, x) => t + x.teams, 0)}팀 시각별로 보기 ›</button>` : '')
       + (list.some(x => x.confirmed === false) && list.some(x => x.confirmed !== false) ? `<p class="okkey"><i></i>초록 테두리는 확정한 팀, 나머지는 아직 미정이에요</p>` : '')
-      || `<p class="empty">${gotDay(dkey(sel)) ? '아직 등록한 팀이 없어요' : noTeam()}</p>`;
+      || `<p class="empty">${dkey(sel) < iso(today0) ? '지난 날의 다른 팀은 보여 주지 않아요' : gotDay(dkey(sel)) ? '아직 등록한 팀이 없어요' : noTeam()}</p>`;
     $('dTeams').insertAdjacentHTML('beforeend', `<button class="tmore shr" id="dShare">${SHARE_SVG}이 날 현황 공유하기</button>`);
     $('dRpt').lastElementChild.textContent = r.gym ? '사고나 시설 문제를 봤다면 알려 주세요' : '낙석이나 사고를 봤다면 알려 주세요';
     renderMore(r); chatShow(r, day);
@@ -2351,6 +2367,12 @@ function render() {
     $('credits').innerHTML = '모두 위키미디어 공용의 사진을 잘라 썼어요.<br>' + MOUNTAINS.filter(m => PHOTO[m.id]).map(m => `${m.name}: ${PHOTO[m.id]}`).join('<br>') + '<br>북한산 숨은벽: ' + HCRED.sumeun + '<br>북한산 노적봉: ' + HCRED.nojeok + '<br>도봉산 오봉: ' + HCRED.obong
       + (window.GYMS?.length ? '<br><br>인공 암장의 높이 · 요금 일부는 전국 인공암벽 목록(haebyeok.app · heenoaerock.kr, CC BY-NC 4.0)과 맞춰 보았어요.' : '');
     $('logoutGo').hidden = $('quitGo').hidden = !user;
+    { const b = user ? [...chatBlocks || []] : []; $('meBlk').hidden = !b.length; $('meBlkN').textContent = `${b.length}명 ›`;
+      $('meBlkL').innerHTML = b.map(u => `<div class="srow"><span>${esc(blkNick.get(u) || '이름 없는 팀')}</span><button class="chip" data-unblk="${u}">차단 풀기</button></div>`).join(''); }
+    $('meFlag').hidden = !flags; $('meFlagN').textContent = flags?.length ? `${flags.length}건` : '';
+    if (flags) $('meFlagL').innerHTML = flags.map(x => `<div class="srow ntrow"><span><strong>${x.kind === 'dm' ? '쪽지' : '채팅'} · ${esc(x.nick || '회원')}</strong>
+      <small>${esc(x.body)}</small><small>${fullOf(x.mountain, x.route)} ${mmdd(x.climb_date)} · 신고 ${x.reports}명${x.hidden ? ' · 숨겨짐' : ''}</small></span>
+      <span style="display:flex;flex-direction:column;gap:4px"><button class="chip" data-flag="${x.kind}/${x.id}">그대로 두기</button><button class="del" data-flag="${x.kind}/${x.id}/del">글 지우기</button></span></div>`).join('') || '<p class="cap" style="padding:18px 0">확인할 신고가 없어요</p>';
     $('pushBlk').hidden = !(PUSH && user);
     document.querySelectorAll('[data-push]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === '1') === !!(pushOk && pushPref[b.dataset.push])));
     // 위치 제보 확인 (관리자만). 지금 핀에서 얼마나 떨어졌는지 보고, 제보한 자리는 카카오맵에서 확인한다.
@@ -2371,6 +2393,7 @@ function render() {
     drawNtcFor('rNtc', {...cur, mt: byId(cur.m)});
     $('regRoute').textContent = full(cur);
     $('regMeta').textContent = brief(cur);
+    { const p = KNPS[cur.m]; $('regPark').hidden = !p; if (p) $('regPark').querySelector('small').textContent = `자리있나 등록은 공단 신청이 아니에요. ${p}국립공원은 신청이 필요할 수 있으니 공단에서 확인해 주세요`; }
     $('oPeople').textContent = f.people + '명'; $('oTeams').textContent = f.teams + '팀'; $('oStart').textContent = clock(f.start);
     $('newbie').checked = !!f.newbie; $('edu').checked = !!f.edu;
     { const hc = hourCnt(), hs = Array.from({length: 13}, (_, i) => i + 5), tot = hs.reduce((a, h) => a + (hc[h] || 0), 0), mx = Math.max(1, ...hs.map(h => hc[h] || 0));
@@ -2627,8 +2650,8 @@ async function load() {
   if (!sb) return render();
   const from = dkey(0), to = dkey(dates.length - 1);
   const first = !got, seq = ++loadSeq, old = () => seq !== loadSeq;
-  const cols = '*';   // 서버 표를 바꾸기 전(start_hour 없음)에도 조회는 되게 전부 받는다
-  const row = r => ({id: r.id, uid: r.user_id, date: r.climb_date, m: r.mountain, route: RENAMED[r.mountain + '/' + r.route] || r.route, people: r.people, teams: r.teams, level: OLDLV[r.level] || r.level, start: r.start_hour, newbie: !!r.newbie, edu: !!r.edu, confirmed: r.confirmed !== false, name: r.team_name, mine: r.user_id === user?.id});
+  const cols = 'id,climb_date,mountain,route,people,teams,level,start_hour,newbie,edu,confirmed,team_name' + (user ? ',user_id' : '');   // 사용자 번호는 로그인한 사람에게만 온다 (쪽지에 쓴다)
+  const row = r => ({id: r.id, uid: r.user_id, date: r.climb_date, m: r.mountain, route: RENAMED[r.mountain + '/' + r.route] || r.route, people: r.people, teams: r.teams, level: OLDLV[r.level] || r.level, start: r.start_hour, newbie: !!r.newbie, edu: !!r.edu, confirmed: r.confirmed !== false, name: r.team_name, mine: !!user && r.user_id === user.id});
   const [win, mine] = await Promise.race([new Promise(r => setTimeout(r, 12000, [{error: 1}, {error: 1}])), Promise.all([   // 신호가 약해 답이 안 오면 12초 뒤 '못 불러왔어요'
     sb.from('registrations').select(cols).gte('climb_date', from).lte('climb_date', to),
     user ? sb.from('registrations').select(cols).eq('user_id', user.id).order('climb_date', {ascending: false}) : {data: []},   // ponytail: 내 등록 전부(한도 1000줄). 그보다 많아지면 해마다 나눠 받는다
@@ -2658,8 +2681,10 @@ async function load() {
   await loadNotices();
   const rp = adm
     ? (await sb.from('spot_reports').select('id,key,lat,lng,created_at').eq('approved', false).order('created_at')).data || [] : null;
+  const fl = adm ? (await sb.rpc('admin_reports')).data : null;   // 신고된 글 (관리자만). 서버에 기능이 아직 없으면 null 이라 칸을 숨긴다
+  if (user && rulesFor !== user.id) { const {data} = await sb.from('agreements').select('version').eq('version', RULES).maybeSingle(); if (data) rulesFor = user.id; }
   if (old()) return;
-  isAdmin = adm; reps = rp;
+  isAdmin = adm; reps = rp; flags = fl;
   render();
 }
 // ── 팀에게 쪽지 ── 같은 날 같은 길에 둘 다 등록한 사람끼리만 (supabase/migrate-dm.sql). 내 일정 카드 아래에 펼친다.
@@ -2681,10 +2706,14 @@ const cropPic = (file, px) => new Promise((ok, no) => { const im = new Image(); 
 // 서버에 프로필 칸(migrate-profile.sql)이 아직 없으면 그 칸만 빼고 다시 받는다
 let avCols = true;
 const withAv = async f => { let r = await f(avCols); if (avCols && r.error?.code === '42703') { avCols = false; r = await f(false); } return r; };
-const DMC = a => DMCOLS0 + (a ? ',sender_avatar,sender_photo_v' : ''), CHC = a => 'id,created_at,user_id,nick,body' + (a ? ',avatar,photo_v' : '');
+const DMC = a => DMCOLS0 + (a ? ',sender_avatar,sender_photo_v' : ''), CHC = a => 'id,created_at,nick,body' + (a ? ',avatar' : '') + (user ? ',user_id' + (a ? ',photo_v' : '') : '');   // 로그인 안 하면 번호와 올린 사진은 안 온다
+const blkNick = new Map();   // 차단한 사람 → 이름
+async function loadBlocks() { if (!user || chatBlocks) return;
+  let r = await sb.from('chat_blocks').select('blocked,nick'); if (r.error) r = await sb.from('chat_blocks').select('blocked');   // 이름 칸이 없던 때의 서버
+  if (r.error) return; chatBlocks = new Set(r.data.map(x => x.blocked)); r.data.forEach(x => blkNick.set(x.blocked, x.nick)); }
 async function dmLoad() {
   if (!user || dmOff) { dms = []; return; }
-  if (!chatBlocks) chatBlocks = new Set(((await sb.from('chat_blocks').select('blocked')).data || []).map(x => x.blocked));
+  await loadBlocks();
   const {data, error} = await withAv(a => sb.from('direct_messages').select(DMC(a)).gte('climb_date', iso(new Date(today0.getTime() - 864e5))).order('created_at').limit(1000));
   if (error) { dmOff = true; dms = []; return; }   // 서버에 표가 아직 없으면 쪽지 칸을 안 보인다
   dms = data;
@@ -2752,7 +2781,7 @@ function dmCard(r) {
 }
 document.addEventListener('submit', async e => {
   const f = e.target.closest('.dmf'); if (!f) return; e.preventDefault();
-  const i = f.querySelector('input'), body = i.value.trim(); if (!body) return;
+  const i = f.querySelector('input'), body = i.value.trim(); if (!body || !await rulesOk()) return;
   const [m, ...rest] = f.dataset.dmkey.split('/'), date = rest.pop(), route = rest.join('/');
   i.value = '';
   const {data, error} = await sb.from('direct_messages').insert({recipient: f.dataset.dmto, mountain: m, route, climb_date: date, body}).select(DMC(avCols)).single();
@@ -2762,7 +2791,7 @@ document.addEventListener('submit', async e => {
   dmRedraw();
 });
 // ── 길 · 날짜 채팅 ── 방 = 산/길/날짜. 글은 누구나 읽고 로그인한 사람만 쓴다 (supabase/migrate-chat.sql).
-// 새 글은 실시간으로 받는다. 차단한 사람 글은 내 화면에서 뺀다. 신고 3번이면 서버가 숨긴다.
+// 새 글은 실시간으로 받는다. 차단한 사람 글은 내 화면에서 뺀다. 신고 5명이면 서버가 숨긴다.
 let chatKey = '', chatMsgs = [], chatSub = null, chatBlocks = null, chatOff = false;
 function chatClose() { if (chatSub) { sb.removeChannel(chatSub); chatSub = null; } chatKey = ''; }
 async function chatShow(r, day) {
@@ -2774,7 +2803,7 @@ async function chatShow(r, day) {
   $('cIn').placeholder = old ? '지난 날짜라 읽기만 할 수 있어요' : user ? '이 길에 오는 모두에게 보내기' : '로그인하면 글을 쓸 수 있어요';
   if (key === chatKey) return chatDraw();
   chatClose(); chatKey = key; chatMsgs = []; chatDraw();
-  if (user && !chatBlocks) chatBlocks = new Set(((await sb.from('chat_blocks').select('blocked')).data || []).map(x => x.blocked));
+  await loadBlocks();
   const {data, error} = await withAv(a => sb.from('chat_messages').select(CHC(a)).eq('mountain', r.m).eq('route', r.name).eq('climb_date', date).order('created_at').limit(300));
   if (error) { if (/chat_messages/.test(error.message || '') || error.code === '42P01' || error.code === 'PGRST205') { chatOff = true; $('cHead').hidden = $('dChat').hidden = true; } return; }   // 서버에 표가 아직 없으면 칸을 숨긴다
   if (chatKey !== key) return;
@@ -2789,11 +2818,11 @@ async function chatShow(r, day) {
 }
 function chatDraw(toEnd) {
   const [m, ...rest] = chatKey.split('/'), date = rest.pop(), route = rest.join('/');
-  const going = new Set([...regs, ...dayRegs].filter(x => x.date === date && x.m === m && x.route === route).map(x => x.uid));   // 그날 이 길에 등록한 사람
+  const going = new Set([...regs, ...dayRegs].filter(x => x.date === date && x.m === m && x.route === route && x.uid).map(x => x.uid));   // 그날 이 길에 등록한 사람
   const list = chatMsgs.filter(x => !chatBlocks?.has(x.user_id)), el = $('cList'), end = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
   $('cCap').textContent = list.length ? `${list.length}개` : '';
-  el.innerHTML = list.map((x, i) => { const me = x.user_id === user?.id, p = list[i - 1];
-    const cont = p && p.user_id === x.user_id && new Date(x.created_at) - new Date(p.created_at) < 5 * 60e3;   // 5분 안에 이어 쓴 글은 이름을 다시 안 쓴다
+  el.innerHTML = list.map((x, i) => { const me = !!user && x.user_id === user.id, p = list[i - 1];
+    const cont = p && p.user_id === x.user_id && p.nick === x.nick && new Date(x.created_at) - new Date(p.created_at) < 5 * 60e3;   // 5분 안에 이어 쓴 글은 이름을 다시 안 쓴다
     return bubble(x.body, me, `<b>${esc(x.nick || '회원')}</b>${going.has(x.user_id) ? '<i>오는 팀</i>' : ''}`, hm(x.created_at),
       me || reps ? `<button class="ca" data-cdel="${x.id}">지우기</button>` : user ? `<button class="ca" data-crep="${x.id}">신고</button><button class="ca" data-cblk="${x.user_id}">차단</button>` : '', cont, avatarEl(x.avatar, x.nick, 'cav', phUrl(x.user_id, x.photo_v))); }).join('')
     || `<p class="empty">아직 대화가 없어요<br>바위 상태나 붐비는 시간을 먼저 물어보세요</p>`;
@@ -2802,7 +2831,7 @@ function chatDraw(toEnd) {
 $('cForm').addEventListener('submit', async e => {
   e.preventDefault();
   if (!user) return toast('내 정보에서 카카오로 로그인하면 쓸 수 있어요');
-  const body = $('cIn').value.trim(); if (!body || !chatKey) return;
+  const body = $('cIn').value.trim(); if (!body || !chatKey || !await rulesOk()) return;
   const [m, ...rest] = chatKey.split('/'), date = rest.pop(), route = rest.join('/');
   $('cIn').value = '';
   const {data, error} = await sb.from('chat_messages').insert({mountain: m, route, climb_date: date, body}).select(CHC(avCols)).single();
@@ -2963,6 +2992,16 @@ async function addReg(r) {
 }
 
 // ⋯ 시트: 수정하기는 등록 화면으로, 지우기는 「지울까요?」를 한 번 더 묻고 지운다
+// 이용 규칙: 처음 무언가를 올리기 전에 한 번만 묻는다. 동의한 때와 규칙 판 번호만 서버에 남긴다 (migrate-stage2.sql). 규칙을 크게 바꾸면 RULES 를 1 올린다.
+const RULES = 1; let rulesFor = '', flags = null;
+function rulesShow(need) { return new Promise(res => { const d = $('rulesDlg'); let v = false; $('rulesOkBox').hidden = $('rulesYes').hidden = !need; $('rulesAge').checked = false; $('rulesYes').disabled = true;
+  $('rulesAge').onchange = e => { $('rulesYes').disabled = !e.target.checked; }; $('rulesYes').onclick = () => { v = true; d.close(); }; d.onclose = () => res(v); d.showModal(); d.focus(); }); }
+async function rulesOk() {
+  if (!user) return false; if (rulesFor === user.id) return true;
+  if (!await rulesShow(true)) return false;
+  const {error} = await sb.from('agreements').insert({version: RULES});
+  if (error && !['23505', 'PGRST205', '42P01'].includes(error.code)) return toast('저장하지 못했어요. 잠시 뒤 다시 눌러 주세요'), false;   // 23505 = 이미 동의함, 나머지 둘 = 서버에 표가 아직 없음
+  rulesFor = user.id; return true; }
 let moreId = null;
 const moreStep = ask => { $('moreA').hidden = ask; $('moreB').hidden = !ask; if (ask) { $('moreH').textContent = '이 일정을 지울까요?'; $('moreSub').textContent = '지우면 다른 팀에게도 더는 보이지 않아요'; } };
 $('moreDel').addEventListener('click', () => moreStep(true));
@@ -3108,13 +3147,20 @@ document.addEventListener('click', async e => {
   if (el = hit('[data-cdel]')) { if (!confirm('이 글을 지울까요?\n지운 글은 되살릴 수 없어요')) return;
     const id = +el.dataset.cdel, {error} = await sb.from('chat_messages').delete().eq('id', id);
     if (error) return toast('지우지 못했어요'); chatMsgs = chatMsgs.filter(x => x.id !== id); return chatDraw(); }
-  if (el = hit('[data-crep]')) { if (!confirm('이 글을 신고할까요?\n3명이 신고하면 모두에게 안 보이게 돼요')) return;
+  if (el = hit('[data-crep]')) { if (!confirm('이 글을 신고할까요?\n운영자가 확인하고, 5명이 신고하면 바로 안 보이게 돼요')) return;
     const {error} = await sb.from('chat_reports').insert({message_id: +el.dataset.crep});
     return toast(error ? (error.code === '23505' ? '이미 신고한 글이에요' : '신고하지 못했어요') : '신고했어요'); }
   if (el = hit('[data-cblk]')) { if (!confirm('이 사람을 차단할까요?\n이 사람의 글과 쪽지가 안 보이고, 이 사람은 나에게 쪽지를 보낼 수 없어요')) return;
     const {error} = await sb.from('chat_blocks').insert({blocked: el.dataset.cblk});
     if (error && error.code !== '23505') return toast('차단하지 못했어요');
-    (chatBlocks ||= new Set()).add(el.dataset.cblk); toast('차단했어요'); if (chatKey) chatDraw(); return dmRedraw(); }
+    { const u = el.dataset.cblk; blkNick.set(u, dms.findLast(x => x.sender === u)?.sender_nick || chatMsgs.findLast(x => x.user_id === u)?.nick || dayRegs.find(x => x.uid === u)?.name); }
+    (chatBlocks ||= new Set()).add(el.dataset.cblk); toast('차단했어요. 내 정보에서 풀 수 있어요'); if (chatKey) chatDraw(); return dmRedraw(); }
+  if (hit('#rulesOpen')) return rulesShow(false);
+  if (el = hit('[data-unblk]')) { const u = el.dataset.unblk; if ((await sb.from('chat_blocks').delete().eq('blocked', u)).error) return toast('풀지 못했어요. 잠시 뒤 다시 눌러 주세요');
+    chatBlocks.delete(u); toast('차단을 풀었어요'); return render(); }
+  if (el = hit('[data-flag]')) { const [k, id, del] = el.dataset.flag.split('/'); if (del && !confirm('이 글을 지울까요?\n지운 글은 되살릴 수 없어요')) return;
+    if ((await sb.rpc('admin_report_done', {k, i: +id, del: !!del})).error) return toast('처리하지 못했어요. 잠시 뒤 다시 눌러 주세요');
+    flags = flags.filter(x => !(x.kind === k && x.id === +id)); toast(del ? '글을 지웠어요' : '신고를 지우고 글은 두었어요'); return render(); }
   if (hit('[data-retry]')) { if (!sb) return location.reload(); netBad = false; render(); return load(); }
   if (hit('[data-cal]')) return openCal();
   if (el = hit('[data-cm]')) { const n = +el.dataset.cm; if (calMode === 'm') calY += n; else { calM += n; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } } return drawCal(n); }
@@ -3252,6 +3298,7 @@ document.addEventListener('click', async e => {
   if (el = hit('#calShare')) { const {m, rt} = csNow(); return shareDay(m, rt, calPick, calCnt.has(calPick.slice(0, 4) + '-' + (+calPick.slice(5, 7) - 1)) ? +el.dataset.t : null); }
   if (hit('#regGo')) {
     if (busy) return;                       // 연달아 눌러도 한 번만 보낸다
+    if (!editing && !dateBlock() && !await rulesOk()) return;
     const r = {date: dkey(sel), m: cur.m, route: cur.name, ...f, name: $('teamName').value.trim()};
     busy = true; const ok = editing ? await editReg(editing, r) : await addReg(r); busy = false;
     if (!ok) return;
@@ -3582,6 +3629,7 @@ const aimLL = h => { const x = $('mapc').clientWidth / 2, y = aimY(h);
 async function repSend() {
   const k = mapKind === 'kakao', [lat, lng] = aimLL();
   if (k ? kmap.getLevel() > 4 : lmap.getZoom() < 15) return toast('조금 더 확대해서 맞춰 주세요');   // 멀리서 찍으면 수백 m 씩 틀린다
+  if (!await rulesOk()) return;
   const {error} = await sb.from('spot_reports').insert({key: $('repK').value, lat: +lat.toFixed(6), lng: +lng.toFixed(6)});
   if (error) return toast('보내지 못했어요. 잠시 뒤 다시 해 주세요');
   aim(false); mapList(); toast('고마워요! 확인하고 지도에 반영할게요');
@@ -3694,7 +3742,9 @@ function kmaGroup(l) {
   return [...g.values()];
 }
 // 국립공원 안의 산: 탐방로 · 바위 통제는 국립공원공단 공식 안내로 보낸다(그 사이트는 긁어 오지 않고 링크만).
-const KNPS = {bukhan: '북한산', dobong: '북한산', seorak: '설악산'};
+// ponytail: 공원 이름만 손으로 적은 표(2026-12). 경계가 애매한 바위는 뺐다.
+const KNPS = {bukhan: '북한산', dobong: '북한산', sapae: '북한산', seorak: '설악산', songni: '속리산', hwayang: '속리산', gyeryong: '계룡산', mudeung: '무등산', wolchul: '월출산',
+  byeonsan: '변산반도', palgong: '팔공산', gaya: '가야산', hagampo: '태안해안', geumjeong: '금정산'};
 function drawNtcFor(id, r) {
   const gone = ntcGone(), list = [...rainNotes(r), ...(r.gym ? [] : fireNotes(r).filter(n => !gone.includes(ntcKey(n)))), ...ntcLive().filter(n => n.mountain === r.m && (!n.zone || n.zone === r.z))].sort(ntcSort), el = $(id);
   const park = id === 'dNtc' && KNPS[r.m];
@@ -3702,7 +3752,7 @@ function drawNtcFor(id, r) {
 }
 async function loadNotices() {
   if (!sb) return;
-  const {data, error} = await sb.from('notices').select('*').gte('ends', iso(addDay(today0, isAdmin ? -30 : 0))).order('created_at', {ascending: false});
+  const {data, error} = await sb.from('notices').select('id,level,title,body,mountain,zone,ends,created_at,updated_at,approved,source').gte('ends', iso(addDay(today0, isAdmin ? -30 : 0))).order('created_at', {ascending: false});
   if (!error) notices = data || [];                                                  // 표가 아직 없으면 조용히 넘어간다
 }
 // ── 날씨 공지 ── Open-Meteo(무료, 키 없음)에서 지도 핀 자리마다 16일 예보를 한 번에 받는다. 한 시간 동안은 다시 받지 않는다.
@@ -3835,6 +3885,7 @@ $('rptDlg').addEventListener('click', e => {
 $('rptB').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && rptK) $('rptSend').click(); });
 $('rptSend').addEventListener('click', async () => {
   if (!rptK) return toast('무슨 일인지 먼저 골라 주세요');
+  if (!await rulesOk()) return;
   const body = [rptW, $('rptB').value.trim()].filter(Boolean).join(' · ') || '자세한 내용 없음';
   const where = cur.z && !['암장', '릿지', '해벽'].includes(cur.z) ? cur.z : byId(cur.m).name;
   const title = `${where} ${{낙석: '낙석', 사고: '사고', 통제: '통제 · 공사', 시설: '볼트 · 시설 문제', 젖음: '젖음 · 미끄럼', 기타: '주의'}[rptK]} 제보`.slice(0, 60);
@@ -3930,7 +3981,7 @@ async function pushOn(ask) { if (!PUSH) return false;   // 로그인 전이면 �
     pushOk = p === 'granted'; if (pushOk) await PUSH.register(); } catch { pushOk = false; }
   if (location.hash === '#me') render(); return pushOk; }
 // 알림을 눌렀을 때: 그 길 · 그날 화면으로. 전날 확인이면 '그대로 가요 / 취소할게요'를 묻는다.
-async function pushOpen(d) { if (!d?.r) return;
+async function pushOpen(d) { if (d?.kind === 'admin') { location.hash = 'me'; return load(); } if (!d?.r) return;
   const [m, ...ns] = d.r.split('/'), name = ns.join('/'), [y, mo, dd] = (d.d || '').split('-').map(Number), x = new Date(y, mo - 1, dd);
   if (x >= today0) goDate(x);
   for (let i = 0; sb && !user && i < 30; i++) await new Promise(r => setTimeout(r, 100));   // 앱이 꺼져 있다 켜졌으면 로그인이 돌아올 때까지 잠깐 기다린다

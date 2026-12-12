@@ -34,10 +34,10 @@ async function googleToken() {
 }
 
 // 한 기기에 보내기. 지워진 앱의 토큰(404 · UNREGISTERED)은 표에서 지운다.
-async function send(at: string, token: string, title: string, body: string, data: Record<string, string>) {
+async function send(at: string, token: string, title: string, body: string, data: Record<string, string>, tag?: string) {   // tag 가 같으면 앞 알림을 바꿔 끼운다
   const r = await fetch(`https://fcm.googleapis.com/v1/projects/${SA.project_id}/messages:send`, { method: 'POST',
     headers: { Authorization: `Bearer ${at}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message: { token, notification: { title, body }, data, android: { priority: 'high' } } }) });
+    body: JSON.stringify({ message: { token, notification: { title, body }, data, android: { priority: 'high', ...(tag && { notification: { tag } }) } } }) });
   if (r.ok) return true;
   const t = await r.text(); lastErr = `${r.status} ${t.slice(0, 300)}`; console.error('fcm', lastErr);
   if (r.status === 404 || (r.status === 400 && /UNREGISTERED|not a valid FCM/.test(t))) await sb.from('push_tokens').delete().eq('token', token);
@@ -104,6 +104,19 @@ async function notice() {
   return n;
 }
 
+// ③ 운영자에게: 신고 · 제보가 들어왔다. 내용은 알림에 적지 않고, 앱의 내 정보에서 본다.
+async function admin() {
+  const { data, error } = await sb.from('admin_alerts').update({ sent_at: new Date().toISOString() }).is('sent_at', null).select('kind');
+  if (error) lastErr = 'admin_alerts ' + error.message;
+  if (!data?.length) return 0;
+  const rep = data.filter((x) => x.kind === 'chat' || x.kind === 'dm').length, tip = data.length - rep;
+  const title = [rep && `신고 ${rep}건`, tip && `제보 ${tip}건`].filter(Boolean).join(' · ') + '이 들어왔어요';
+  const toks = await tokensOf([...await admins()], 'notice'), at = await googleToken();
+  let n = 0;
+  for (const ts of toks.values()) for (const t of ts) n += +(await send(at, t, title, '내 정보에서 확인해 주세요', { kind: 'admin' }, 'admin'));
+  return n;
+}
+
 // 시험: 관리자 기기에만 한 통. 받는 사람을 요청에서 받지 않으니 누가 불러도 다른 사람에게는 가지 않는다.
 async function test() {
   const toks = await tokensOf([...await admins()], 'remind'), at = await googleToken();
@@ -115,7 +128,7 @@ async function test() {
 Deno.serve(async (req) => {
   try {
     const { kind } = await req.json().catch(() => ({}));
-    const sent = kind === 'remind' ? await remind() : kind === 'notice' ? await notice() : kind === 'test' ? await test() : 0;
+    const sent = kind === 'remind' ? await remind() : kind === 'notice' ? await notice() : kind === 'admin' ? await admin() : kind === 'test' ? await test() : 0;
     const r = Response.json({ sent, ...(lastErr && { error: lastErr }) }); lastErr = ''; return r;
   } catch (e) {
     console.error(e);
