@@ -1154,6 +1154,7 @@ header.stick{padding-top:10px;padding-bottom:8px}
 .segc{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);flex:none}
 .segc button{min-width:3.4rem;height:44px;padding:0 10px;border-radius:12px;font-weight:700;font-size:.83rem;color:var(--sub)}
 .segc button[aria-pressed=true]{background:var(--inv-bg);color:var(--inv-fg)}
+.quit{display:block;margin:8px auto 0;min-height:48px;padding:0 20px;color:var(--sub);font-size:.83rem;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .logout{display:block;width:100%;height:56px;margin-top:22px;border-radius:18px;font-weight:700;color:var(--full);background:var(--glass);box-shadow:inset 0 0 0 1px var(--line)}
 dialog h2{margin-top:2px}
 dialog .close{width:100%;height:56px;border-radius:18px;background:var(--bg);font-weight:800;margin-top:12px}
@@ -1369,6 +1370,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
     </div>
 
     <button class="logout" id="logoutGo" hidden>로그아웃</button>
+    <button class="quit" id="quitGo" hidden>탈퇴하기</button>
   </main>
 
   <!-- 산 찾기: 조건을 겹쳐서 길이나 산을 찾는 곳.
@@ -2319,7 +2321,7 @@ function render() {
       + (crews.length < CREWMAX ? '<button class="crwadd" data-crewed="new"><b>+</b>새 팀 만들기</button>' : '');
     $('credits').innerHTML = '모두 위키미디어 공용의 사진을 잘라 썼어요.<br>' + MOUNTAINS.filter(m => PHOTO[m.id]).map(m => `${m.name}: ${PHOTO[m.id]}`).join('<br>') + '<br>북한산 숨은벽: ' + HCRED.sumeun + '<br>북한산 노적봉: ' + HCRED.nojeok + '<br>도봉산 오봉: ' + HCRED.obong
       + (window.GYMS?.length ? '<br><br>인공 암장의 높이 · 요금 일부는 전국 인공암벽 목록(haebyeok.app · heenoaerock.kr, CC BY-NC 4.0)과 맞춰 보았어요.' : '');
-    $('logoutGo').hidden = !user;
+    $('logoutGo').hidden = $('quitGo').hidden = !user;
     $('pushBlk').hidden = !(PUSH && user);
     document.querySelectorAll('[data-push]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === '1') === !!(pushOk && pushPref[b.dataset.push])));
     // 위치 제보 확인 (관리자만). 지금 핀에서 얼마나 떨어졌는지 보고, 제보한 자리는 카카오맵에서 확인한다.
@@ -3175,6 +3177,12 @@ document.addEventListener('click', async e => {
     pushPref[el.dataset.push] = on; save('pushPref', pushPref); pushSave(); return render(); }
   if (hit('#logoutGo')) { if (pushTok) await sb.from('push_tokens').delete().eq('token', pushTok);   // 이 기기로는 더 보내지 않는다
     await sb.auth.signOut(); return toast('로그아웃했어요'); }
+  if (hit('#quitGo')) { if (busy || !user) return;   // 탈퇴: 사진 파일 → 계정 순서로 지운다. 나머지 자료는 계정과 함께 지워진다 (migrate-delete-account.sql)
+    if (await ask('정말 탈퇴할까요?', '일정, 기록, 채팅과 쪽지, 프로필이 모두 지워지고 되돌릴 수 없어요', '탈퇴할게요', '계속 쓸게요', true) !== false) return;
+    busy = true; const bad = (await sb.storage.from('avatars').remove([user.id + '.jpg'])).error || (await sb.rpc('delete_my_account')).error; busy = false;
+    if (bad) return toast('탈퇴하지 못했어요. 잠시 뒤 다시 눌러 주세요');
+    ['logs', 'crews', 'quick', 'regs', 'seen'].forEach(k => localStorage.removeItem(k));
+    await sb.auth.signOut({scope: 'local'}); toast('탈퇴했어요. 그동안 고마웠어요'); setTimeout(() => location.replace(location.pathname), 1800); return; }
   if (hit('#mineFold')) { mineOpen = !mineOpen; render(); if (!mineOpen) $('goMine').scrollIntoView({behavior: still ? 'auto' : 'smooth', block: 'start'}); return; }
   if (hit('#dShare')) return shareDay(cur.m, cur.name, dkey(sel), cur.t);
   if (el = hit('#calShare')) { const {m, rt} = csNow(); return shareDay(m, rt, calPick, +el.dataset.t); }
