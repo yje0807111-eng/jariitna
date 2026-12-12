@@ -646,10 +646,9 @@ html.demo .stick{top:26px}
 #mapv[hidden]{display:none}
 #mapc,#mapZoom{position:absolute;inset:0;background:var(--bg)}
 #mapZoom{z-index:400;pointer-events:none;overflow:hidden;visibility:hidden}   /* 확대할 때 잠깐 덮는 지도들 (kmFly) */
-.mzl{position:absolute;visibility:hidden}.mzcv{position:absolute;inset:0;width:100%;height:100%}.mzold{position:absolute;inset:0;background:none!important}
+.mzl{position:absolute;visibility:hidden}.mzcv{position:absolute;inset:0;width:100%;height:100%}
 html.dark .mzcv{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
 .mzpin{position:absolute;left:0;top:0;will-change:transform}
-.mzold .kpin{animation:mzfade .25s forwards}@keyframes mzfade{to{opacity:0}}
 #mapRg{position:absolute;left:0;right:0;top:calc(68px + env(safe-area-inset-top));z-index:500;display:flex;gap:6px;overflow-x:auto;padding:0 14px 8px;scrollbar-width:none}#mapRg[hidden]{display:none}#mapRg::-webkit-scrollbar{display:none}
 #mapRg button{flex:none;height:38px;padding:0 14px;border-radius:99px;background:var(--card);color:var(--ink);font-weight:700;font-size:.83rem;box-shadow:0 2px 10px rgba(0,0,0,.25)}#mapRg button[aria-pressed=true]{background:var(--brand);color:var(--on-brand)}
 html.dark #mapc .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
@@ -678,6 +677,7 @@ html.dark .km>div:first-child>div:first-child>div:has(>img){filter:invert(1) hue
 /* 아래 칸: 손잡이를 끌거나, 목록 맨 위에서 위아래로 밀면 높이가 바뀐다 (낮게 · 중간 · 높게 세 자리에 멈춤) */
 #mapSheet{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:500;display:flex;flex-direction:column;height:45%;border-radius:18px;background:var(--card);box-shadow:0 6px 24px rgba(0,0,0,.35);transition:height .3s cubic-bezier(.2,.8,.2,1)}
 #mapSheet.drag{transition:none}
+#mapSheet.drop{will-change:transform}#mapSheet.drop::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 18px);height:60vh;background:var(--card);z-index:-1;will-change:transform}   /* 한 가지 색이라 따로 떼면 늦게 채워지지 않는다 */
 #mapSheet[hidden]{display:none}
 .mgrab{flex:none;height:24px;display:grid;place-items:center;cursor:grab;touch-action:none}
 .mgrab::before{content:'';width:40px;height:5px;border-radius:3px;background:var(--ph);opacity:.5}
@@ -3389,10 +3389,9 @@ function kmFly(go, pin) {
   const el = $('mapc'), box = $('mapZoom'), run = ++kmRun; if (still) return go();
   const W = el.clientWidth, H = el.clientHeight, T = [W / 2, aimY()], L0 = kmap.getLevel();
   const at = (x, y) => kmap.getProjection().coordsFromContainerPoint(new kakao.maps.Point(x, y)), xy = (x, y) => { const c = at(x, y).toCoords(); return [c.getX(), c.getY()]; };
-  const a = xy(0, 0), b = xy(W, H), first = kmPic(kmTiles(el, L0)), old = el.cloneNode(true); if (!first) return go();
-  old.removeAttribute('id'); old.classList.add('mzold'); old.querySelectorAll('img').forEach(i => i.remove());   // 이전 핀들: 제자리에서 흐려진다
-  box.getAnimations().forEach(x => x.cancel()); box.querySelectorAll('.mzold,.mzpin,.mzcv').forEach(x => x.remove());
-  const cv = document.createElement('canvas'), dp = Math.min(devicePixelRatio, 2), cx = cv.getContext('2d'); cv.className = 'mzcv'; cv.width = W * dp; cv.height = H * dp; box.append(cv, old);
+  const a = xy(0, 0), b = xy(W, H), first = kmPic(kmTiles(el, L0)); if (!first) return go();
+  box.getAnimations().forEach(x => x.cancel()); box.querySelectorAll('.mzpin,.mzcv').forEach(x => x.remove());
+  const cv = document.createElement('canvas'), dp = Math.min(devicePixelRatio, 2), cx = cv.getContext('2d'); cv.className = 'mzcv'; cv.width = W * dp; cv.height = H * dp; box.append(cv);   // 다른 핀들은 바로 뺀다 (복사해서 흐리게 하면 휴대폰에서 늦게 그려져 깜빡인다)
   go();
   const L1 = kmap.getLevel(), c = xy(...T), g = at(...T), ll = [g.getLat(), g.getLng()], p = [(c[0] - a[0]) / (b[0] - a[0]) * W, (c[1] - a[1]) / (b[1] - a[1]) * H], N = Math.max(0, L0 - L1);   // p: 갈 자리가 이전 화면에서 있던 곳
   const pics = [{L: L0, from: p, pic: first}];
@@ -3416,7 +3415,7 @@ function kmFly(go, pin) {
     if (pe) pe.style.transform = `translate(${x}px,${y}px)`; };
   const end = () => { const t0 = performance.now(), wait = () => { if (run !== kmRun) return;   // 아래 지도 그림이 다 오면 걷는다 (느려도 1.5초)
       if (performance.now() - t0 < 1500 && [...el.querySelectorAll('img')].some(i => !i.complete)) return setTimeout(wait, 40);
-      box.animate([{opacity: 1}, {opacity: 0}], {duration: 200, easing: 'ease-out'}).onfinish = () => { if (run === kmRun) { box.style.visibility = 'hidden'; cv.remove(); old.remove(); pe?.remove(); } }; }; wait(); };
+      box.animate([{opacity: 1}, {opacity: 0}], {duration: 200, easing: 'ease-out'}).onfinish = () => { if (run === kmRun) { box.style.visibility = 'hidden'; cv.remove(); pe?.remove(); } }; }; wait(); };
   draw(0); box.style.visibility = 'visible'; if (!N) return end();
   const D = 500 + 120 * N, t0 = performance.now(), ease = t => t < .5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2; let u = 0, last = t0;
   const step = now => { if (run !== kmRun) return; if ($('mapv').hidden) return void (box.style.visibility = 'hidden');
@@ -3425,13 +3424,19 @@ function kmFly(go, pin) {
     draw(N * ease(u)); if (u >= 1 || now - t0 > 4000) return end(); requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
+// 창을 기본 높이로: 높이를 조금씩 줄이면 지도 준비와 겹쳐 멈칫한다 → 높이는 바로 바꾸고 위치만 미끄러뜨린다 (아래 빈 곳은 .drop::after 가 채운다)
+function sheetDrop() {
+  const sh = $('mapSheet'), d = sheetH - sheetStops()[1]; sh.classList.add('drag'); sheetTo(sheetStops()[1]);
+  if (still) return void requestAnimationFrame(() => sh.classList.remove('drag'));
+  sh.classList.add('drop'); sh.animate([{transform: `translateY(${-d}px)`}, {transform: 'none'}], {duration: 380, easing: 'cubic-bezier(.3,.7,.2,1)'}).onfinish = () => sh.classList.remove('drag', 'drop');
+}
 function pinGo(p, now) {
-  if (!now && sheetH > sheetStops()[1]) sheetTo(sheetStops()[1]);   // 목록을 높이 올려 둔 채 고르면 기본 높이로 내려 지도가 보이게
+  if (!now && sheetH > sheetStops()[1]) sheetDrop();                // 목록을 높이 올려 둔 채 고르면 기본 높이로 내려 지도가 보이게
   const W = $('mapc').clientWidth, H = $('mapc').clientHeight, [x, y] = toPx(p.ll), dx = x - W / 2, dy = y - aimY();
   if (mapKind === 'kakao') {
     if (now) kmap.setCenter(kmap.getProjection().coordsFromContainerPoint(new kakao.maps.Point(W / 2 + dx, H / 2 + dy)));
     else if (kmap.getLevel() <= PINZ.kakao) kmap.panBy(dx, dy);
-    else kmFly(() => { kmap.setLevel(PINZ.kakao); kmTo(kmap, p.ll); }, p);
+    else requestAnimationFrame(() => setTimeout(() => { if (cardP === p && !$('mapv').hidden) kmFly(() => { kmap.setLevel(PINZ.kakao); kmTo(kmap, p.ll); }, p); }));   // 아래 창이 먼저 움직이기 시작한 다음 지도를 준비한다
   } else if (now) lmap.panBy([dx, dy], {animate: false});
   else { const z = Math.max(lmap.getZoom(), PINZ.osm), c = lmap.unproject(lmap.project(p.ll, z).add([0, H / 2 - aimY()]), z);   // 핀이 + 자리에 오는 가운데
     lmap.flyTo(c, z, {duration: z === lmap.getZoom() ? .35 : .8, easeLinearity: .2}); }
