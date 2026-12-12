@@ -646,7 +646,8 @@ html.demo .stick{top:26px}
 #mapv[hidden]{display:none}
 #mapc,#mapZoom{position:absolute;inset:0;background:var(--bg)}
 #mapZoom{z-index:400;pointer-events:none;overflow:hidden;visibility:hidden}   /* 확대할 때 잠깐 덮는 지도들 (kmFly) */
-.mzl{position:absolute;inset:0;background:none!important;overflow:visible!important;will-change:transform,opacity}.mzl>div:nth-child(n+2){display:none!important}
+.mzl{position:absolute;visibility:hidden}.mzcv{position:absolute;inset:0;width:100%;height:100%}.mzold{position:absolute;inset:0;background:none!important}
+html.dark .mzcv{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
 .mzpin{position:absolute;left:0;top:0;will-change:transform}
 .mzold .kpin{animation:mzfade .25s forwards}@keyframes mzfade{to{opacity:0}}
 #mapRg{position:absolute;left:0;right:0;top:calc(68px + env(safe-area-inset-top));z-index:500;display:flex;gap:6px;overflow-x:auto;padding:0 14px 8px;scrollbar-width:none}#mapRg[hidden]{display:none}#mapRg::-webkit-scrollbar{display:none}
@@ -3344,8 +3345,8 @@ const loadKakao = () => window.kakao?.maps?.Map ? Promise.resolve() : new Promis
 // + 표시는 svg 라 .hidden 속성이 듣지 않는다 → hidden 속성을 직접 붙였다 뗀다.
 const aim = on => $('mapAim').toggleAttribute('hidden', !on), aimOn = () => !$('mapAim').hasAttribute('hidden');
 const pinHtml = p => `<span class="pin${p.t ? ' t' : ''}"><i>${p.t ? p.t + '팀' : p.n}</i><b>${p.name}</b></span>`;
-const pinOn = (el, p) => { document.querySelector('.pin.on')?.classList.remove('on'); el?.classList.add('on'); mapCard(p); };
-const mapOff = () => { if (aimOn()) return; document.querySelector('.pin.on')?.classList.remove('on'); mapList(); };
+const pinOn = (el, p) => { document.querySelector('#mapc .pin.on')?.classList.remove('on'); el?.classList.add('on'); mapCard(p); };
+const mapOff = () => { if (aimOn()) return; document.querySelector('#mapc .pin.on')?.classList.remove('on'); mapList(); };
 // 아래 칸 기본 모습: 지금 지도 화면 안에 보이는 핀 목록 (팀 많은 곳 → 길 많은 곳). 지도를 움직이면 다시 센다.
 let mapPs = [], cardMode = 'list';
 function mapList() {
@@ -3366,35 +3367,66 @@ const toPx = ll => { if (mapKind === 'kakao') { const q = kmap.getProjection().c
 // 핀 · 목록을 누르면(now 아님): 멀리 보고 있었으면 그곳 둘레 봉우리들이 보일 만큼(카카오 레벨 5 · OSM 15, 보내 준 화면보다 한 단계 가까이) 확대하며 가운데로 온다. 이미 더 가까우면 옮기기만.
 const PINZ = {kakao: 5, osm: 15};
 // 카카오맵 확대: 카카오 기본 확대는 멀리서 오면 그림을 수백 배 늘려 깨지고 자리도 어긋난다.
-// 그래서 지도(아래)는 go() 로 바로 옮겨 놓고, 그 위에 이전 화면 + 두 배율 간격의 중간 지도들을 겹쳐 한 번에 이어서 키운다. 고른 핀(pin)은 같은 크기로 함께 움직인다.
+// 그래서 지도(아래)는 go() 로 바로 옮겨 놓고, 그 위 그림판(canvas) 한 장에 이전 화면 → 두 배율 간격의 중간 지도들을 이어 그리며 다가간다. 고른 핀(pin)은 같은 크기로 함께 움직인다.
+// 그림이 다 온 배율만 쓴다. 다음 그림이 늦으면 지금 그림이 4배로 커진 데서 기다리므로 빈 네모가 보이지 않는다.
 const kmAux = []; let kmRun = 0;
-const kmTo = (m, ll) => { m.setCenter(new kakao.maps.LatLng(ll[0], ll[1]));   // ll 이 + 자리(보이는 지도 가운데)에 오게
-  m.setCenter(m.getProjection().coordsFromContainerPoint(new kakao.maps.Point($('mapc').clientWidth / 2, $('mapc').clientHeight - aimY()))); };
+const kmTo = (m, ll, x = $('mapc').clientWidth / 2, y = $('mapc').clientHeight - aimY()) => { m.setCenter(new kakao.maps.LatLng(ll[0], ll[1]));   // ll 이 + 자리(보이는 지도 가운데)에 오게
+  m.setCenter(m.getProjection().coordsFromContainerPoint(new kakao.maps.Point(x, y))); };
+// 지도 el 에서 배율 L 의 그림 조각들: [img, x, y, w, h] (화면 지도의 왼쪽 위 기준). 주소가 …/배율/y/x.png 꼴이 아니면 전부 쓴다
+function kmTiles(el, L) {
+  const o = $('mapc').getBoundingClientRect(), im = [...el.querySelectorAll(':scope>div:first-child>div:first-child>div>img')], lv = i => +/\/(\d+)\/-?\d+\/-?\d+\.\w+/.exec(i.src)?.[1], my = im.filter(i => lv(i) === L);
+  return (my.length ? my : im.filter(i => !lv(i))).map(i => { const r = i.getBoundingClientRect(); return [i, r.left - o.left, r.top - o.top, r.width, r.height]; });
+}
+function kmPic(ts) {                                                                       // 조각들을 그림 한 장으로
+  ts = ts.filter(t => t[0].complete && t[0].naturalWidth); if (!ts.length) return null;
+  const x = Math.min(...ts.map(t => t[1])), y = Math.min(...ts.map(t => t[2])), w = Math.max(...ts.map(t => t[1] + t[3])) - x, h = Math.max(...ts.map(t => t[2] + t[4])) - y, q = Math.min(devicePixelRatio, 2);
+  if (!w || !h) return null;                                                               // 지도를 닫아 크기가 없을 때
+  const cv = document.createElement('canvas'); cv.width = w * q; cv.height = h * q; const c = cv.getContext('2d'); c.scale(q, q);
+  for (const t of ts) c.drawImage(t[0], t[1] - x, t[2] - y, t[3], t[4]);
+  return {cv, x, y, w, h};
+}
 function kmFly(go, pin) {
   const el = $('mapc'), box = $('mapZoom'), run = ++kmRun; if (still) return go();
   const W = el.clientWidth, H = el.clientHeight, T = [W / 2, aimY()], L0 = kmap.getLevel();
   const at = (x, y) => kmap.getProjection().coordsFromContainerPoint(new kakao.maps.Point(x, y)), xy = (x, y) => { const c = at(x, y).toCoords(); return [c.getX(), c.getY()]; };
-  const a = xy(0, 0), b = xy(W, H), old = el.cloneNode(true); old.removeAttribute('id'); old.classList.add('mzl');
-  box.getAnimations({subtree: true}).forEach(x => x.cancel()); box.querySelectorAll('.mzold,.mzpin').forEach(x => x.remove()); old.classList.add('mzold'); box.prepend(old);
+  const a = xy(0, 0), b = xy(W, H), first = kmPic(kmTiles(el, L0)), old = el.cloneNode(true); if (!first) return go();
+  old.removeAttribute('id'); old.classList.add('mzold'); old.querySelectorAll('img').forEach(i => i.remove());   // 이전 핀들: 제자리에서 흐려진다
+  box.getAnimations().forEach(x => x.cancel()); box.querySelectorAll('.mzold,.mzpin,.mzcv').forEach(x => x.remove());
+  const cv = document.createElement('canvas'), dp = Math.min(devicePixelRatio, 2), cx = cv.getContext('2d'); cv.className = 'mzcv'; cv.width = W * dp; cv.height = H * dp; box.append(cv, old);
   go();
-  const L1 = kmap.getLevel(), c = xy(...T), g = at(...T), ll = [g.getLat(), g.getLng()], p = [(c[0] - a[0]) / (b[0] - a[0]) * W, (c[1] - a[1]) / (b[1] - a[1]) * H], N = L0 - L1;   // p: 갈 자리가 이전 화면에서 있던 곳
-  const end = () => { if (run !== kmRun) return; const t0 = performance.now(), wait = () => { if (run !== kmRun) return;   // 아래 지도 그림이 다 오면 걷는다 (느려도 1.5초)
+  const L1 = kmap.getLevel(), c = xy(...T), g = at(...T), ll = [g.getLat(), g.getLng()], p = [(c[0] - a[0]) / (b[0] - a[0]) * W, (c[1] - a[1]) / (b[1] - a[1]) * H], N = Math.max(0, L0 - L1);   // p: 갈 자리가 이전 화면에서 있던 곳
+  const pics = [{L: L0, from: p, pic: first}];
+  const mx = Math.ceil(W * .34), mt = Math.ceil(T[1] * .5);                                   // 중간 지도는 화면보다 넓게: 0.68배로 작을 때도 화면을 다 덮어 가장자리가 안 보인다
+  if (N) { const lv = []; for (let L = L0 - 2; L > L1; L -= 2) lv.push(L); lv.push(L1);
+    lv.forEach((L, i) => { let x = kmAux[i];
+      const d = x?.d || document.createElement('div'); d.className = 'mzl'; d.style.cssText = `left:${-mx}px;top:${-mt}px;width:${W + 2 * mx}px;height:${H + mt}px`;
+      if (!x) { box.append(d); x = kmAux[i] = {d, m: new kakao.maps.Map(d, {center: g, level: L, draggable: false})}; } else { x.m.relayout(); x.m.setLevel(L); }
+      kmTo(x.m, ll, mx + W / 2, H - T[1]); const o = {L, from: T}; pics.push(o);
+      const look = async () => { if (run !== kmRun) return; const ts = kmTiles(x.d, L), cover = ts.reduce((s, t) => s + Math.max(0, Math.min(W + mx, t[1] + t[3]) - Math.max(-mx, t[1])) * Math.max(0, Math.min(H, t[2] + t[4]) - Math.max(-mt, t[2])), 0);
+        if (cover < (W + 2 * mx) * (H + mt) * .995 || !ts.every(t => t[0].complete)) return setTimeout(look, 30);   // 화면을 다 덮을 때까지
+        await Promise.all(ts.map(t => t[0].decode().catch(() => 0))); if (run === kmRun) o.pic = kmPic(kmTiles(x.d, L)); };
+      setTimeout(look, 30); }); }
+  const pe = pin && document.createElement('div'); if (pe) { pe.className = 'mzpin'; pe.innerHTML = pinHtml(pin); pe.firstChild.classList.add('on'); box.append(pe); }
+  const draw = z => {                                                                      // z: 지금까지 다가간 배율 단계 (0 ~ N)
+    const s = 2 ** z, q = N ? (1 - 1 / s) / (1 - 2 ** -N) : 0, fit = (v, p, t, M) => p * 2 ** N < t || (M - p) * 2 ** N < M - t ? v : Math.max(M - (M - p) * s, Math.min(p * s, v)),   // fit: 이전 화면의 가장자리가 안으로 들어오지 않게
+      x = fit(p[0] + (T[0] - p[0]) * q, p[0], T[0], W), y = fit(p[1] + (T[1] - p[1]) * q, p[1], T[1], H);
+    const on = pics.filter(o => o.pic).map(o => { const k = 2 ** (z + o.L - L0); return [o, k, o.L === L0 ? 1 : Math.max(0, Math.min(1, (k - .7) / .28))]; }), top = on.findLastIndex(o => o[2] === 1);
+    cx.setTransform(dp, 0, 0, dp, 0, 0); cx.imageSmoothingQuality = 'medium';
+    on.slice(Math.max(0, top)).forEach(([o, k, al]) => { if (!al) return; cx.globalAlpha = al; cx.drawImage(o.pic.cv, x + (o.pic.x - o.from[0]) * k, y + (o.pic.y - o.from[1]) * k, o.pic.w * k, o.pic.h * k); });
+    if (pe) pe.style.transform = `translate(${x}px,${y}px)`; };
+  const end = () => { const t0 = performance.now(), wait = () => { if (run !== kmRun) return;   // 아래 지도 그림이 다 오면 걷는다 (느려도 1.5초)
       if (performance.now() - t0 < 1500 && [...el.querySelectorAll('img')].some(i => !i.complete)) return setTimeout(wait, 40);
-      box.animate([{opacity: 1}, {opacity: 0}], {duration: 200, easing: 'ease-out'}).onfinish = () => { if (run === kmRun) { box.style.visibility = 'hidden'; old.remove(); } }; }; wait(); };
-  box.style.visibility = 'visible'; kmAux.forEach(x => x.d.style.display = 'none');
-  if (N <= 0) return end();                                                                // 멀어지거나 옆으로 가는 것은 서서히 바꾼다
-  const lv = []; for (let L = L0 - 2; L > L1; L -= 2) lv.push(L); lv.push(L1);
-  lv.forEach((L, i) => { let x = kmAux[i];
-    if (!x) { const d = document.createElement('div'); d.className = 'km mzl'; box.append(d); x = kmAux[i] = {d}; }
-    x.d.style.display = ''; if (!x.m) x.m = new kakao.maps.Map(x.d, {center: g, level: L, draggable: false}); else { x.m.relayout(); x.m.setLevel(L); } kmTo(x.m, ll); });
-  const K = Array.from({length: 49}, (_, i) => { const t = i / 48, e = t < .5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2, s = 2 ** (N * e), q = (1 - 1 / s) / (1 - 2 ** -N);   // s: 지금까지 커진 배
-    return {s, x: p[0] + (T[0] - p[0]) * q, y: p[1] + (T[1] - p[1]) * q}; });
-  const o = {duration: 420 + 110 * N, fill: 'both'}, run1 = (d, from, L) => { d.style.transformOrigin = `${from[0]}px ${from[1]}px`;
-    return d.animate(K.map(k => { const s = k.s * 2 ** (L - L0); return {transform: `translate(${k.x - from[0]}px,${k.y - from[1]}px) scale(${s})`, opacity: s > 16 ? 0 : L === L0 ? 1 : Math.max(0, Math.min(1, (s - .45) / .45))}; }), o); };
-  lv.forEach((L, i) => run1(kmAux[i].d, T, L)); run1(old, p, L0).onfinish = end;
-  if (pin) { const d = document.createElement('div'); d.className = 'mzpin'; d.innerHTML = pinHtml(pin); d.firstChild.classList.add('on'); box.append(d); d.animate(K.map(k => ({transform: `translate(${k.x}px,${k.y}px)`})), o); }
+      box.animate([{opacity: 1}, {opacity: 0}], {duration: 200, easing: 'ease-out'}).onfinish = () => { if (run === kmRun) { box.style.visibility = 'hidden'; cv.remove(); old.remove(); pe?.remove(); } }; }; wait(); };
+  draw(0); box.style.visibility = 'visible'; if (!N) return end();
+  const D = 500 + 120 * N, t0 = performance.now(), ease = t => t < .5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2; let u = 0, last = t0;
+  const step = now => { if (run !== kmRun) return; if ($('mapv').hidden) return void (box.style.visibility = 'hidden');
+    const dt = Math.max(0, Math.min(34, now - last)), best = pics.findLast(o => o.pic), far = best.L === L1 ? N : L0 - best.L + 2, v = Math.min(1, u + dt / D); last = now;   // 휴대폰이 잠깐 멈칫해도 건너뛰지 않게 한 장면은 34ms 까지만
+    if (N * ease(v) <= far) u = v;
+    draw(N * ease(u)); if (u >= 1 || now - t0 > 4000) return end(); requestAnimationFrame(step); };
+  requestAnimationFrame(step);
 }
 function pinGo(p, now) {
+  if (!now && sheetH > sheetStops()[1]) sheetTo(sheetStops()[1]);   // 목록을 높이 올려 둔 채 고르면 기본 높이로 내려 지도가 보이게
   const W = $('mapc').clientWidth, H = $('mapc').clientHeight, [x, y] = toPx(p.ll), dx = x - W / 2, dy = y - aimY();
   if (mapKind === 'kakao') {
     if (now) kmap.setCenter(kmap.getProjection().coordsFromContainerPoint(new kakao.maps.Point(W / 2 + dx, H / 2 + dy)));
@@ -3465,7 +3497,7 @@ function mapPins() {
   const by = new Map();
   for (const r of hit) { const zk = r.m + '/' + r.z, ll = zl(zk) || ml(r.m); if (!ll) continue;
     const k = zl(zk) ? zk : r.m + '/*'; let p = by.get(k);
-    if (!p) by.set(k, p = {ll, key: k, name: zl(zk) ? r.z : r.mt.name, sub: zl(zk) ? r.mt.name : '', rs: [], t: 0, m: r.mt});
+    if (!p) by.set(k, p = {ll, key: k, name: !zl(zk) ? r.mt.name : /^(암장|릿지|해벽)$/.test(r.z) ? r.mt.name + ' ' + r.z : r.z, sub: zl(zk) && !/^(암장|릿지|해벽)$/.test(r.z) ? r.mt.name : '', rs: [], t: 0, m: r.mt});
     p.rs.push(r); p.t += r.t; }
   return [...by.values()].map(p => ({...p, n: p.rs.length}));
 }
@@ -3504,7 +3536,7 @@ function goMe() {
     const ll = meLL = [g.coords.latitude, g.coords.longitude];
     if (mapKind === 'kakao') { meMk?.setMap?.(null); meMk = new kakao.maps.CustomOverlay({map: kmap, position: new kakao.maps.LatLng(ll[0], ll[1]), content: '<div class="medot"></div>', zIndex: 3}); kmap.setLevel(9); }
     else { meMk?.remove?.(); meMk = L.marker(ll, {interactive: false, icon: L.divIcon({className: '', iconSize: null, html: '<div class="medot"></div>'})}).addTo(lmap); lmap.setZoom(11, {animate: false}); }
-    document.querySelector('.pin.on')?.classList.remove('on'); centerAt(ll); mapList(); },
+    document.querySelector('#mapc .pin.on')?.classList.remove('on'); centerAt(ll); mapList(); },
     () => { b.classList.remove('busy'); toast('내 위치를 알 수 없어요. 위치 권한을 확인해 주세요'); }, {timeout: 10000, maximumAge: 60000});
 }
 $('mapMe').addEventListener('click', goMe);
@@ -3569,7 +3601,7 @@ $('mapCard').addEventListener('click', e => {
   if (e.target.closest('[data-rep]')) return repStart();
   if (e.target.closest('[data-repok]')) return repSend();
   if (e.target.closest('[data-repx]')) return cardP && mapCard(cardP);
-  if (e.target.closest('[data-maplist]')) { document.querySelector('.pin.on')?.classList.remove('on'); return mapList(); }
+  if (e.target.closest('[data-maplist]')) { document.querySelector('#mapc .pin.on')?.classList.remove('on'); return mapList(); }
   const pk = e.target.closest('[data-pk]'); if (pk) { const p = mapPs.find(x => x.key === pk.dataset.pk); return p && pinGo(p); }
   if (e.target.closest('[data-repme]')) return navigator.geolocation ? navigator.geolocation.getCurrentPosition(g => aimAt([g.coords.latitude, g.coords.longitude], true),
     () => toast('내 위치를 알 수 없어요. 위치 권한을 확인해 주세요'), {enableHighAccuracy: true, timeout: 10000}) : toast('이 기기에선 내 위치를 쓸 수 없어요');
