@@ -169,7 +169,7 @@ header.sub h1{font-size:1.11rem;font-weight:800;letter-spacing:-.04em}
 /* 붐빔 점: 초록 여유 · 노랑 보통 · 빨강 붐빔. 고른 칩은 바탕이 뒤집히니 점도 반대 밝기로. */
 .bdot{position:relative;top:-.05em;width:6px;height:6px;border-radius:50%;flex:none}   /* 글자(한글)는 줄 가운데보다 조금 위에 앉는다 → 점도 그만큼 올린다 */
 .day>.bdot{position:absolute;left:50%;bottom:.42rem;margin-left:-3px}
-.bdot.b-ok{background:var(--ok)} .bdot.b-mid{background:var(--mid)} .bdot.b-full{background:var(--full)}
+.bdot.b-no{box-shadow:inset 0 0 0 1.5px var(--sub)} .bdot.b-ok{background:var(--ok)} .bdot.b-mid{background:var(--mid)} .bdot.b-full{background:var(--full)}
 .dmore .bdot{width:7px;height:7px;margin:0}
 html.dark .dmore .b-ok{background:#147A55} html.dark .dmore .b-mid{background:#B86A00} html.dark .dmore .b-full{background:#D2382D}
 html:not(.dark) .dmore .b-ok{background:#8FE3BD} html:not(.dark) .dmore .b-mid{background:#FFD27A} html:not(.dark) .dmore .b-full{background:#FF8A7E}
@@ -1195,6 +1195,7 @@ nav button:active{background:var(--dim)}
 .shr{display:flex;align-items:center;justify-content:center;gap:8px}
 .shr svg{flex:none}
 .calsum .shr{flex:none;width:44px;height:44px;border-radius:50%;background:var(--card);color:var(--ink)}
+.retry{font:inherit;font-weight:700;color:var(--brand);padding:12px 8px;margin:-12px 0;text-decoration:underline;text-underline-offset:3px}
 .dnote{margin:8px 4px 0;font-size:.78rem;font-weight:500;color:var(--sub);text-align:center}
 :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 
@@ -1289,6 +1290,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
 </div>
 <script>
 (() => { const el = document.getElementById('intro');
+  if (/[?&]r=/.test(location.search)) sessionStorage.setItem('intro', 1);   // 공유 링크로 온 사람에게는 로고 화면 없이 바로 보여 준다
   if (sessionStorage.getItem('intro') || matchMedia('(prefers-reduced-motion: reduce)').matches) return el.remove();   // 한 번 켤 때 한 번만
   sessionStorage.setItem('intro', 1);
   el.addEventListener('animationend', e => { if (e.animationName === 'introOut') el.remove(); });
@@ -1449,7 +1451,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
   <!-- 루트 상세 -->
   <main id="vDetail" hidden style="padding-bottom:20px">
     <header class="sub stick">
-      <button class="back" onclick="history.back()">‹ 뒤로</button>
+      <button class="back" id="dBack" onclick="goBack()">‹ 뒤로</button>
       <h1 id="dH">루트 정보</h1>
       <button class="ntpill" id="dPill" aria-controls="dNtc" aria-expanded="false" hidden></button>
       <div class="ntc" id="dNtc" data-pill="dPill" hidden></div>
@@ -1488,7 +1490,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
   <!-- 등반 등록 -->
   <main id="vReg" hidden>
     <header class="sub stick">
-      <button class="back" onclick="history.back()">‹ 뒤로</button>
+      <button class="back" onclick="goBack()">‹ 뒤로</button>
       <h1 id="regH">일정 등록하기</h1>
       <button class="ntpill" id="rPill" aria-controls="rNtc" aria-expanded="false" hidden></button>
       <div class="ntc" id="rNtc" data-pill="rPill" hidden></div>
@@ -1667,7 +1669,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
 <script src="geo.js"></script>
 <script src="gyms.js"></script>
 <script src="routes-fill.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="supabase.js"></script>   <!-- supabase-js 2.120.0 · 우리 사이트에 두어 신호가 약해도 저장본(sw.js)으로 열린다 -->
 <script>
 // 예시 데이터 — 서버 붙이면 이 세 덩어리만 실제 값으로 바꾼다.
 // ponytail: km는 서울 도심 기준 고정값. 내 위치 기준으로 하려면 navigator.geolocation + 산 좌표로 바꾼다.
@@ -1879,7 +1881,7 @@ const csSet = (v, keep) => { cs = {...csNow(), ...v}; if (keep !== false) localS
 const csFromF = () => { const m = F.fm.length === 1 ? F.fm[0] : ''; csSet({r: m ? regionOf(byId(m)) : F.fr.length === 1 ? F.fr[0] : '', m, rt: '', tmp: false}); };
 const csName = () => { const {r, m, rt} = csNow(); return rt && !byId(m)?.art ? rt : m ? byId(m).name : r || '전체'; };      // 최근에 본 길 ('산/이름')                             // 산 찾기: 고른 산 · 정렬 · 검색어
 
-// config.js 에 주소와 공개 키가 있으면 서버(Supabase)를 쓰고, 없으면 이 휴대폰에만 저장한다.
+// 서버(Supabase). 연결 도구나 설정을 못 받으면 null: 이때는 '못 불러왔어요'만 보이고, 숫자를 지어내거나 휴대폰에만 저장하지 않는다.
 const sb = window.JARI?.url && window.JARI.key && window.supabase
   ? supabase.createClient(JARI.url, JARI.key, {auth: {flowType: 'pkce'}}) : null; // pkce: 로그인 뒤 주소의 # 을 건드리지 않게
 let user = null, busy = false, myProf = null, profOff = false;   // myProf: {nick, avatar} (migrate-profile.sql). 표가 없으면 profOff
@@ -1887,8 +1889,12 @@ const pad = n => String(n).padStart(2, '0');
 const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const dkey = i => iso(dates[i]);
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-// regs: 화면에서 세는 모든 등록. 서버가 있으면 모두의 것(mine 으로 내 것 표시), 없으면 내 휴대폰 것뿐.
-let regs = sb ? [] : JSON.parse(localStorage.getItem('regs') || '[]').map(r => ({...r, route: RENAMED[r.m + '/' + r.route] || r.route, mine: true}));
+// regs: 화면에서 세는 모든 등록 (mine 으로 내 것 표시). got = 어느 날부터 어느 날까지, 언제 받았나. netBad = 마지막으로 받으려다 못 받았다.
+let regs = [], got = null, netBad = !sb, myOk = false;
+const gotDay = k => !!got && k >= got.from && k <= got.to;
+const noTeam = (k = dkey(sel)) => gotDay(k) ? '아직 등록 없음' : netBad ? '못 불러왔어요' : '불러오는 중';   // 팀 수가 0일 때 쓰는 말: '없다'와 '모른다'를 가른다
+const netNote = () => !netBad ? '앱에 올린 팀만 세요. 실제로는 더 있을 수 있어요'
+  : `${gotDay(dkey(sel)) ? `${got.at.getHours()}시 ${pad(got.at.getMinutes())}분에 받은 숫자예요` : '팀 수를 못 불러왔어요'} <button class="retry" data-retry>다시 시도</button>`;
 let notices = [], isAdmin = false, ntcOpen = {}, ntcEdit = null, ntcLv = 'warn', wx = null;   // 공지 · 관리자인지 · 비 예보(산 id → 날짜 → [비 올 확률 %, 강수량 mm])
 let myRegs = [], dayRegs = [], myPast = [], reps = null;   // reps = 승인 기다리는 위치 제보 (관리자만, 아니면 null)                    // myPast = 날짜가 지난 내 등록 (내 정보에서 본다)
 // 시험용 예시 팀: 주소 끝에 ?demo 를 붙이면 날짜마다 가짜 팀을 지어내 화면에만 섞어 보여 준다. 같은 날짜는 늘 같은 팀이 나온다.
@@ -1910,12 +1916,11 @@ function demoFor(k) {
     return {id: `demo-${k}-${i}`, date: k, m: r.m, route: r.name, people: 2 + Math.floor(rnd() * 7), teams: 1 + Math.floor(rnd() * rnd() * 3), level: LEVELS[Math.floor(rnd() * 4)],
       start: 5 + Math.floor(rnd() * rnd() * 13), newbie: rnd() < .2, edu: rnd() < .12, confirmed: rnd() > .25, name: NAMES[Math.floor(rnd() * NAMES.length)], mine: false}; });
 }                                              // 서버를 쓸 때: 화면의 2주와 상관없이 내 다가오는 등록 전부
-const mineAll = () => sb ? myRegs : regs.filter(r => r.mine && r.date >= iso(today0));
-const pastAll = () => sb ? myPast : regs.filter(r => r.mine && r.date < iso(today0)).sort((a, b) => a.date < b.date ? 1 : -1);
+const mineAll = () => myRegs, pastAll = () => myPast;
 
 // ── 등반 캘린더 · 업적 ── 지난 일정에서 '다녀왔어요'를 누른 날만 센다 (하루에 여러 곳을 가도 한 번).
 // 기록은 climb_logs 표(migrate-climb-log.sql). 표가 없으면 logOff 로 칸을 숨긴다. 서버가 없거나 데모면 이 휴대폰에만 둔다.
-const LOGLOCAL = !sb || DEMO;
+const LOGLOCAL = DEMO;
 let logs = new Map(LOGLOCAL ? Object.entries(JSON.parse(localStorage.getItem('logs') || '{}')) : []), logOff = false, logYM = null, logId = null;
 const BADGES = [['첫 등반', 'n', 1], ['5번', 'n', 5], ['10번', 'n', 10], ['30번', 'n', 30], ['50번', 'n', 50], ['100번', 'n', 100], ['5곳', 'p', 5], ['10곳', 'p', 10], ['3달 연속', 's', 3], ['자연 · 인공 둘 다', 'k', 2],
   ['3곳', 'p', 3], ['20곳', 'p', 20], ['한 달 4번', 'm', 4], ['6달 연속', 's', 6], ['12달 연속', 's', 12]];   // 새 업적은 뒤에만 붙인다 (그림 번호 = 13 + 순서)
@@ -2047,10 +2052,8 @@ function hol(d) {
     if (h.length > 1 || h.some(n => /설날|추석/.test(n) ? x.getDay() === 0 : !/새해|현충일/.test(n) && isWe(x))) { name = '대체공휴일'; break; }
   holMemo.set(k, name); return name;
 }
-// 서버가 없을 때만 화면을 채우는 예시 팀 수. 서버가 붙으면 실제 등록만 센다.
-const sample = (m, i) => sb ? 0 : Math.max(0, Math.round((m.base || 3) * (isWe(dates[i]) ? 1 : .2)) + (i * 7 + m.name.length * 3) % 3 - 1);
-const teams = (m, i) => sample(m, i) + countOn('teams', i, m.id);
-const level = t => t >= 10 ? ['붐빔','b-full'] : t >= 5 ? ['보통','b-mid'] : t ? ['여유','b-ok'] : ['등록 0팀','b-ok'];   // 0팀은 '비었다'가 아니라 '앱에 등록한 팀이 없다'
+const teams = (m, i) => countOn('teams', i, m.id);
+const level = t => t >= 10 ? ['붐빔','b-full'] : t >= 5 ? ['보통','b-mid'] : t ? ['여유','b-ok'] : ['','b-no'];   // 0팀은 '비었다'가 아니라 '모른다' → 속 빈 회색 점
 // 가까운 날은 '오늘 · 내일 · 토요일', 일주일 넘게 떨어진 날은 '12월 19일'처럼 부른다.
 const label = i => { const d = dates[i], n = fromToday(d); return n === 0 ? '오늘' : n === 1 ? '내일' : n > 1 && n < 7 ? WD[d.getDay()] + '요일' : `${d.getMonth() + 1}월 ${d.getDate()}일`; };
 const MT = new Map(MOUNTAINS.map(m => [m.id, m])), byId = id => MT.get(id);
@@ -2070,7 +2073,7 @@ const by = (get, dir = 1) => (a, b) => (get(a) == null) - (get(b) == null) || (g
 const gradeNum = g => { if (!g) return null; const m = /5\.(\d+)([a-d])?/.exec(g); if (!m) return null; return +m[1] + (m[2] ? (m[2].charCodeAt(0) - 96) / 5 : 0); }; // 5.10a < 5.10b < 5.11a
 
 const SORTS = {
-  quiet: ['한적한 순', '팀 적은 순',     (a, b) => a.t - b.t],
+  quiet: ['한적한 순', '팀 적은 순',     (a, b) => !a.t - !b.t || a.t - b.t],   // 등록이 없는 길은 한적한지 모르니 뒤로
   pop:   ['인기',     '팀 많은 순',     (a, b) => b.t - a.t],
   grade: ['난이도',   '쉬운 순',        by(r => gradeNum(r.grade))],
   len:   ['길이',     '긴 순',          by(r => r.len, -1)],
@@ -2080,8 +2083,7 @@ const SORTS = {
   km:    ['위치',     '도심에서 가까운 순', (a, b) => a.mt.km - b.mt.km],
 };
 
-const routesOn = i => ROUTES.map(r => { const s = Math.round(sample(byId(r.m), i) * r.share);
-  return {...r, mt: byId(r.m), t: s + countOn('teams', i, r.m, r.name), p: s * 4 + countOn('people', i, r.m, r.name)}; });
+const routesOn = i => ROUTES.map(r => ({...r, mt: byId(r.m), t: countOn('teams', i, r.m, r.name), p: countOn('people', i, r.m, r.name)}));
 const MAP_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>';
 let goMap = null;   // 내 일정에서 찾은 길 전부 (지도로 보기에 쓴다). 찾는 중이 아니면 null
 const goRow = (r, pick) => `
@@ -2094,7 +2096,7 @@ const routeRow = (r, no, more) => `
     ${no ? `<span class="no">${no}</span>` : ''}
     <span class="info"><strong>${full(r)}</strong>
       <small>${r.gym ? (r.gym.off ? `<b class="goff">${r.gym.off}</b>` : '') + knownH(...gymBits(r).slice(1)) : knownH(r.grade, ...size(r), r.h && '약 ' + r.h + '시간', more && r.ap && '어프로치 ' + r.ap + '분')}</small>${r.gym ? '' : tags(r)}</span>
-    <span class="cnt">${r.t}팀<small>${r.t ? '약 ' + r.p + '명' : '등록 0팀'}</small></span>
+    <span class="cnt">${r.t ? `${r.t}팀<small>약 ${r.p}명</small>` : `<small>${noTeam()}</small>`}</span>
   </button>`;
 
 // ── 조건 고르기 ── 단추를 누르면 아래 창에 선택지가 뜨고, 하나 고르면 바로 닫힌다.
@@ -2177,7 +2179,7 @@ function drawSheet(k) {
   $('sheetDone').hidden = !multi;
   if (multi) $('sheetDone').textContent = (artOn() ? '암장 ' : '길 ') + $('mtTitle').textContent + ' 보기';
   const on = v => multi ? (v === '' ? !F[k].length : F[k].includes(v)) : getF(k) === v;
-  const rows = opts.map(([v, t, sub, c]) => `<button class="opt" data-opt="${v}" aria-pressed="${on(v)}"><span>${t}${sub ? `<small>${sub}</small>` : ''}</span>${c ? `<b class="ocnt ${c[1] ? 'badge ' + c[1] : ''}">${c[0]}팀</b>` : ''}</button>`).join('');
+  const rows = opts.map(([v, t, sub, c]) => `<button class="opt" data-opt="${v}" aria-pressed="${on(v)}"><span>${t}${sub ? `<small>${sub}</small>` : ''}</span>${c?.[0] ? `<b class="ocnt badge ${c[1]}">${c[0]}팀</b>` : ''}</button>`).join('');
   const grid = opts.length >= 7 && opts.every(([, t, sub, c]) => !sub && !c && t.length <= 7);          // 짧은 선택지가 일곱 개 넘으면 격자
   $('sheetList').innerHTML = grid ? `<div class="tgrid g3">${rows}</div>` : rows;
   if (k === 'st') {                                                                     // 시각은 오전 · 오후로 묶어 칸으로
@@ -2211,7 +2213,7 @@ const mtArt = m => m.art ? `<span class="ball" style="background-image:url(img/g
 // 내 등록 줄들 (홈과 내 정보에서 함께 쓴다). 날짜 순.
 let lastMo = 0;
 const mineRows = (max = Infinity, dm = false) => (lastMo = 0, [...mineAll()]).sort((a, b) => a.date < b.date ? -1 : 1).slice(0, max).map(r => { const [y, mo, dd] = r.date.split('-').map(Number), dt = new Date(y, mo - 1, dd);
-  const all = (sb ? dayRegs : regs).filter(x => x.date === r.date && x.m === r.m && x.route === r.route).reduce((t, x) => t + x.teams, 0) || r.teams;
+  const all = dayRegs.filter(x => x.date === r.date && x.m === r.m && x.route === r.route).reduce((t, x) => t + x.teams, 0) || r.teams;
   const n = fromToday(dt), mt = byId(r.m), [dmHead, dmBody] = dm ? dmCard(r) : ['', ''];
   const tags = [r.newbie && '처음 오는 사람이 있어요', r.edu && '교육 팀이에요'].filter(Boolean), tbd = r.confirmed === false;
   const wd = dt.getDay(), mon = mo !== lastMo ? `<p class="mmon">${mo}월</p>` : ''; lastMo = mo;
@@ -2280,16 +2282,16 @@ function render() {
   const selInfo = `${d.getFullYear() === today0.getFullYear() ? '' : d.getFullYear() + '년 '}${d.getMonth() + 1}월 ${hol(d) || WD[d.getDay()] + '요일'}${fromToday(d) === 0 ? ' · 오늘' : ''}`;
   // 날짜: 칩 줄 대신 한 칸. 가운데를 누르면 달력이 열리고, 양옆 ‹ › 는 하루씩 옮긴다.
   const daysHtml = `<div class="dhero"><p class="dq">${artOn() ? '언제, 어느 암장 가세요?' : '언제, 어디로 가세요?'}</p><div class="dfield"><button class="dstep" data-dstep="-1" aria-label="전날">‹</button>
-    <button class="dmain" data-cal aria-label="${selInfo} ${d.getDate()}일, ${tSum}팀 예정. 누르면 달력이 열려요"><span><strong>${d.getMonth() + 1}월 ${d.getDate()}일 ${hol(d) || WD[d.getDay()] + '요일'}${fromToday(d) === 0 ? ' · 오늘' : ''}</strong>
-      <small><i class="bdot ${dayLv[sel][1]}"></i><span class="dnm">${(sc.rt && !byId(sc.m)?.art && sc.rt) || (sc.m ? byId(sc.m).name : sc.r || '전체')}</span><span class="dct">${tSum ? `${tSum}팀 · ${dayLv[sel][0]}` : '등록 0팀'}</span></small></span></button>
-    <button class="dstep" data-dstep="1" aria-label="다음 날">›</button></div><p class="dnote">앱에 올린 팀만 세요. 실제로는 더 있을 수 있어요</p><button class="dgo" data-cal>내 일정 등록하기</button></div>`;
+    <button class="dmain" data-cal aria-label="${selInfo} ${d.getDate()}일, ${tSum ? tSum + '팀 예정' : noTeam()}. 누르면 달력이 열려요"><span><strong>${d.getMonth() + 1}월 ${d.getDate()}일 ${hol(d) || WD[d.getDay()] + '요일'}${fromToday(d) === 0 ? ' · 오늘' : ''}</strong>
+      <small><i class="bdot ${dayLv[sel][1]}"></i><span class="dnm">${(sc.rt && !byId(sc.m)?.art && sc.rt) || (sc.m ? byId(sc.m).name : sc.r || '전체')}</span><span class="dct">${tSum ? `${tSum}팀 · ${dayLv[sel][0]}` : noTeam()}</span></small></span></button>
+    <button class="dstep" data-dstep="1" aria-label="다음 날">›</button></div><p class="dnote">${netNote()}</p><button class="dgo" data-cal>내 일정 등록하기</button></div>`;
   document.querySelectorAll('.days').forEach(el => { el.innerHTML = daysHtml; });
-  const ms = MTS().map(m => ({...m, t: teams(m, sel), p: sample(m, sel) * 4 + countOn('people', sel, m.id)}));
+  const ms = MTS().map(m => ({...m, t: teams(m, sel), p: countOn('people', sel, m.id)}));
   const rs = routesOn(sel), rsM = rs.filter(inMode);   // rsM = 지금 고른 쪽(자연 · 인공)의 길만
 
   if (view === 'detail') {
     const r = rs.find(x => x.m === cur.m && x.name === cur.name);
-    drawNtcFor('dNtc', r);
+    drawNtcFor('dNtc', r); $('dBack').textContent = history.state?.link ? '‹ 홈' : '‹ 뒤로';
     const hero = HERO[r.m + '/' + r.z] || HERO[r.m];
     $('dArt').classList.toggle('photo', !!hero || !!r.gym);
     $('dArt').style.background = r.gym ? `url(img/gym/${r.m}.jpg) center/cover, url(${gymImg(r.mt)}) center/cover` : hero ? `url(img/${hero}-hero.jpg) center/cover` : `linear-gradient(180deg,${r.mt.c[1]},var(--card))`;
@@ -2314,7 +2316,7 @@ function render() {
     $('dTeams').innerHTML = list.slice(0, 6).map(teamRow).join('')                         // 여섯 팀까지만. 나머지는 '전체 보기' 창에서 시각별로
       + (list.length > 6 ? `<button class="tmore" id="teamsAll">전체 ${list.reduce((t, x) => t + x.teams, 0)}팀 시각별로 보기 ›</button>` : '')
       + (list.some(x => x.confirmed === false) && list.some(x => x.confirmed !== false) ? `<p class="okkey"><i></i>초록 테두리는 확정한 팀, 나머지는 아직 미정이에요</p>` : '')
-      || `<p class="empty">${r.t ? '예시 숫자라 팀 목록은 없어요' : '아직 등록한 팀이 없어요'}</p>`;
+      || `<p class="empty">${gotDay(dkey(sel)) ? '아직 등록한 팀이 없어요' : noTeam()}</p>`;
     $('dTeams').insertAdjacentHTML('beforeend', `<button class="tmore shr" id="dShare">${SHARE_SVG}이 날 현황 공유하기</button>`);
     $('dRpt').lastElementChild.textContent = r.gym ? '사고나 시설 문제를 봤다면 알려 주세요' : '낙석이나 사고를 봤다면 알려 주세요';
     renderMore(r); chatShow(r, day);
@@ -2327,7 +2329,7 @@ function render() {
     $('meProf').innerHTML = user
       ? `${profOff ? avatarEl(myProf?.avatar || 0, nick, 'avatar') : `<button class="pfav" id="profOpen2" aria-label="프로필 바꾸기">${avatarEl(myProf?.avatar || 0, nick, 'avatar', phUrl(user.id, myProf?.photo_v))}</button>`}<div class="pfx"><strong>${esc(nick)}</strong><small>${myProf ? '채팅 · 쪽지에 이 이름과 그림으로 보여요' : profOff ? '카카오로 로그인했어요' : '지금은 카카오 이름이 그대로 보여요'}</small></div>${profOff ? '' : `<button class="pfedit" id="profOpen">${myProf ? '바꾸기' : '프로필 만들기'}</button>`}`
       : sb ? `<div style="flex:1 1 100%"><strong>로그인하면 가는 날을 알릴 수 있어요</strong><small>카카오로 한 번만 로그인하면 돼요</small></div><button class="kakao"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.6.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>카카오로 시작하기</button>`
-      : `<div><strong>이 휴대폰에만 저장돼요</strong><small>아직 서버에 연결하지 않았어요</small></div>`;
+      : `<div><strong>서버에 연결하지 못했어요</strong><small>인터넷을 확인해 주세요 <button class="retry" data-retry>다시 시도</button></small></div>`;
     const n = mineAll().length;
     // 지난 등록: 최근 것부터. 다섯 건까지 보이고 나머지는 접어 둔다. 줄을 누르면 그 길 정보로.
     const past = pastAll();
@@ -2373,7 +2375,7 @@ function render() {
     $('newbie').checked = !!f.newbie; $('edu').checked = !!f.edu;
     { const hc = hourCnt(), hs = Array.from({length: 13}, (_, i) => i + 5), tot = hs.reduce((a, h) => a + (hc[h] || 0), 0), mx = Math.max(1, ...hs.map(h => hc[h] || 0));
       const peak = hs.find(h => (hc[h] || 0) === mx), calm = hs.filter(h => h <= 12 && (hc[h] || 0) < mx).sort((a, b) => (hc[a] || 0) - (hc[b] || 0) || Math.abs(a - peak) - Math.abs(b - peak))[0];
-      $('hChart').innerHTML = !tot ? `<p class="htip">이 날 이 길엔 아직 팀이 없어요</p>` : `<p class="hhead"><span>시각별 팀</span><b>모두 ${tot}팀</b></p>
+      $('hChart').innerHTML = !tot ? `<p class="htip">${gotDay(dkey(sel)) ? '이 날 이 길엔 아직 등록한 팀이 없어요' : noTeam()}</p>` : `<p class="hhead"><span>시각별 팀</span><b>모두 ${tot}팀</b></p>
         <div class="hbars">${hs.map(h => `<button data-hour="${h}" class="${h === f.start ? 'on' : ''}" aria-label="${clock(h)} ${hc[h] || 0}팀"><em>${hc[h] || ''}</em><i style="height:${(hc[h] || 0) / mx * 78}%"></i></button>`).join('')}</div>
         <div class="haxis">${hs.map(h => `<span class="${h === f.start ? 'on' : ''}">${h > 12 ? h - 12 : h}</span>`).join('')}</div>
         <p class="htip">${clock(peak)} ${mx}팀 몰림${calm != null ? ` · ${clock(calm)} ${hc[calm] || 0}팀` : ''}</p>`; }
@@ -2403,7 +2405,7 @@ function render() {
       <button class="route" ${m.art ? `data-r="${m.id}/리드벽"` : `data-m="${m.id}"`}>
         ${mtArt(m)}
         <span class="info"><strong>${m.name}</strong><small>${m.art ? known(routeOf(m.id, '리드벽').gym.off, m.area, gymIO(routeOf(m.id, '리드벽').gym)) : zs.length > 2 ? `${zs[0]} 외 ${zs.length - 1}곳` : zs.join(" · ")}</small></span>
-        <span class="cnt${cls}">${m.t ? m.t + '팀' : '<small>등록 0팀</small>'}</span>
+        <span class="cnt${cls}">${m.t ? m.t + '팀' : `<small>${noTeam()}</small>`}</span>
       </button>`; }).join('');
     return;
   }
@@ -2443,7 +2445,7 @@ function render() {
     $('goQuickBox').hidden = true;                                                   // 빠른 입력은 없앴다: 홈 맨 위 달력에서 골라 등록한다
     $('goMineBox').hidden = !!gq.trim();                                              // 길을 찾는 중에는 찾은 길이 먼저 보이게 숨긴다
     $('goMineCap').textContent = mineAll().length ? `${mineAll().length}개` : '';
-    $('goMine').innerHTML = mineRows(mineOpen ? Infinity : 6, true) + (mineAll().length > 6 ? `<button class="tmore" id="mineFold" aria-expanded="${mineOpen}">${mineOpen ? '접기' : `${mineAll().length - 6}개 더 보기`}</button>` : '') || `<button class="crwadd" onclick="location.hash='find'"><b>+</b>일정 추가하기</button>`;
+    $('goMine').innerHTML = mineRows(mineOpen ? Infinity : 6, true) + (mineAll().length > 6 ? `<button class="tmore" id="mineFold" aria-expanded="${mineOpen}">${mineOpen ? '접기' : `${mineAll().length - 6}개 더 보기`}</button>` : '') || (!myOk && (user || !sb) ? `<p class="empty">${netBad ? '내 일정을 못 불러왔어요<br><button class="retry" data-retry>다시 시도</button>' : '내 일정을 불러오는 중'}</p>` : `<button class="crwadd" onclick="location.hash='find'"><b>+</b>일정 추가하기</button>`);
     if (crews.length) {
       $('goQuickTitle').textContent = '날짜를 고르고 길을 누르면 바로 알릴 수 있어요';
       $('goQuickSub').textContent = '저장된 팀 · ' + crews.map(c => `${c.name} ${c.people}명`).join(' · ');
@@ -2623,20 +2625,23 @@ function pickMountain(id) {
 let loadSeq = 0;   // 로그인 직후처럼 load 가 겹치면 마지막 것만 화면에 쓴다
 async function load() {
   if (!sb) return render();
-  const seq = ++loadSeq, old = () => seq !== loadSeq;
+  const from = dkey(0), to = dkey(dates.length - 1);
+  const first = !got, seq = ++loadSeq, old = () => seq !== loadSeq;
   const cols = '*';   // 서버 표를 바꾸기 전(start_hour 없음)에도 조회는 되게 전부 받는다
   const row = r => ({id: r.id, uid: r.user_id, date: r.climb_date, m: r.mountain, route: RENAMED[r.mountain + '/' + r.route] || r.route, people: r.people, teams: r.teams, level: OLDLV[r.level] || r.level, start: r.start_hour, newbie: !!r.newbie, edu: !!r.edu, confirmed: r.confirmed !== false, name: r.team_name, mine: r.user_id === user?.id});
-  const [win, mine] = await Promise.all([
-    sb.from('registrations').select(cols).gte('climb_date', dkey(0)).lte('climb_date', dkey(dates.length - 1)),
+  const [win, mine] = await Promise.race([new Promise(r => setTimeout(r, 12000, [{error: 1}, {error: 1}])), Promise.all([   // 신호가 약해 답이 안 오면 12초 뒤 '못 불러왔어요'
+    sb.from('registrations').select(cols).gte('climb_date', from).lte('climb_date', to),
     user ? sb.from('registrations').select(cols).eq('user_id', user.id).order('climb_date', {ascending: false}) : {data: []},   // ponytail: 내 등록 전부(한도 1000줄). 그보다 많아지면 해마다 나눠 받는다
-  ]);
+  ])]);
   if (old()) return;
-  if (win.error) return toast('서버에서 불러오지 못했어요. 잠시 뒤 다시 열어 주세요');
+  if (win.error || mine.error) { netBad = true; render(); return toast('팀 수를 못 불러왔어요. 인터넷을 확인해 주세요'); }
+  netBad = false; got = {from, to, at: new Date()}; myOk = true; calCnt.clear(); if ($('cal').open) drawCal(0, true);
   regs = win.data.map(row);
   { const all = (mine.data || []).map(row), t = iso(today0); myRegs = all.filter(r => r.date >= t); myPast = all.filter(r => r.date < t); }   // 날짜가 지나면 '내 등록'에서 빠지고 '지난 등록'으로 간다
   if (DEMO) { const t = iso(today0), dm = demoMine(), from = dkey(0), to = dkey(dates.length - 1);
     myRegs.push(...dm.filter(r => r.date >= t)); myPast = [...myPast, ...dm.filter(r => r.date < t)].sort((a, b) => a.date < b.date ? 1 : -1);
     regs.push(...dates.flatMap(d => demoFor(iso(d))), ...dm.filter(r => r.date >= from && r.date <= to)); }
+  if (first) render();   // 팀 수부터 먼저 보여 주고, 나머지는 받는 대로
   // 내가 가는 날들의 등록: 화면의 2주 밖이어도 '그날 가는 팀 수'를 내 등록 줄에 보여 주려고 따로 받는다.
   const days = [...new Set(myRegs.map(r => r.date))];
   const dr = days.length ? ((await sb.from('registrations').select(cols).in('climb_date', days)).data || []).map(row) : [];
@@ -2807,13 +2812,15 @@ $('cForm').addEventListener('submit', async e => {
 });
 // ── 달력 창 ── calY·calM = 지금 펼친 달, calMode = 'd'(날짜 판) | 'm'(달 고르기)
 let calY, calM, calMode = 'd', calPick = null;
-const calCnt = new Map();
+const calCnt = new Map(), calWait = new Set(), calBad = new Set();   // 받은 달 · 받는 중인 달 · 못 받은 달
 async function loadMonth(y, m) {
-  const key = `${y}-${m}`; if (calCnt.has(key)) return;
-  calCnt.set(key, new Map());                                                            // 받는 동안 두 번 부르지 않게
+  const key = `${y}-${m}`; if (calCnt.has(key) || calWait.has(key) || calBad.has(key)) return;
+  calWait.add(key);                                                                      // 받는 동안 두 번 부르지 않게
   const a = iso(new Date(y, m, 1)), b = iso(new Date(y, m + 1, 0));
-  let rows = sb ? ((await sb.from('registrations').select('climb_date,mountain,route,teams').gte('climb_date', a).lte('climb_date', b)).data || []).map(r => ({date: r.climb_date, m: r.mountain, route: RENAMED[r.mountain + '/' + r.route] || r.route, teams: r.teams}))
-    : regs.filter(r => r.date >= a && r.date <= b);
+  const {data} = sb ? await Promise.race([new Promise(r => setTimeout(r, 12000, {})), sb.from('registrations').select('climb_date,mountain,route,teams').gte('climb_date', a).lte('climb_date', b)]) : {};
+  calWait.delete(key);
+  if (!data) { calBad.add(key); if ($('cal').open && calMode === 'd' && calY === y && calM === m) drawCal(0, true); return; }
+  let rows = data.map(r => ({date: r.climb_date, m: r.mountain, route: RENAMED[r.mountain + '/' + r.route] || r.route, teams: r.teams}));
   if (DEMO) for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) { const k = iso(new Date(y, m, d)); if (k >= iso(today0)) rows = rows.concat(demoFor(k)); }
   if (DEMO) rows = rows.concat(demoMine().filter(r => r.date >= a && r.date <= b));
   const per = new Map();                                                                 // 날짜|산 → 팀
@@ -2832,16 +2839,17 @@ const calDay = (k, sc = csNow()) => { const o = calCnt.get(k.slice(0, 4) + '-' +
   let t = 0, top = 0; for (const [id, n] of o.by) { const mm = byId(id); if (mm && inMode(mm) && (!r || regionOf(mm) === r)) { t += n; top = Math.max(top, n); } }   // 고른 쪽(자연 · 인공)만 센다
   return {t, top}; };
 const calMtName = csName;
+const calNo = () => { const k = calPick.slice(0, 4) + '-' + (+calPick.slice(5, 7) - 1); return calCnt.has(k) ? '아직 등록 없음' : calBad.has(k) ? '팀 수를 못 불러왔어요' : '불러오는 중'; };
 function drawCalMts() {                                                                    // 지역 › 산 › 길. 누르면 고르는 창
   const {r, m, rt} = csNow(), b = (k, lab, v, off) => `<button class="cfc" data-csheet="${k}"${off ? ' disabled' : ''} aria-pressed="${!!v}"><small>${lab}</small><span>${v || '전체'}</span></button>`;
   $('calMts').innerHTML = b('cr', '지역', r) + b('cm', artOn() ? '암장' : '산', m && byId(m).name) + (artOn() ? '' : b('crt', '길', rt, !m)) + `<button class="fmap" data-calmap aria-label="지도 보면서 고르기">${MAP_SVG}</button>`; $('calMts').classList.toggle('two', artOn());   // 암장은 벽이 하나라 길 칸이 없다
 }
 function openCal() { if (location.hash === '#detail' && cur) csSet({r: regionOf(byId(cur.m)), m: cur.m, rt: cur.name, tmp: true}, false);   // 길 화면에서 열면 그 길로 (기억하지는 않는다)
-  const d = dates[sel]; calY = d.getFullYear(); calM = d.getMonth(); calMode = 'd'; calPick = dkey(sel); drawCal(0); $('cal').showModal(); $('cal').focus(); }
+  const d = dates[sel]; calY = d.getFullYear(); calM = d.getMonth(); calMode = 'd'; calPick = dkey(sel); calBad.clear(); drawCal(0); $('cal').showModal(); $('cal').focus(); }
 // 달력 아래 요약: 고른 날 · 그날 팀 수 · 이 날 보기
 function drawCalSum() {
   const [y, mo, d] = calPick.split('-').map(Number), x = new Date(y, mo - 1, d), c = calDay(calPick);
-  const sub = calPick < iso(today0) ? '지난 날' : c.t ? `${calMtName()} ${c.t}팀 예정 · ${level(c.top)[0]}` : `${calMtName()} 0팀 예정`;
+  const sub = calPick < iso(today0) ? '지난 날' : c.t ? `${calMtName()} ${c.t}팀 예정 · ${level(c.top)[0]}` : `${calMtName()} · ${calNo()}`;
   $('calSum').innerHTML = `<span><strong>${mo}월 ${d}일 ${hol(x) || WD[x.getDay()] + '요일'}</strong><small>${sub}</small></span>${csNow().rt && calPick >= iso(today0) ? `<button class="shr" id="calShare" data-t="${c.t}" aria-label="이 날 현황 공유하기">${SHARE_SVG}</button>` : ''}<button class="go" id="calGo">일정 등록하기</button>`;
 }
 // dir: 달을 넘길 때 판이 들어오는 방향(-1 왼쪽에서, 1 오른쪽에서, 0 그냥)
@@ -2854,7 +2862,7 @@ function drawCal(dir, quiet) {
     $('calTitle').textContent = `${calY}년 ${calM + 1}월`;
     loadMonth(calY, calM);
     const mon = calCnt.get(`${calY}-${calM}`), left = mon ? [...mon.keys()].filter(k => k >= todayKey).reduce((s, k) => s + calDay(k).t, 0) : 0;
-    $('calSub').textContent = left ? `이번 달 ${calMtName()} ${left.toLocaleString()}팀 예정` : '';
+    $('calSub').textContent = left ? `이번 달 ${calMtName()} ${left.toLocaleString()}팀 예정` : mon ? '' : calBad.has(`${calY}-${calM}`) ? '팀 수를 못 불러왔어요' : '불러오는 중';
     drawCalMts();
     const hols = [], first = new Date(calY, calM, 1), start = new Date(calY, calM, 1 - first.getDay());   // 그 달 1일이 든 주의 일요일부터 6주
     body.innerHTML = `<div class="calp"><div class="calw">${WD.map(w => `<span>${w}</span>`).join('')}</div><div class="cald">${Array.from({length: 42}, (_, i) => {
@@ -2862,7 +2870,7 @@ function drawCal(dir, quiet) {
       if (h && x.getMonth() === calM) hols.push(`${x.getDate()}일 ${h}`);
       const c = x.getMonth() === calM && k >= todayKey ? calDay(k) : {t: 0};
       const cls = [x.getMonth() !== calM && 'out', (isWe(x) || h) && 'we', k < todayKey && 'past', k === todayKey && 'today', k === calPick && 'on', c.t && level(c.top)[1]].filter(Boolean).join(' ');
-      return `<button data-cd="${k}" class="${cls}" aria-label="${x.getDate()}일${h ? ', ' + h : ''}${c.t ? `, ${c.t}팀 예정 ${level(c.top)[0]}` : x.getMonth() === calM && k >= todayKey ? ', 0팀' : ''}${mine.has(k) ? ', 내 일정 있음' : ''}"><i>${x.getDate()}</i><em>${c.t ? c.t + '팀' : x.getMonth() === calM && k >= todayKey ? '0팀' : ''}</em>${mine.has(k) ? '<u></u>' : ''}</button>`; }).join('')}</div><p class="calhol">${hols.join(' · ')}</p></div>`;
+      return `<button data-cd="${k}" class="${cls}" aria-label="${x.getDate()}일${h ? ', ' + h : ''}${c.t ? `, ${c.t}팀 예정 ${level(c.top)[0]}` : mon && x.getMonth() === calM && k >= todayKey ? ', 아직 등록 없음' : ''}${mine.has(k) ? ', 내 일정 있음' : ''}"><i>${x.getDate()}</i><em>${c.t ? c.t + '팀' : ''}</em>${mine.has(k) ? '<u></u>' : ''}</button>`; }).join('')}</div><p class="calhol">${hols.join(' · ')}</p></div>`;
   }
   if (calMode === 'd') drawCalSum();
   if (!old) return;
@@ -2911,10 +2919,17 @@ function goDate(x) {
 function moveTo(d, dir) { setBase(d); render(); dateFx(dir); load(); }
 
 // 서버를 쓰는데 로그인 전이면 로그인 창을 띄운다. 입력을 다 하고 나서 막히지 않게 등록 화면에 들어가기 전에 부른다.
-function needLogin() { if (!sb || user) return false; $('login').showModal(); $('login').focus(); return true; }
+let regWant = null;   // 로그인 창을 띄운 까닭이 '등록'이면 그 길 · 날짜. 카카오로 넘어갈 때만 적어 두고(regBack, 10분), 돌아오면 그 등록 화면을 연다
+$('login').addEventListener('close', () => { regWant = null; });
+function regResume() { const v = JSON.parse(localStorage.getItem('regBack') || 'null'); localStorage.removeItem('regBack');
+  if (!v || Date.now() - v.at > 6e5 || !routeOf(v.m, v.name)) return;
+  const [y, mo, d] = v.d.split('-').map(Number); goDate(new Date(y, mo - 1, d)); openReg(v.m, v.name); toast('로그인했어요. 이어서 등록해 주세요'); }
+function needLogin(want) { if (user) return false; if (!sb) { toast('서버에 연결하지 못했어요. 인터넷을 확인해 주세요'); return true; }
+  regWant = want || null; $('loginSub').textContent = want ? `로그인하면 ${label(sel)} ${fullOf(want.m, want.name)} 등록으로 바로 이어져요` : '카카오로 한 번만 로그인하면 돼요';
+  $('login').showModal(); $('login').focus(); return true; }
 
 function openReg(m, name) {
-  if (needLogin()) return;
+  if (needLogin({m, name, d: dkey(sel)})) return;
   cur = routesOn(sel).find(r => r.m === m && r.name === name); editing = null;
   const c = crews[0];                                                                   // 가장 최근에 쓴 팀으로 채운다
   f = {people: c?.people || 4, teams: c?.teams || 1, level: c?.level || '5.9 이하', start: c?.start ?? 8, newbie: !!c?.newbie, edu: !!c?.edu, confirmed: true};
@@ -2924,15 +2939,13 @@ function openReg(m, name) {
 
 const payload = r => ({climb_date: r.date, mountain: r.m, route: r.route, people: r.people,
   teams: r.teams, level: r.level, start_hour: r.start, team_name: r.name || '', ...(r.newbie ? {newbie: true} : {}), ...(r.edu ? {edu: true} : {}), ...(r.confirmed === false ? {confirmed: false} : {})});   // 표를 바꾸기 전에도 되게, 기본값과 다를 때만 칸을 보낸다
-// 내 등록 고치기.
-// ponytail: 서버에 고치기 권한을 따로 두지 않고, 지우고 다시 올린다. 다시 올리기가 실패하면 원래 것을 되살린다. 표에 update 정책을 더하면 한 번에 고칠 수 있다.
+// 내 등록 고치기: 서버에서 한 번에 바꾼다 (supabase/migrate-edit.sql). 실패해도 원래 일정은 그대로 남는다.
 async function editReg(old, r) {
-  const fail = '수정하지 못했어요. 잠시 뒤 다시 눌러 주세요';
   if (dateBlock()) return toast(dateBlock()), false;
   if (mineAll().some(x => x.id !== old.id && x.date === r.date && x.m === r.m && x.route === r.route)) return toast('그날 이 길은 이미 등록했어요'), false;
-  if (!sb) { regs = regs.map(x => x.id === old.id ? {...x, ...r} : x); save('regs', regs); return true; }
-  if ((await sb.from('registrations').delete().eq('id', old.id)).error) return toast(fail), false;
-  if ((await sb.from('registrations').insert(payload(r))).error) { await sb.from('registrations').insert(payload(old)); await load(); return toast('수정하지 못했어요. 원래대로 두었어요'), false; }
+  const {data, error} = await sb.from('registrations').update({...payload(r), newbie: !!r.newbie, edu: !!r.edu, confirmed: r.confirmed !== false}).eq('id', old.id).select('id');
+  if (error || !data.length) return toast(error?.code === '23505' ? '그날 이 길은 이미 등록했어요' : error?.code === 'JR429' ? '하루 3곳, 앞으로 20개까지 올릴 수 있어요'
+    : error && !error.code ? '연결이 끊겼어요. 바뀌었는지 내 일정에서 확인해 주세요' : '수정하지 못했어요. 전 일정 그대로예요'), false;
   await load();
   return true;
 }
@@ -2943,7 +2956,6 @@ async function addReg(r) {
   const dup = '이미 등록한 날이에요. 내 일정에서 볼 수 있어요';
   if (dateBlock()) return toast(dateBlock()), false;
   if (mineAll().some(x => x.date === r.date && x.m === r.m && x.route === r.route)) return toast(dup), false;
-  if (!sb) { regs.push({...r, id: Date.now(), mine: true}); save('regs', regs); return true; }
   const {error} = await sb.from('registrations').insert(payload(r));
   if (error) return toast(error.code === '23505' ? dup : /start_hour|newbie|'edu'|confirmed|level_check|PGRST204/.test(error.message + error.code) ? '서버 설정을 먼저 바꿔야 해요 (설정안내 참고)' : '알리지 못했어요. 잠시 뒤 다시 눌러 주세요'), false;
   await load();
@@ -3049,11 +3061,9 @@ function glideTo(el, ms = 650) {
 }
 async function delReg(id) {
   if (String(id).startsWith('demo-')) return toast('예시 일정이라 지울 수 없어요');
-  if (sb) {
-    const {error} = await sb.from('registrations').delete().eq('id', id);
-    if (error) return toast('취소하지 못했어요. 잠시 뒤 다시 눌러 주세요');
-    await load();
-  } else { regs = regs.filter(r => r.id != id); save('regs', regs); }
+  const {error} = await sb.from('registrations').delete().eq('id', id);
+  if (error) return toast('취소하지 못했어요. 잠시 뒤 다시 눌러 주세요');
+  await load();
   toast('가는 일정을 지웠어요'); render();
 }
 
@@ -3067,7 +3077,7 @@ const SHARE_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" s
 async function shareDay(m, name, day, t) {
   const [y, mo, d] = day.split('-').map(Number), x = new Date(y, mo - 1, d);
   const url = `${location.origin}${location.pathname}?r=${encodeURIComponent(m + '/' + name)}&d=${day}`;
-  const text = `${mo}월 ${d}일(${WD[x.getDay()]}) ${fullOf(m, name)} · ${t ? `지금 앱 등록 ${t}팀이에요` : '아직 등록한 팀이 없어요'}. 가는 팀은 자리있나에 올려 주세요`;
+  const text = `${mo}월 ${d}일(${WD[x.getDay()]}) ${fullOf(m, name)} · ${t ? `지금 앱 등록 ${t}팀이에요. ` : t == null ? '' : '아직 등록한 팀이 없어요. '}가는 팀은 자리있나에 올려 주세요`;
   const copy = () => navigator.clipboard.writeText(text + '\n' + url).then(() => toast('글과 링크를 복사했어요. 단톡방에 붙여 넣어 주세요'), () => toast('공유하지 못했어요. 잠시 뒤 다시 눌러 주세요'));
   try { if (CAP && window.Capacitor.isPluginAvailable('Share')) await CAP.Share.share({text, url, dialogTitle: '현황 공유'});
     else if (navigator.share) await navigator.share({text, url}); else await copy(); }
@@ -3093,6 +3103,7 @@ document.addEventListener('click', async e => {
     const {error} = await sb.from('chat_blocks').insert({blocked: el.dataset.cblk});
     if (error && error.code !== '23505') return toast('차단하지 못했어요');
     (chatBlocks ||= new Set()).add(el.dataset.cblk); toast('차단했어요'); if (chatKey) chatDraw(); return dmRedraw(); }
+  if (hit('[data-retry]')) { if (!sb) return location.reload(); netBad = false; render(); return load(); }
   if (hit('[data-cal]')) return openCal();
   if (el = hit('[data-cm]')) { const n = +el.dataset.cm; if (calMode === 'm') calY += n; else { calM += n; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } } return drawCal(n); }
   if (hit('#calTitle')) { calMode = calMode === 'd' ? 'm' : 'd'; return drawCal(0); }
@@ -3208,7 +3219,7 @@ document.addEventListener('click', async e => {
   if (el = hit('[data-fs]')) { const f = el.dataset.fs, hc = document.documentElement.classList; hc.toggle('big', f === 'l'); hc.toggle('small', f === 's');
     save('fs', f); render(); return pop(`[data-fs="${f}"]`); }
   if (el = hit('[data-dark]')) return setTheme(el.dataset.dark === '1');
-  if (hit('.kakao')) { $('login').close(); document.documentElement.classList.add('auth');   // 카카오로 넘어가기 전에 화면을 살며시 감춘다
+  if (hit('.kakao')) { if (regWant) save('regBack', {...regWant, at: Date.now()}); $('login').close(); document.documentElement.classList.add('auth');   // 카카오로 넘어가기 전에 화면을 살며시 감춘다
     setTimeout(() => document.documentElement.classList.remove('auth'), 4000); }
   if (hit('.kakao')) { const {data} = await sb.auth.signInWithOAuth({provider: 'kakao', options: {redirectTo: CAP_BROWSER ? new URL('app-auth.html', location.href).href : location.origin + location.pathname, skipBrowserRedirect: !!CAP_BROWSER,
     queryParams: {scope: 'profile_nickname profile_image'}}}); // 이메일 동의는 비즈 앱만 가능해 요청에서 뺀다
@@ -3225,8 +3236,8 @@ document.addEventListener('click', async e => {
     ['logs', 'crews', 'quick', 'regs', 'seen'].forEach(k => localStorage.removeItem(k));
     await sb.auth.signOut({scope: 'local'}); toast('탈퇴했어요. 그동안 고마웠어요'); setTimeout(() => location.replace(location.pathname), 1800); return; }
   if (hit('#mineFold')) { mineOpen = !mineOpen; render(); if (!mineOpen) $('goMine').scrollIntoView({behavior: still ? 'auto' : 'smooth', block: 'start'}); return; }
-  if (hit('#dShare')) return shareDay(cur.m, cur.name, dkey(sel), cur.t);
-  if (el = hit('#calShare')) { const {m, rt} = csNow(); return shareDay(m, rt, calPick, +el.dataset.t); }
+  if (hit('#dShare')) return shareDay(cur.m, cur.name, dkey(sel), gotDay(dkey(sel)) ? countOn('teams', sel, cur.m, cur.name) : null);
+  if (el = hit('#calShare')) { const {m, rt} = csNow(); return shareDay(m, rt, calPick, calCnt.has(calPick.slice(0, 4) + '-' + (+calPick.slice(5, 7) - 1)) ? +el.dataset.t : null); }
   if (hit('#regGo')) {
     if (busy) return;                       // 연달아 눌러도 한 번만 보낸다
     const r = {date: dkey(sel), m: cur.m, route: cur.name, ...f, name: $('teamName').value.trim()};
@@ -3356,7 +3367,7 @@ function mapList() {
   const vis = mapPs.filter(p => { const [x, y] = toPx(p.ll); return x >= 0 && x <= W && y >= 0 && y <= bot; }).sort(meLL ? (x, y) => kmDist(meLL, x.ll) - kmDist(meLL, y.ll) : (x, y) => y.t - x.t || y.n - x.n);   // 내 위치를 알면 가까운 순
   $('mapSheet').hidden = false; c.scrollTop = 0;
   c.innerHTML = `<p class="mlh">화면 안 ${vis.length}곳${vis.length > 40 ? '<small>팀 많은 40곳</small>' : ''}</p>`
-    + (vis.slice(0, 40).map(p => `<button class="mli" data-pk="${esc(p.key)}"><span><b>${p.name}</b><small>${[meLL && fmtKm(kmDist(meLL, p.ll)), p.sub || p.m.area, p.m.art ? gymIO(p.rs?.[0]?.gym || {}) : (mapSrc.fv === 'm' ? '맞는 길 ' : '길 ') + p.n + '개'].filter(Boolean).join(' · ')}</small></span><em${p.t ? ' class="t"' : ''}>${p.t ? p.t + '팀' : '0팀'}</em></button>`).join('')
+    + (vis.slice(0, 40).map(p => `<button class="mli" data-pk="${esc(p.key)}"><span><b>${p.name}</b><small>${[meLL && fmtKm(kmDist(meLL, p.ll)), p.sub || p.m.area, p.m.art ? gymIO(p.rs?.[0]?.gym || {}) : (mapSrc.fv === 'm' ? '맞는 길 ' : '길 ') + p.n + '개'].filter(Boolean).join(' · ')}</small></span><em${p.t ? ' class="t"' : ''}>${p.t ? p.t + '팀' : noTeam()}</em></button>`).join('')
       || '<p class="cap" style="padding:8px 0 14px">이 화면엔 핀이 없어요. 지도를 움직이거나 줄여 보세요.</p>');
 }
 const mapIdle = () => { if (cardMode === 'list' && !$('mapv').hidden) mapList(); };
@@ -3513,8 +3524,8 @@ function mapCard(p) {
   // 길찾기는 핀 자리로. 시·군 자리에 임시로 꽂은 핀(ap)은 틀린 곳으로 안내하니 뺀다.
   const nav = ap ? '' : `<a class="mrep" href="https://map.kakao.com/link/to/${encodeURIComponent(p.name)},${p.ll[0]},${p.ll[1]}" target="_blank" rel="noopener">카카오맵 길찾기 ↗</a>`;
   const foot = `<button class="mrep" data-rep>핀이 틀렸나요? 위치 알려 주기</button>`;
-  if (!p.rs) { c.innerHTML = `${back}<h3>${p.name}</h3><p class="cap">${p.m.area} · 맞는 길 ${p.n}개 · ${label(sel)} ${p.t}팀</p>${ap}<button class="mgo" data-mapm="${p.m.id}">이 산의 길 보기</button>${nav}${foot}`; return; }
-  c.innerHTML = `${back}<h3>${p.name}${p.sub ? ` <small class="cap">${p.sub}</small>` : ''}</h3><p class="cap">${p.m.art ? '' : `길 ${p.n}개 · `}${mapSrc.pick ? calDayTxt() : label(sel)} ${p.t}팀</p>${ap}${mapSrc.pick ? `<button class="mgo" data-pick="${p.m.id}/${p.m.art ? '리드벽' : ''}">${p.m.art ? '이 암장 고르기' : p.m.name + ' 전체 고르기'}</button>` : ''}${nav && !mapSrc.pick ? `<div style="margin-top:12px">${nav}</div>` : ''}${mapSrc.pick && p.m.art ? '' : `<div class="routes" style="margin-top:10px">${p.rs.sort(SORTS[fs][2]).slice(0, mapSrc.reg || mapSrc.pick ? 99 : 30).map(r => mapSrc.reg || mapSrc.pick ? goRow(r, mapSrc.pick) : routeRow(r, 0, false)).join('')}</div>`}${mapSrc.pick ? '' : foot}`;
+  if (!p.rs) { c.innerHTML = `${back}<h3>${p.name}</h3><p class="cap">${p.m.area} · 맞는 길 ${p.n}개 · ${label(sel)} ${p.t ? p.t + '팀' : noTeam()}</p>${ap}<button class="mgo" data-mapm="${p.m.id}">이 산의 길 보기</button>${nav}${foot}`; return; }
+  c.innerHTML = `${back}<h3>${p.name}${p.sub ? ` <small class="cap">${p.sub}</small>` : ''}</h3><p class="cap">${p.m.art ? '' : `길 ${p.n}개 · `}${mapSrc.pick ? calDayTxt() : label(sel)} ${p.t ? p.t + '팀' : noTeam()}</p>${ap}${mapSrc.pick ? `<button class="mgo" data-pick="${p.m.id}/${p.m.art ? '리드벽' : ''}">${p.m.art ? '이 암장 고르기' : p.m.name + ' 전체 고르기'}</button>` : ''}${nav && !mapSrc.pick ? `<div style="margin-top:12px">${nav}</div>` : ''}${mapSrc.pick && p.m.art ? '' : `<div class="routes" style="margin-top:10px">${p.rs.sort(SORTS[fs][2]).slice(0, mapSrc.reg || mapSrc.pick ? 99 : 30).map(r => mapSrc.reg || mapSrc.pick ? goRow(r, mapSrc.pick) : routeRow(r, 0, false)).join('')}</div>`}${mapSrc.pick ? '' : foot}`;
 }
 // 위치 알려 주기: 카드 대신 고르는 칸을 띄우고, 지도 가운데 + 자리를 보낸다. 관리자가 승인하면 핀이 그 자리로 옮겨 간다.
 function repStart() {
@@ -3837,7 +3848,7 @@ if (CAP?.App) {
     const v = location.hash.slice(1) || 'home';
     if (v === 'home') return CAP.App.exitApp();
     if ((DEPTH[v] ?? 2) <= 1) return location.replace('#');   // 아래 탭(산 찾기 · 내 일정 · 내 정보) → 홈
-    if (canGoBack) history.back(); else location.replace('#');   // 길 정보 · 등록 → 들어온 화면
+    if (canGoBack) goBack(); else location.replace('#');   // 길 정보 · 등록 → 들어온 화면
   });
   // 카카오 로그인을 브라우저에서 마치면 이 사이트 주소(?code=…)로 앱이 다시 열린다 → 그 코드로 로그인을 끝낸다
   // 앱을 다시 열 때 getLaunchUrl 이 같은 주소를 또 주므로, 이미 쓴 코드 · 로그인된 상태면 넘어간다
@@ -3871,6 +3882,8 @@ $('edu').addEventListener('change', e => { f.edu = e.target.checked; });
 $('fq').addEventListener('input', e => { fq = e.target.value; render(); });
 $('gq').addEventListener('input', e => { gq = e.target.value; render(); });
 $('sheetQ').addEventListener('input', sheetFilter);
+// 공유 링크로 바로 들어온 길 화면(state.link)은 앞 화면이 없다 → 뒤로 대신 홈으로
+function goBack() { if (history.state?.link) location.replace('#'); else history.back(); }
 // 화면 깊이: 깊은 쪽으로 가면 '앞으로', 얕은 쪽으로 오면 '뒤로', 홈↔산 찾기는 탭 이동.
 const DEPTH = {home: 0, find: 1, go: 1, me: 1, detail: 2, reg: 3}, MAIN = {home: 'vHome', find: 'vFind', go: 'vGo', detail: 'vDetail', reg: 'vReg', me: 'vMe'};
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3919,18 +3932,14 @@ if (PUSH) {
   PUSH.addListener('registration', t => { pushTok = t.value; localStorage.setItem('pushTok', pushTok); pushSave(); });
   PUSH.addListener('pushNotificationActionPerformed', a => pushOpen(a.notification?.data));
   PUSH.addListener('pushNotificationReceived', n => toast(n.title || '새 알림이 왔어요', ['보기', () => pushOpen(n.data)]));   // 앱을 보고 있을 때는 화면 안 알림으로
-  // 처음 열 때 한 번: 인트로가 끝난 뒤 왜 필요한지 먼저 보여 주고, '알림 받기'를 누르면 휴대폰의 허락 창을 띄운다
-  if (!localStorage.getItem('pushAsked')) setTimeout(async () => { localStorage.setItem('pushAsked', 1);
-    if ((await PUSH.checkPermissions().catch(() => ({}))).receive === 'granted') return pushOn(false);
-    if (await ask('알림을 받아 볼까요?', '일정을 등록한 날에만 와요. 가기 전날 저녁 7시에 「그대로 가시나요?」 한 번, 그 산에 낙석 · 통제 공지가 뜨면 바로 알려 드려요', '나중에', '알림 받기')) pushOn(true);
-  }, 3800);
 }
 if (sb) {
   // 콜백 안에서 바로 서버를 부르면 멈출 수 있어 한 박자 뒤에 부른다.
   // 같은 사람의 알림(토큰 새로 받기 · 로그인 직후 두 번 오는 알림)은 다시 받지 않는다. 화면이 두 번 바뀌어 튀지 않게.
   let authUid;
   sb.auth.onAuthStateChange((_e, s) => { user = s?.user || null; if ((user?.id || '') === authUid) return; authUid = user?.id || '';
-    setTimeout(() => { load().finally(() => document.documentElement.classList.remove('auth')); pushOn(false); }, 0); });
+    setTimeout(() => { load().finally(() => { document.documentElement.classList.remove('auth'); if (user) regResume(); }); pushOn(false); }, 0); });
+  addEventListener('online', () => load());   // 신호가 돌아오면 새로 받는다
   document.addEventListener('visibilitychange', () => document.hidden || load()); // 앱으로 돌아오면 새로 받는다
   if (new URLSearchParams(location.search).get('error')) setTimeout(() => toast('카카오 로그인이 안 됐어요. 다시 눌러 주세요'), 300);
 }
@@ -3938,7 +3947,7 @@ if (sb) {
   if (k) { const [m, ...n] = k.split('/'), [y, mo, d] = (q.get('d') || '').split('-').map(Number), x = new Date(y, mo - 1, d);
     if (x >= today0) goDate(x);
     cur = routesOn(sel).find(r => r.m === m && r.name === n.join('/')) || null;
-    history.replaceState(null, '', location.pathname + (cur ? '#detail' : '')); } }
+    history.replaceState(cur ? {link: 1} : null, '', location.pathname + (cur ? '#detail' : '')); } }
 render();
 </script>
 </body>
