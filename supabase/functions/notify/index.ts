@@ -1,7 +1,7 @@
 // 자리있나: 앱 알림 보내기 (Supabase Edge Function 「notify」)
 // 배포: Supabase 대시보드 → Edge Functions → 새 함수 「notify」 → 이 파일을 통째로 붙여 넣기 → 「Verify JWT」 끄기.
 // 비밀 값: Edge Functions → Secrets 에 FCM_SA = Firebase 서비스 계정 키(JSON 파일 내용 통째로). 이 값은 어디에도 적지 않는다.
-// 부르는 곳: migrate-push.sql 의 예약(매일 저녁 7시 · kind=remind)과 공지 승인 트리거(kind=notice).
+// 부르는 곳: migrate-push.sql 의 예약(매일 저녁 7시 · kind=remind)과 공지 승인 트리거(kind=notice), migrate-favorites.sql 의 새 등록 트리거(kind=fav).
 //
 // 누가 불러도 괜찮게 만든다: 받을 사람 · 글은 요청이 아니라 표를 보고 정하고, '보낸 때'를 먼저 찍은 줄만 보낸다.
 // 그래서 여러 번 불러도 같은 알림은 한 번만 간다.
@@ -49,7 +49,7 @@ const OPEN = Deno.env.get('PUSH_OPEN') === '1';
 const admins = async () => { const { data, error } = await sb.from('admins').select('user_id'); if (error) lastErr = 'admins ' + error.message;
   return new Set((data || []).map((a) => a.user_id as string)); };
 // 사람 → 켜 둔 기기 토큰들
-async function tokensOf(users: string[], col: 'remind' | 'notice') {
+async function tokensOf(users: string[], col: 'remind' | 'notice' | 'fav') {
   if (!OPEN) { const ad = await admins(); users = users.filter((u) => ad.has(u)); }
   const m = new Map<string, string[]>();
   if (!users.length) return m;
@@ -104,6 +104,28 @@ async function notice() {
   return n;
 }
 
+// ④ 즐겨찾는 구역: 새 등록이 들어오면 그 구역(인수봉 등)을 즐겨찾는 사람에게. 등록한 본인 · 지난 날은 빼고,
+//    같은 구역 · 같은 날 알림은 앞 것을 바꿔 끼워서 여러 팀이 올라와도 알림이 쌓이지 않는다. (구역은 등록할 때 화면이 적어 준다: migrate-favorites.sql)
+async function fav() {
+  const { data: rs, error } = await sb.from('registrations').update({ fav_pushed_at: new Date().toISOString() })
+    .is('fav_pushed_at', null).not('zone', 'is', null).gte('climb_date', day()).select('user_id,mountain,route,zone,climb_date');
+  if (error) lastErr = 'registrations ' + error.message;
+  if (!rs?.length) return 0;
+  let n = 0, at = '';
+  for (const k of new Set(rs.map((r) => `${r.mountain}|${r.zone}|${r.climb_date}`))) {
+    const [m, z, d] = k.split('|'), mine = rs.filter((r) => `${r.mountain}|${r.zone}|${r.climb_date}` === k);
+    const { data: fs } = await sb.from('favorites').select('user_id').eq('mountain', m).eq('zone', z);
+    const toks = await tokensOf((fs || []).map((f) => f.user_id).filter((u) => !mine.some((r) => r.user_id === u)), 'fav');
+    if (!toks.size) continue;
+    const { data: all } = await sb.from('registrations').select('teams').eq('mountain', m).eq('zone', z).eq('climb_date', d);
+    const cnt = (all || []).reduce((a, r) => a + r.teams, 0), r = mine[mine.length - 1];
+    at ||= await googleToken();
+    for (const ts of toks.values()) for (const t of ts)
+      n += +(await send(at, t, `${z} ${md(d)}, 새 팀이 등록했어요`, `${r.route} · 그날 ${z}에 앱 등록 ${cnt}팀`, { kind: 'fav', r: m + '/' + r.route, d }, `fav-${m}-${z}-${d}`));
+  }
+  return n;
+}
+
 // ③ 운영자에게: 신고 · 제보가 들어왔다. 내용은 알림에 적지 않고, 앱의 내 정보에서 본다.
 async function admin() {
   const { data, error } = await sb.from('admin_alerts').update({ sent_at: new Date().toISOString() }).is('sent_at', null).select('kind');
@@ -128,7 +150,7 @@ async function test() {
 Deno.serve(async (req) => {
   try {
     const { kind } = await req.json().catch(() => ({}));
-    const sent = kind === 'remind' ? await remind() : kind === 'notice' ? await notice() : kind === 'admin' ? await admin() : kind === 'test' ? await test() : 0;
+    const sent = kind === 'remind' ? await remind() : kind === 'notice' ? await notice() : kind === 'admin' ? await admin() : kind === 'fav' ? await fav() : kind === 'test' ? await test() : 0;
     const r = Response.json({ sent, ...(lastErr && { error: lastErr }) }); lastErr = ''; return r;
   } catch (e) {
     console.error(e);

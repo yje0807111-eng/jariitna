@@ -271,7 +271,7 @@ html.big .dnum{font-size:1.67rem}
 
 .ball{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;flex:none;background-size:cover;background-position:center}
 /* 루트 목록 */
-.route[data-r]::after,.route[data-m]::after{content:"›";color:var(--sub);font-size:1.44rem;font-weight:700;margin-left:-4px;color:var(--ph)}
+.route[data-r]::after,.route[data-m]::after,.route[data-fz]::after{content:"›";color:var(--sub);font-size:1.44rem;font-weight:700;margin-left:-4px;color:var(--ph)}
 /* 목록: 한 줄이 카드 한 장. 줄마다 따로 떨어져 보이게. */
 .routes{padding:0;background:none;border-radius:0}
 .routes .route{background:var(--card);border-radius:18px;padding:16px 18px;margin:0 0 8px;width:100%}
@@ -1362,6 +1362,12 @@ html.dark .card.prof{background:var(--well);box-shadow:none}
 .crw>i,.crw .frx{flex:none;display:grid;place-items:center;width:48px;min-width:48px;height:48px;margin-right:-14px;padding:0;letter-spacing:0;color:var(--sub)}
 .crwadd{gap:16px;min-height:64px;font-size:1rem;font-weight:700;color:var(--ink)}
 .crwadd b{background:none;box-shadow:inset 0 0 0 1.5px var(--edge);color:var(--brand-ink);font-weight:700}
+/* 길 정보 ☆ 줄: 별 · 구역 이름 · 한 줄 설명. 즐겨찾으면 별만 주황 */
+.favgo{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin-top:8px;padding:8px 0;text-align:left;font-weight:800}
+.favgo b{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--edge);font-size:1.2rem;color:var(--sub)}
+.favgo[aria-pressed=true] b{box-shadow:none;background:var(--brand-soft);color:var(--brand-ink)}
+.favgo small{display:block;font-size:.8rem;font-weight:600;color:var(--sub);margin-top:2px}
+.favgo:active{opacity:.6}
 /* 떠 있는 「오늘」 띠 (화면 다듬기 14단계): 알약 바탕 없이 주황 글만 */
 nav .nextc small,nav .nextc.today small{padding:0;background:none;color:var(--brand-ink)}
 /* 길 정보 (화면 다듬기 13단계): 피치 칸은 옅은 바탕 · 빈 길이 줄 빼기, 확정 팀은 띠 대신 이름 앞 초록 점 */
@@ -1549,6 +1555,10 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
     <div class="days" role="group" aria-label="날짜 선택"></div>
 
     <!-- 친구 일정: 친구가 앞으로 2주 안에 가는 곳 (supabase/migrate-friends.sql) -->
+    <div class="blk" id="favBox" hidden>
+      <div class="sec"><h2>즐겨찾는 구역</h2></div>
+      <section class="card routes" id="favList"></section>
+    </div>
     <div class="blk" id="frBox" hidden>
       <div class="sec"><h2>친구 일정</h2></div>
       <section class="card set" id="frList"></section>
@@ -1620,6 +1630,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
     <section class="card set">
       <div class="srow"><span>전날 확인<small style="display:block;text-align:left">가기 전날 저녁 7시</small></span><div class="segc" role="group" aria-label="전날 확인 알림"><button data-push="remind" data-v="1">받기</button><button data-push="remind" data-v="0">끄기</button></div></div>
       <div class="srow"><span>주의 공지<small style="display:block;text-align:left">등록한 산의 낙석 · 통제</small></span><div class="segc" role="group" aria-label="주의 공지 알림"><button data-push="notice" data-v="1">받기</button><button data-push="notice" data-v="0">끄기</button></div></div>
+      <div class="srow"><span>즐겨찾는 구역<small style="display:block;text-align:left">새 팀이 등록되면</small></span><div class="segc" role="group" aria-label="즐겨찾는 구역 알림"><button data-push="fav" data-v="1">받기</button><button data-push="fav" data-v="0">끄기</button></div></div>
     </section>
     </div>
     <div class="blk">
@@ -1727,6 +1738,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
         <button class="pts" id="dPitch" hidden aria-label="피치별 정보 자세히 보기"></button>
       </div>
     </section>
+    <button class="favgo" id="dFav" hidden></button>
     <button class="rptgo" id="dRpt"><i></i><span>낙석이나 사고를 봤다면 알려 주세요</span></button>
 
 
@@ -2593,6 +2605,8 @@ function render() {
     $('dH').textContent = r.gym ? '암장 정보' : '길 정보';
     $('dName').textContent = r.gym ? r.mt.name : r.name;
     $('dMeta').textContent = r.gym ? known(r.mt.area, gymIO(r.gym), '인공 리드') : known(r.mt.name, r.z, r.ap && `어프로치 ${r.ap}분`);
+    { const zn = zoneName(r.m, r.z), on = isFav(r.m, zn); $('dFav').hidden = favOff || !zn; $('dFav').dataset.fav = r.m + '|' + zn; $('dFav').setAttribute('aria-pressed', on);
+      $('dFav').innerHTML = `<b aria-hidden="true">${on ? '★' : '☆'}</b><span>${esc(zn)}<small>${on ? '즐겨찾는 구역 · 새 팀이 등록되면 알려 드려요' : '즐겨찾기하면 홈에서 바로 보고 알림도 받아요'}</small></span>`; }
     if (r.gym?.off) $('dMeta').insertAdjacentHTML('afterbegin', `<b class="goff" style="display:block">${esc(r.gym.off)}</b>`);   // 휴장 안내는 따로 한 줄
     $('dInfo').innerHTML = (r.gym ? [['벽 높이', r.gym.h && r.gym.h + 'm'], ['종목', r.gym.kinds], ['이용료', r.gym.fee && r.gym.fee.length <= 12 ? r.gym.fee : '']] : [['난이도', r.grade], [r.n ? '길' : '길이', size(r).filter(Boolean).join(' · ')], ['소요 시간', r.h && `약 ${r.h}시간`]])
       .filter(([, v]) => v).map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('');
@@ -2699,7 +2713,12 @@ function render() {
     drawNtc();
     drawFrHome();
     { const seenRs = seen.map(k => rsM.find(r => r.m + '/' + r.name === k)).filter(Boolean).slice(0, 3);   // 최근 본 길 세 곳
-      $('seenBox').hidden = !seenRs.length; $('seenList').innerHTML = seenRs.map((r, i) => routeRow(r, i + 1)).join(''); }
+      const fv = favs.filter(f => byId(f.mountain)), dk = dkey(sel), tz = new Map();   // 즐겨찾는 구역이 있으면 최근 본 길 대신 보인다
+      for (const x of regs) if (x.date === dk) { const k = x.m + '|' + zoneName(x.m, routeOf(x.m, x.route)?.z); tz.set(k, (tz.get(k) || 0) + x.teams); }
+      $('favBox').hidden = !fv.length; $('favList').innerHTML = fv.map(f => { const t = tz.get(f.mountain + '|' + f.zone) || 0, mt = byId(f.mountain); return `
+        <button class="route" data-fz="${esc(f.mountain + '|' + f.zone)}">${mtArt(mt)}<span class="info"><strong>${esc(f.zone)}</strong><small>${mt.art ? mt.area : mt.name}</small></span>
+        <span class="cnt${t >= 10 ? ' hf' : t >= 5 ? ' hm' : ''}${t ? '' : ' none'}">${t ? t + '팀' : gotDay(dk) ? '0팀' : `<small>${noTeam()}</small>`}</span></button>`; }).join('');
+      $('seenBox').hidden = !seenRs.length || !!fv.length; $('seenList').innerHTML = seenRs.map((r, i) => routeRow(r, i + 1)).join(''); }
 
     // 날짜를 바꿔도 순서가 바뀌지 않게 늘 같은 순서로 보여 준다.
     $('mlistMore').textContent = '지도로 보기 ›';
@@ -2958,6 +2977,8 @@ async function load() {
     if (!error) myProf = data; else if (['PGRST205', '42P01'].includes(error.code)) profOff = true; } else if (!user) myProf = null;
   if (user) { const {data, error} = await sb.rpc('my_friends'); if (old()) return;   // 서버에 친구 기능이 아직 없으면(PGRST202) 칸을 숨긴다
     frOff = ['PGRST202', '42883'].includes(error?.code); if (!error) friends = data || []; } else friends = [];
+  if (user && !favOff) { const {data, error} = await sb.from('favorites').select('mountain,zone').order('created_at'); if (old()) return;   // 표가 없으면 ☆ 단추를 숨긴다
+    if (!error) favs = data || []; else if (['PGRST205', '42P01'].includes(error.code)) favOff = true; } else if (!user) favs = [];
   const adm = !!(user && (await sb.from('admins').select('user_id').maybeSingle()).data);
   await loadNotices();
   const rp = adm
@@ -2972,6 +2993,15 @@ async function load() {
 // 친구의 일정은 받아 둔 2주치 등록(regs) 가운데 친구 번호(uid)인 것을 고른다. 표를 따로 받지 않는다.
 // friends[].via: 'link' 만 쓴다. 카카오 친구 · 연락처로 맺는 길은 나중에 같은 목록에 더한다.
 let friends = [], frOff = false, frAsked = false;
+// 즐겨찾는 구역 (서버 favorites 표 · 로그인해야 쓴다). 구역 이름은 화면에 보이는 그대로 저장한다: 인수봉 · 불암산 암장 · 암장 이름
+let favs = [], favOff = false;
+const zoneName = (m, z) => z === '인공' ? byId(m)?.name : z === '암장' || z === '릿지' ? `${byId(m)?.name} ${z}` : z;
+const isFav = (m, zn) => favs.some(f => f.mountain === m && f.zone === zn);
+async function favToggle(m, zn) { if (needLogin()) return; const on = isFav(m, zn);
+  const {error} = on ? await sb.from('favorites').delete().match({mountain: m, zone: zn}) : await sb.from('favorites').insert({mountain: m, zone: zn});
+  if (error) return toast(/limit/.test(error.message) ? '즐겨찾기는 20곳까지예요' : '저장하지 못했어요. 잠시 뒤 다시 해 주세요');
+  favs = on ? favs.filter(f => !(f.mountain === m && f.zone === zn)) : [...favs, {mountain: m, zone: zn}];
+  toast(on ? `${zn} 즐겨찾기를 뺐어요` : `${zn}을 즐겨찾기했어요. 새 팀이 등록되면 알려 드려요`); render(); }
 const frDay = s => { const [, mo, d] = s.split('-').map(Number); return `${mo}월 ${d}일 ${WD[new Date(s + 'T00:00').getDay()]}`; };
 const frAv = f => avatarEl(f.avatar, f.nick, 'cini', phUrl(f.id, f.photo_v));
 const frRegs = () => { const by = new Map(friends.map(f => [f.id, f])), t = iso(today0);
@@ -3342,7 +3372,7 @@ function openReg(m, name) {
 }
 
 const payload = r => ({climb_date: r.date, mountain: r.m, route: r.route, people: r.people,
-  teams: r.teams, level: r.level, start_hour: r.start, team_name: r.name || '', ...(r.newbie ? {newbie: true} : {}), ...(r.edu ? {edu: true} : {}), ...(r.confirmed === false ? {confirmed: false} : {})});   // 표를 바꾸기 전에도 되게, 기본값과 다를 때만 칸을 보낸다
+  teams: r.teams, level: r.level, start_hour: r.start, team_name: r.name || '', zone: zoneName(r.m, routeOf(r.m, r.route)?.z) || null, ...(r.newbie ? {newbie: true} : {}), ...(r.edu ? {edu: true} : {}), ...(r.confirmed === false ? {confirmed: false} : {})});   // 표를 바꾸기 전에도 되게, 기본값과 다를 때만 칸을 보낸다
 // 내 등록 고치기: 서버에서 한 번에 바꾼다 (supabase/migrate-edit.sql). 실패해도 원래 일정은 그대로 남는다.
 async function editReg(old, r) {
   if (dateBlock()) return toast(dateBlock()), false;
@@ -3632,6 +3662,10 @@ document.addEventListener('click', async e => {
     const m = el.closest('main'), c = mode === 'a' ? 'mode-r' : 'mode-l';   // 내용이 고른 쪽에서 밀려 들어온다
     m.classList.remove('in-tab', 'in-back', 'in-fwd', 'mode-r', 'mode-l'); void m.offsetWidth; m.classList.add(c);
     clearTimeout(m._mt); m._mt = setTimeout(() => m.classList.remove(c), 600); return; }
+  if (el = hit('[data-fav]')) { const [m, zn] = el.dataset.fav.split('|'); return favToggle(m, zn); }
+  if (el = hit('[data-fz]')) { const [m, zn] = el.dataset.fz.split('|'), z = zonesOf(m).find(x => zoneName(m, x) === zn);
+    if (byId(m)?.art) { cur = routesOn(sel).find(v => v.m === m); return cur && (location.hash = 'detail'); }
+    pickMountain(m); F.fz = z ? [z] : []; return render(); }
   if (el = hit('[data-m]')) return el.dataset.m ? pickMountain(el.dataset.m) : (location.hash = 'find');
   if (el = hit('[data-log]')) return logOpen(el.dataset.log);
   if (el = hit('[data-logday]')) { const ds = pastAll().filter(x => x.date === el.dataset.logday); const r = ds.find(x => logs.has(String(x.id))) || ds[0]; return r && logOpen(r.id); }
@@ -4366,7 +4400,7 @@ function setTheme(on) {
 const pop = q => { if (!still) document.querySelectorAll(q).forEach(e => e.animate([{transform: 'scale(.92)'}, {transform: 'scale(1.05)'}, {transform: 'scale(1)'}], {duration: 260, easing: 'ease-out'})); };
 // ── 앱 알림 (플레이 앱 1.2.3부터 · 브라우저에서는 없다) ── 전날 확인 · 주의 공지. 보내는 쪽은 supabase/functions/notify
 const PUSH = CAP && window.Capacitor.isPluginAvailable('PushNotifications') ? CAP.PushNotifications : null;
-let pushTok = localStorage.getItem('pushTok') || '', pushOk = false, pushPref = JSON.parse(localStorage.getItem('pushPref') || 'null') || {remind: true, notice: true};
+let pushTok = localStorage.getItem('pushTok') || '', pushOk = false, pushPref = {remind: true, notice: true, fav: true, ...JSON.parse(localStorage.getItem('pushPref') || 'null')};
 const pushSave = () => { if (pushTok && user) sb.from('push_tokens').upsert({user_id: user.id, token: pushTok, ...pushPref, updated_at: new Date().toISOString()}).then(() => {}); };
 // 묻는 창: 왼쪽(아니요) = false, 오른쪽(예) = true, 그냥 닫으면 null
 function ask(title, sub, no, yes, red) { return new Promise(res => { const d = $('askDlg'); let v = null;
