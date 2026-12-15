@@ -38,6 +38,8 @@
   --r2:#AEBDC6; --r1:#C0C8C2; --sun:.7; --mist:1; --sh0:rgba(233,229,220,.25); --sh1:rgba(233,229,220,.5); --sh2:rgba(233,229,220,.86); --nav:rgba(244,241,233,.93); --art-end:#E6E2D8;
   --inv-bg:#1E2622; --inv-fg:#F4F1E9; --inv-sub:#B4BDB7; --on-brand:#FFF7EE;
   --r:18px; --rain:#2F6EA8; --rain-bg:#D6E2EC;
+  /* 틀 없는 화면용: 누르는 칸 바탕(--well) · 빈 입력 칸 테두리(--edge, 바탕 위 3:1 이상) · 항목 사이 줄(--rule) · 간격 */
+  --well:#FBF9F4; --edge:#857F73; --rule:var(--hair); --gap-sec:28px; --gap-first:12px; --bleed:12px;
 }
 /* 다크 화면: 색 이름은 그대로 두고 값만 바꾼다 */
 html.dark{
@@ -49,6 +51,8 @@ html.dark{
   --inv-bg:#F3F1EC; --inv-fg:#101816; --inv-sub:#5B6762; --on-brand:#2A1A08; --rain:#8EC3F2; --rain-bg:rgba(120,180,240,.15);
   --sky:linear-gradient(180deg,#04060B 0%,#08101A 20%,#141624 31%,#3B2A2A 39.5%,#0A100E 41%,#070A09 100%);
   --r2:#1A2530; --r1:#0B110F; --sun:.5; --mist:.6; --sh0:rgba(7,10,9,.5); --sh1:rgba(7,10,9,.62); --sh2:rgba(7,10,9,.86);
+  /* 흰색을 그대로 깔지 않고 글자색(미색)을 묽게 깐다: 바위 그림 위에서 푸른 회색으로 뜨지 않게 */
+  --well:rgba(243,241,236,.07); --edge:rgba(243,241,236,.4); --rule:rgba(243,241,236,.12);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{font-size:18px}
@@ -210,7 +214,7 @@ html.big .hot .hr em{display:none}
 /* 홈 맨 위 히어로: 질문 + 날짜 칸 + 큰 단추. 다른 화면에서는 날짜 칸만 보인다 */
 .dq,.dgo{display:none}
 #vHome .dhero{background:var(--card);border-radius:18px;padding:18px 12px 12px}
-#vHome .dq{display:block;font-size:1.44rem;font-weight:800;letter-spacing:-.04em;padding:0 8px 10px}
+#vHome .dq{display:block;font-size:1.44rem;font-weight:800;letter-spacing:-.04em;padding:0 0 10px}   /* 질문 글도 판 밖 제목과 같은 세로선 */
 #vHome .dfield{background:var(--bg);padding:8px 6px}
 #vHome .dmain strong{font-size:1.11rem}
 #vHome .dmain::after{display:none}   /* 아래에 큰 단추가 있으니 화살표는 뺀다 */
@@ -348,7 +352,8 @@ button.route:active,a.route:active{filter:brightness(.95)}
 .dmh .ca{flex:none;padding:6px 10px;border-radius:99px;background:var(--bg);font-size:.75rem;font-weight:700;color:var(--sub)}
 .dmt .cl{display:flex;flex-direction:column;gap:10px;margin-top:12px;max-height:340px;overflow-y:auto;overscroll-behavior:contain}
 .dmt .empty{padding:14px 0;font-size:.85rem}
-/* 채팅 탭 */
+/* 채팅 탭: 목록은 틀 없이 화면 폭을 다 쓰고 날짜 소제목 · 가는 줄로만 나눈다 */
+#vTalk .card{background:none;box-shadow:none;border:0;border-radius:0;padding-left:0;padding-right:0;backdrop-filter:none;-webkit-backdrop-filter:none}
 #talkList{padding-top:4px;padding-bottom:4px}
 .tfr{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:none}
 .tfr button{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:56px}
@@ -359,11 +364,20 @@ button.route:active,a.route:active{filter:brightness(.95)}
 .av.tr{background:center/cover;border-radius:14px}
 i.tbadge{display:inline;font-style:normal;font-size:.7rem;font-weight:800;color:var(--brand);margin-left:6px;padding:0;overflow:visible}
 .rmh{gap:10px}
-.rmh .back{font-size:1.6rem;padding:0 6px 0 0;background:none;box-shadow:none}
+.rmh .back{font-size:1.3rem;padding:0 16px;margin-right:2px}
 .rmh .ca{flex:none;padding:6px 10px;border-radius:99px;background:var(--bg);font-size:.75rem;font-weight:700;color:var(--sub)}
-#vRoom .chat .cl{max-height:none;height:calc(100dvh - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
-#vRoom #cHead{display:none}
-#vRoom #dChat{margin-top:0}
+#vRoom .chat .cl{max-height:none;height:calc(100dvh - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom));gap:6px}
+#vRoom .cm{margin-top:6px}
+#vRoom .cm.cont{margin-top:0}
+.rmday{align-self:center;font-size:.72rem;font-weight:700;color:var(--sub);padding:10px 0 2px}
+.u1{color:#F5B400;font-weight:900;margin-right:4px}
+#rmForm:has(input:placeholder-shown) button{opacity:.35}
+#talkSch,#talkList{padding-top:0;padding-bottom:0}
+.tsch .tgo{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left}
+.tsch .tgo>span:not(.cini){flex:1;min-width:0}
+.tsch .frx{color:var(--brand)}
+.tsch small{white-space:normal;line-height:1.4}
+.tsch small span{white-space:nowrap}
 .rmctx{align-self:center;font-size:.72rem;font-weight:700;color:var(--sub);background:var(--bg);padding:4px 10px;border-radius:99px;margin:6px 0 2px}
 #tabTalk.dot{position:relative}
 #tabTalk.dot::after{content:"";position:absolute;top:6px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--full)}
@@ -498,13 +512,15 @@ html.big #vDetail #dInfo b{white-space:normal}
 .acc .tt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;color:var(--sub);font-size:.83rem;font-weight:500}
 .acc .body{padding:0 0 18px}
 /* 자세히 보기: 카드 하나 안에 줄로만 나눈 부가 정보 목록 */
-:is(html,html.dark) .acc{background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);border-radius:18px;padding:0 16px}
-:is(html,html.dark) .acc.acc>details,:is(html,html.dark) .acc.acc>details[open]{background:none;box-shadow:none;border-radius:0;padding:0;margin:0;border-bottom:1px solid var(--line)}
+:is(html,html.dark) .acc{background:none;box-shadow:none;border-radius:0;padding:0}   /* 상자 없이 줄로만 */
+:is(html,html.dark) .acc.acc>details,:is(html,html.dark) .acc.acc>details[open]{background:none;box-shadow:none;border-radius:0;padding:0;margin:0;border-bottom:1px solid var(--rule);position:relative}
+/* 펼친 항목: 글 세로선 바깥(12px)에 주황 띠 + 제목도 주황. 색 하나로만 알리지 않는다 */
+.acc>details[open]::before{content:"";position:absolute;left:calc(-1*var(--bleed));top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--brand)}
+.acc details[open]>summary .tt{color:var(--brand)}
 .acc>details:last-child{border-bottom:0}
 .acc>details>summary{min-height:54px;gap:10px}
 /* 하나를 펼치면 나머지 줄은 잠잠해진다 */
 .acc>details>summary{transition:opacity .25s ease}
-.acc:has(>details[open])>details:not([open])>summary{opacity:.42}
 .acc>details>summary:active{opacity:1}
 .acc .ico{width:26px;height:26px;border-radius:0;background:none;color:var(--ph)}
 .acc .ico svg{width:18px;height:18px}
@@ -512,7 +528,7 @@ html.big #vDetail #dInfo b{white-space:normal}
 .acc>details>summary .tt{font-size:1rem;font-weight:700;display:flex;align-items:baseline;gap:8px}
 .acc .tt small{margin-top:0;font-size:.83rem;font-weight:500;flex:1;min-width:0}
 .acc summary::after{width:7px;height:7px;border-width:0 2px 2px 0;border-color:var(--ph)}
-.acc .body{padding:0 0 14px}   /* 펼친 내용은 좌우 여백을 같게: 카드 안쪽 끝에서 끝까지 */
+.acc .body{padding:0 0 16px}   /* 펼친 내용은 좌우 여백을 같게: 카드 안쪽 끝에서 끝까지 */
 .pitch{background:var(--bg);border-radius:18px;padding:0 14px;margin-bottom:8px}
 .pitch summary{min-height:54px;font-weight:800;font-size:1rem}
 .pitch summary .g{margin-left:auto;color:var(--sub);font-weight:700;font-size:.83rem;white-space:nowrap}
@@ -623,7 +639,6 @@ html.dark .myreg.sat{--dc:#7FB2FF}
 .mact{display:flex;align-items:center;gap:8px;margin-top:12px}
 .mact>button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border-radius:12px;background:var(--bg);font-size:.88rem;font-weight:800;color:var(--ink);transition:transform .1s}
 .mact>button:active{transform:scale(.97)}
-html:not(.dark) .myreg .mact>button:not([aria-expanded=true]){background:#fff}
 /* ⋯ 를 누르면 올라오는 칸: 어느 일정인지 제목을 같이 보여 준다. 지우기는 한 번 더 묻는다 */
 #moreDlg .srow{display:flex;align-items:center;justify-content:flex-start;border:0;padding:0;gap:12px;width:100%;min-height:56px;font-size:1rem;font-weight:700;text-align:left;color:var(--ink)}
 #moreDlg .srow i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--bg);font-style:normal}
@@ -861,7 +876,6 @@ main[class*=mode-] .pg,main[class*=mode-] #mlistH{animation:fade .3s ease-out}
 .prof .pfx strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pfav{position:relative;flex:none;border-radius:50%}
 .pfedit{flex:none;min-height:40px;padding:0 14px;border-radius:12px;background:var(--bg);font-size:.85rem;font-weight:800;color:var(--ink)}
-html:not(.dark) .pfedit{background:#fff}
 .avatar.big{width:76px;height:76px;font-size:1.8rem}
 .pfhead{display:flex;align-items:center;gap:16px;margin-top:18px}
 .pfname{flex:1;min-width:0;position:relative}
@@ -1024,7 +1038,7 @@ details[open]>.psum::after{transform:rotate(90deg)}
 .crw{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 0;border-bottom:1px solid var(--line);text-align:left}
 .crw:active{opacity:.6}
 #meFr,#frList{padding-top:0;padding-bottom:0}
-#meFr .cini:not([style]),#frList .cini:not([style]){background:#FFD27A}
+#meFr .cini:not([style]),#frList .cini:not([style]),#talkSch .cini:not([style]){background:#FFD27A}
 div.crw:active{opacity:1}
 .crw .frx{font-size:1.3rem;color:var(--ph);letter-spacing:1px;padding:8px 4px}
 .crw>span:not(.cini){flex:1;min-width:0}
@@ -1089,10 +1103,10 @@ header.stick{padding-top:10px;padding-bottom:8px}
 .frst{padding:0 6px;font-size:.83rem;font-weight:700;color:var(--sub);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .fhead .fchip{min-height:36px;padding:0 9px 0 12px;gap:6px;font-size:.83rem;flex:none;white-space:nowrap}
 .fhead .fchip.reset{padding:0 6px;font-size:.83rem;color:var(--sub);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ph)}
-#vFind .fhead+.blk{margin-top:4px}
+#vFind .fhead+.blk{margin-top:var(--gap-first)}
 #vFind .rhead{min-height:40px;margin:2px 0 0;scroll-margin-top:250px}
 #vFind .rhead+.routes .route:first-child{padding-top:6px}
-#vFind .rhead .sortb{min-height:40px}
+#vFind .rhead .sortb{min-height:44px}
 .fmap{display:grid;place-items:center;width:42px;border-radius:12px;color:var(--ink);background:var(--glass);box-shadow:inset 0 0 0 1px var(--line)}
 .fmap:active{transform:scale(.96)}
 .fbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -1267,17 +1281,69 @@ nav button[aria-current]{background:none}
 :is(html,html.dark) .routes:has(.route){background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);border-radius:var(--r);overflow:hidden}
 :is(html,html.dark) .routes .route{background:none;box-shadow:none;border-radius:0;margin:0}
 :is(html,html.dark) .routes .route+.route{box-shadow:inset 0 1px 0 var(--line)}
-:is(html,html.dark) .routes .route.okrow{background:color-mix(in srgb,var(--ok) 8%,transparent);box-shadow:inset 3px 0 0 var(--ok)}
+:is(html,html.dark) .routes .route.okrow{background:none;box-shadow:inset 3px 0 0 var(--ok)}   /* 확정 팀: 칠 없이 왼쪽 초록 띠만 */
 #sheetList .routes .route{margin-bottom:0}
-/* 홈 묶음: 제목까지 한 판 안에 넣어 묶음끼리 떨어져 보이게 한다 */
-.blk{margin-top:14px;padding:4px 18px 6px;border-radius:var(--r);background:var(--glass);box-shadow:inset 0 0 0 1px var(--line)}
+/* 구역: 상자 없이 화면 폭을 다 쓴다. 구역 경계는 줄 대신 빈 공간(28px)과 제목이 맡는다 */
+.blk{margin-top:var(--gap-sec)}
 .blk[hidden]{display:none}
-.blk>.sec{margin:6px 0 0;min-height:36px}   /* 구역 제목 줄: 위 · 아래 여백을 줄인다. 오른쪽 단추는 누르는 칸(44px)을 유지한 채 위아래로 겹친다 */
+.blk>.sec{margin:0 0 4px}   /* 제목 줄 44px: 오른쪽 「지도로 보기 ›」도 손가락 칸 */
 .blk>.sec button{margin:-4px 0;white-space:nowrap}
-:is(html,html.dark) .blk>.routes.routes{background:none;box-shadow:none;border-radius:0;margin-top:0}
-:is(html,html.dark) .blk .routes .route{padding-left:0;padding-right:0}
+:is(html,html.dark) :is(.blk>.routes,#dTeams,#dTeams .routes).routes{background:none;box-shadow:none;border-radius:0;margin-top:0;overflow:visible}
+/* 목록 줄: 글은 제목과 같은 세로선에 두고, 누를 때 칠해지는 판만 양옆으로 12px 내민다 */
+:is(html,html.dark) :is(.blk .routes,#dTeams) .route{width:calc(100% + 2*var(--bleed));margin:0 calc(-1*var(--bleed));padding-inline:var(--bleed);border-radius:14px}
+/* 줄 사이 선은 사진·아바타 오른쪽 글 시작점부터 긋는다 (사진 아래까지 긋지 않음) */
+:is(html,html.dark) :is(.blk .routes,#dTeams) .route+.route:not(.okrow){box-shadow:none}
+:is(html,html.dark) :is(.blk .routes,#dTeams) .route+.route{position:relative}
+:is(html,html.dark) :is(.blk .routes,#dTeams) .route+.route::before{content:"";position:absolute;top:0;right:var(--bleed);left:var(--rule-in,var(--bleed));height:1px;background:var(--rule)}
+#seenList .route .no{width:40px;text-align:center}   /* 번호 칸을 아바타 폭에 맞춰 이름이 친구 일정 이름과 같은 x 에 선다 */
+#seenList{--rule-in:68px} #mlist{--rule-in:92px}
+:is(html,html.dark) :is(button,a).route:active{filter:none;background:var(--press)}
+.crw,.srow{border-bottom-color:var(--rule)}
+.crw:active{opacity:1;background:var(--press)}
+/* 길 정보: 신고는 판 없는 글 줄, 공유는 누르는 칸 */
+.rptgo{background:none;box-shadow:none;padding-inline:0;border-radius:0}
+.tmore{background:var(--well);box-shadow:inset 0 0 0 1px var(--hair)} .tmore:active{background:var(--press)}
+/* 손가락 칸: 누르는 것은 모두 44px 이상 (보이는 모양은 그대로 두고 높이만) */
+.todayb,.cact,.fhead .fchip,nav button.nxok,.mact>button{min-height:44px}
+.dots{width:44px;height:44px;margin:-4px -10px -4px 0}
+.mtab button,.hotx,.hot .hr,.cfc,.fmap,.sortb,.mtbd button,.lbt,.pgo,.plog{min-height:44px}
+.lnav button{min-width:44px;min-height:44px}
+.frx{min-width:44px}
+.mtab{gap:0;padding-left:6px} .mtab button{min-width:44px;padding:0 7px}   /* 자연 · 인공: 보이는 간격은 그대로(14px), 누르는 폭만 넓힌다 */
+.hotx{width:44px;height:44px} .fmap,#vFind .fmap{width:44px;height:44px}
+.logc .lseg button{min-height:38px}   /* 감싼 칸(3px 여백)까지 44px */
+/* 내 정보 */
+.pfedit{min-height:44px;padding:0 16px;background:var(--brand-soft);color:var(--brand);font-size:1.05rem}   /* 아직 프로필이 없을 때: 이 화면의 주된 행동 */
+.pfedit.has{background:var(--well);box-shadow:inset 0 0 0 1px var(--hair);color:var(--ink);font-size:.85rem}
+.pfedit:active{background:var(--press)}
+html:not(.dark) .pfedit:not(.has){color:color-mix(in srgb,var(--brand) 80%,#000)}   /* 밝은 화면: 주황 글자를 한 톤 눌러 대비 4.5 이상 */
+/* + 줄: 가운데가 아니라 목록 이름과 같은 세로선에. + 는 아바타 자리(40px)에 둥근 칸으로 */
+.crwadd{justify-content:flex-start;gap:12px;min-height:56px;font-size:.94rem;color:var(--brand)}
+.crwadd b{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--brand-soft);font-size:1.3rem;line-height:1}
+/* 장 구분(기록 | 사람 | 설정): 가는 줄 사이에 작은 능선 하나 */
+.ridge{display:flex;align-items:flex-end;margin-top:var(--gap-sec);color:var(--rule)}
+.ridge::before,.ridge::after{content:"";flex:1;height:1px;margin-bottom:.5px;background:currentColor}
+.ridge::before{flex:0 0 18%}
+.ridge svg{flex:none;display:block;fill:none;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+.logc .lnum,.logc .lbt,.logc button.lbt{border-top-color:var(--rule)}
+/* 남는 판(무언가를 하는 덩어리): 목록 줄의 누름 판과 같이 양옆으로 12px 내민다. 판 안 글과 판 밖 글이 같은 세로선(x=20)에 선다 */
+#vHome .hot,#vHome .dhero,#vDetail .hero-card,.card.quick,.card.prof{width:calc(100% + 2*var(--bleed));margin-left:calc(-1*var(--bleed));margin-right:calc(-1*var(--bleed));padding-left:var(--bleed);padding-right:var(--bleed)}
+#vHome .hot{padding-right:4px}   /* 오른쪽은 펼침 단추(44px)가 끝까지 닿게 */
+/* 일정 등록: 칸 상자를 빼고 묶음 사이는 빈 공간, 줄 사이는 가는 선. 누르는 칸은 1단계의 바탕·테두리로 보인다 */
+#vReg>.card{background:none;box-shadow:none;border-radius:0;padding:0;margin-top:var(--gap-sec)}
+#vReg>header+.card{margin-top:var(--gap-first)}
+#vReg .row{border-bottom:0;min-height:64px}
+#vReg .row+.row{box-shadow:inset 0 1px 0 var(--rule)}
+#vReg>.parkn{padding:14px 0}   /* 공단 안내: 판 없이 링크 줄 하나 */
 :is(html,html.dark) .blk>.card.card{background:none;box-shadow:none;padding:0;margin-top:0}
-#vGo .blk>.sec{margin-top:6px}
+/* 누르는 칸: 바탕과 같은 색(--bg)이던 칸을 한 단계 떠오른 --well 로. 틀을 빼도 칸이 사라지지 않게 가는 테두리를 단다 */
+.seg button,.tbtn,.step button,.segc,.cact,.mact>button{background:var(--well);box-shadow:inset 0 0 0 1px var(--hair)}
+.seg button:active,.tbtn:active,.step button:active,.cact:active,.mact>button:active{background:var(--press)}
+.seg button[aria-pressed=true]{background:var(--inv-bg);box-shadow:none}
+/* 빈 입력 칸: 무엇을 넣는 곳인지 보이도록 진한 테두리(--edge). 고를 때는 주황 2px */
+.field,.dfield,#vHome .dfield,#vReg .dfield{background:var(--well);box-shadow:inset 0 0 0 1px var(--edge)}
+.field:focus{outline:0;box-shadow:inset 0 0 0 2px var(--brand)}
+.mstat{background:var(--dim)}
 nav .nextc{pointer-events:auto;display:flex;align-items:center;gap:8px;max-width:452px;width:100%;margin:0 auto 8px;padding:0 6px 0 0;border-radius:99px;background:var(--nav);backdrop-filter:blur(16px);box-shadow:0 8px 28px rgba(10,20,15,.14),0 0 0 1px var(--line)}
 nav button.nxm{flex:1;min-width:0;display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;font-size:1rem;color:var(--ink);min-height:48px;padding:0 6px 0 16px;border-radius:inherit;background:none;text-align:left}
 nav .nextc[hidden]{display:none}
@@ -1372,13 +1438,15 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
   <main id="vTalk" hidden>
     <header class="stick"><h1 class="pg">채팅</h1></header>
     <div class="tfr" id="talkFr" hidden></div>
+    <div class="sec" id="talkSchH" hidden><h2>친구 일정</h2><span class="cap">앞으로 2주</span></div>
+    <section class="card set" id="talkSch" hidden></section>
+    <div class="sec"><h2>대화</h2></div>
     <section class="card set" id="talkList"></section>
   </main>
 
-  <!-- 채팅방 하나: 길 채팅방이면 길 화면의 채팅 칸(chatBox)을 옮겨 와서 쓰고, 1:1 이면 아래 칸을 쓴다 -->
+  <!-- 1:1 대화방 하나 -->
   <main id="vRoom" hidden>
     <header class="sub stick rmh"><button class="back" onclick="goBack()" aria-label="뒤로">‹</button><span id="rmAv"></span><span class="dmi"><strong id="rmTitle"></strong><small id="rmSub"></small></span><span id="rmAct"></span></header>
-    <div id="rmBody"></div>
     <section class="card chat" id="rmP"><div class="cl" id="rmList" aria-live="polite"></div>
       <form id="rmForm" class="dmf" autocomplete="off"><input id="rmIn" maxlength="300" enterkeyhint="send" aria-label="1:1 대화 글"><button>보내기</button></form></section>
   </main>
@@ -1401,6 +1469,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
     <section class="card set" id="mePast"></section>
     </div>
 
+    <div class="ridge" aria-hidden="true"><svg width="30" height="10" viewBox="0 0 30 10"><path d="M0 9.5h4l6-6 3.5 3L19 .8l8.5 8.7H30"/></svg></div>
     <div class="blk" id="frBlk" hidden>
     <div class="sec"><h2>친구</h2><span class="cap" id="meFrCap"></span></div>
     <section class="card set" id="meFr"></section>
@@ -1411,6 +1480,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
     <section class="card set" id="meQuick"></section>
     </div>
 
+    <div class="ridge" aria-hidden="true"><svg width="30" height="10" viewBox="0 0 30 10"><path d="M0 9.5h4l6-6 3.5 3L19 .8l8.5 8.7H30"/></svg></div>
     <div class="blk" id="pushBlk" hidden>
     <div class="sec"><h2>알림</h2></div>
     <section class="card set">
@@ -1529,13 +1599,11 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
     <div class="sec"><h2 id="dTitle"></h2><span class="cap" id="dCap"></span></div>
     <section class="card routes" id="dTeams"></section>
 
-    <div id="chatBox">
     <div class="sec" id="cHead" hidden><h2 id="cTitle"></h2><span class="cap" id="cCap"></span></div>
     <section class="card chat" id="dChat" hidden>
       <div class="cl" id="cList" aria-live="polite"></div>
       <form id="cForm" autocomplete="off"><input id="cIn" maxlength="300" enterkeyhint="send" aria-label="채팅 글"><button>보내기</button></form>
     </section>
-    </div>
 
     <div class="sec"><h2>자세히 보기</h2></div>
     <div class="acc" id="dMore"></div>
@@ -1561,9 +1629,9 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
       <div class="days" role="group" aria-label="날짜 선택"></div>
     </section>
 
-    <section class="card" id="regCrewBox" hidden style="padding:14px 18px 16px"><p class="qcap"><b>저장된 팀</b></p><div class="crewbar" id="regCrews" role="group" aria-label="저장된 팀"></div></section>
+    <section class="card" id="regCrewBox" hidden><p class="qcap"><b>저장된 팀</b></p><div class="crewbar" id="regCrews" role="group" aria-label="저장된 팀"></div></section>
 
-    <section class="card" style="padding:8px 22px">
+    <section class="card">
       <div class="row"><div><b>인원</b></div>
         <div class="step"><button data-step="people" data-d="-1" aria-label="인원 줄이기">−</button><output id="oPeople"></output><button data-step="people" data-d="1" aria-label="인원 늘리기">+</button></div></div>
       <div class="row"><div><b>팀 수</b></div>
@@ -2320,7 +2388,7 @@ function render() {
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
   $('fPg').textContent = $('tabFindT').textContent = artOn() ? '인공암벽 찾기' : '산 찾기'; $('tabFindT').className = artOn() ? 'long' : ''; $('mlistH').textContent = artOn() ? '인공 암장' : '산'; $('fq').placeholder = artOn() ? '암장 이름이나 지역' : '산 · 길 이름이나 지역';
   $('nav').classList.toggle('off', view === 'reg' || view === 'detail' || view === 'room');
-  if (view !== 'detail' && !(view === 'room' && room?.t === 'r')) chatClose();
+  if (view !== 'detail') chatClose();
   if (view === 'talk') drawTalk();
   if (view === 'room') { if (!room || !user) return location.replace('#talk'); return drawRoom(); }
   $('tabTalk').classList.toggle('dot', talkUnread() > 0);
@@ -2390,7 +2458,7 @@ function render() {
       || `<p class="empty">${dkey(sel) < iso(today0) ? '지난 날의 다른 팀은 보여 주지 않아요' : gotDay(dkey(sel)) ? '아직 등록한 팀이 없어요' : noTeam()}</p>`;
     $('dTeams').insertAdjacentHTML('beforeend', `<button class="tmore shr" id="dShare">${SHARE_SVG}이 날 현황 공유하기</button>`);
     $('dRpt').lastElementChild.textContent = r.gym ? '사고나 시설 문제를 봤다면 알려 주세요' : '낙석이나 사고를 봤다면 알려 주세요';
-    renderMore(r); if ($('chatBox').parentNode !== $('vDetail')) $('dTeams').after($('chatBox')); chatShow(r, day);
+    renderMore(r); chatShow(r, day);
     $('dGo').textContent = `${day} 일정 등록하기`;
     return;
   }
@@ -2398,7 +2466,7 @@ function render() {
   if (view === 'me') {
     const nick = myNick();
     $('meProf').innerHTML = user
-      ? `${profOff ? avatarEl(myProf?.avatar || 0, nick, 'avatar') : `<button class="pfav" id="profOpen2" aria-label="프로필 바꾸기">${avatarEl(myProf?.avatar || 0, nick, 'avatar', phUrl(user.id, myProf?.photo_v))}</button>`}<div class="pfx"><strong>${esc(nick)}</strong><small>${myProf ? '채팅 · 쪽지에 이 이름과 그림으로 보여요' : profOff ? '카카오로 로그인했어요' : '지금은 카카오 이름이 그대로 보여요'}</small></div>${profOff ? '' : `<button class="pfedit" id="profOpen">${myProf ? '바꾸기' : '프로필 만들기'}</button>`}`
+      ? `${profOff ? avatarEl(myProf?.avatar || 0, nick, 'avatar') : `<button class="pfav" id="profOpen2" aria-label="프로필 바꾸기">${avatarEl(myProf?.avatar || 0, nick, 'avatar', phUrl(user.id, myProf?.photo_v))}</button>`}<div class="pfx"><strong>${esc(nick)}</strong><small>${myProf ? '채팅 · 쪽지에 이 이름과 그림으로 보여요' : profOff ? '카카오로 로그인했어요' : '지금은 카카오 이름이 그대로 보여요'}</small></div>${profOff ? '' : `<button class="pfedit${myProf ? ' has' : ''}" id="profOpen">${myProf ? '바꾸기' : '프로필 만들기'}</button>`}`
       : sb ? `<div style="flex:1 1 100%"><strong>로그인하면 가는 날을 알릴 수 있어요</strong><small>카카오로 한 번만 로그인하면 돼요</small></div><button class="kakao"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.6.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>카카오로 시작하기</button>`
       : `<div><strong>서버에 연결하지 못했어요</strong><small>인터넷을 확인해 주세요 <button class="retry" data-retry>다시 시도</button></small></div>`;
     const n = mineAll().length;
@@ -2729,7 +2797,7 @@ async function load() {
   dayRegs = dr;
   if (DEMO) dayRegs.push(...days.flatMap(demoFor), ...demoMine().filter(r => days.includes(r.date)));
   // 관리자면 승인 안 된 위치 제보를 받아 둔다 (내 정보에서 승인 · 삭제). 관리자가 아니면 admins 에서 아무것도 안 온다.
-  await dmLoad(); await talkLoad();
+  await dmLoad();
   if (user && !LOGLOCAL) { const {data, error} = await sb.from('climb_logs').select('reg_id,memo'); if (old()) return;
     logOff = !!error; logs = new Map((data || []).map(x => [x.reg_id, x.memo])); }
   if (user && !profOff) { const {data, error} = await sb.from('profiles').select('nick,avatar,photo_v').maybeSingle();   // 표가 없을 때만 프로필 칸을 숨긴다. 잠깐의 오류로는 숨기지 않는다
@@ -2823,7 +2891,7 @@ async function dmLoad() {
   dms = data;
   if (!dmSub) dmSub = sb.channel('dm-' + user.id).on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'direct_messages'}, ({new: x}) => {
     if (dms.some(y => y.id === x.id)) return; dms.push(x);
-    if (x.recipient === user?.id && room?.t === 'p' && room.u === x.sender && location.hash === '#room') dmRead(x.sender);
+    if (x.recipient === user?.id && room?.u === x.sender && location.hash === '#room') dmRead(x.sender);
     dmRedraw(); }).subscribe();
 }
 // 다시 그릴 때 쓰던 글자 · 커서를 지킨다
@@ -2876,70 +2944,63 @@ function dmCard(r) {
     const {label, avh, sub} = info(u), l = last(u), un = msgs.filter(x => x.sender === u && x.recipient === me && !x.read_at).length;
     return `<button class="dmr${un ? ' un' : ''}" data-dmth="${u}" data-dmkey="${esc(key)}">${avh}<span class="dmi"><strong>${label}</strong><small>${l ? esc(l.body) : sub}</small></span><span class="dme">${l ? `<time>${hm(l.created_at)}</time>` : ''}${un ? `<b>${un}</b>` : ''}</span></button>`; }).join('') + '</div>'];
 }
-// ── 채팅 탭 ── 카카오톡처럼 방 목록 하나에 모은다 (supabase/migrate-talk.sql).
-// 방 종류: 'r' = 내가 가는 날의 길 채팅방(산/길/날짜, 모두가 쓰는 방), 'p' = 한 사람과의 1:1 대화(친구 또는 같은 날 같은 길에 가는 팀).
-// 1:1 대화는 사람마다 하나로 모은다. 친구에게는 길 · 날짜 없이, 친구가 아니면 같이 가는 일정에 붙여서 보낸다.
-// 길 채팅방의 새 글 수는 이 휴대폰에서 마지막으로 연 시각(talkSeen) 뒤에 남이 쓴 글로 센다.
-let room = null, talkMsgs = [], talkSeen = JSON.parse(localStorage.getItem('talkSeen') || '{}');
+// ── 채팅 탭 ── 친구가 언제 어디 가는지 모아 보는 곳 + 1:1 대화 (supabase/migrate-friends.sql · migrate-talk.sql).
+// 길 채팅방(그 길에 오는 모두)은 길 화면 안에 그대로 두고, 여기에는 1:1 대화만 모은다. 길 채팅에서 사람을 눌러 1:1 로 넘어온다.
+// 1:1 대화는 사람마다 하나. 친구에게는 길 · 날짜 없이, 친구가 아니면 같은 날 같은 길에 가는 일정에 붙여서 보낸다.
+let room = null;
 const rKey = r => r.m + '/' + r.route + '/' + r.date, ctxOf = x => x.climb_date ? x.mountain + '/' + x.route + '/' + x.climb_date : '';
-const talkRegs = () => { const y = iso(new Date(today0.getTime() - 864e5)); return [...new Map([...mineAll(), ...pastAll()].filter(r => r.date >= y).map(r => [rKey(r), r])).values()]; };
-const rUnread = k => talkMsgs.filter(x => x.mountain + '/' + x.route + '/' + x.climb_date === k && x.user_id !== user?.id && !chatBlocks?.has(x.user_id) && x.created_at > (talkSeen[k] || '')).length;
+const myNear = () => { const y = iso(new Date(today0.getTime() - 864e5)); return [...mineAll(), ...pastAll()].filter(r => r.date >= y); };
+const talkUnread = () => !user ? 0 : dms.filter(x => x.recipient === user.id && !x.read_at && !chatBlocks?.has(x.sender)).length;
 const pUnread = u => dms.filter(x => x.sender === u && x.recipient === user?.id && !x.read_at).length;
-const talkUnread = () => !user ? 0 : dms.filter(x => x.recipient === user.id && !x.read_at && !chatBlocks?.has(x.sender)).length + talkRegs().reduce((t, r) => t + rUnread(rKey(r)), 0);
-async function talkLoad() {
-  const days = [...new Set(talkRegs().map(r => r.date))];
-  if (!user || !days.length || chatOff) { talkMsgs = []; return; }
-  const {data} = await sb.from('chat_messages').select('id,created_at,mountain,route,climb_date,nick,body,user_id').in('climb_date', days).order('created_at', {ascending: false}).limit(500);
-  talkMsgs = data || [];
-}
-// 1:1 상대 이름 · 그림: 친구 이름 > 그 사람이 보낸 쪽지의 이름 > 그날 팀 이름
-function who(u) { const f = friends.find(x => x.id === u), lm = dms.findLast(x => x.sender === u), t = dayRegs.find(x => x.uid === u);
-  const nick = f?.nick || lm?.sender_nick || t?.name || '회원';
-  return {nick, f, av: f ? frAv(f) : avatarEl(lm?.sender_avatar || 0, nick, 'av', phUrl(u, lm?.sender_photo_v))}; }
-// 친구가 아니면 같은 날 같은 길에 둘 다 등록한 일정에 붙여 보낸다. 없으면 보낼 수 없다.
-const sharedKey = (u, pref) => { const ks = talkRegs().filter(r => dayRegs.some(x => x.uid === u && x.date === r.date && x.m === r.m && x.route === r.route)).map(rKey);
+// 1:1 상대 이름 · 그림: 친구 이름 > 그 사람이 보낸 쪽지의 이름 > 그날 팀 이름 > 길 채팅의 이름
+function who(u) { const f = friends.find(x => x.id === u), lm = dms.findLast(x => x.sender === u), t = dayRegs.find(x => x.uid === u), c = chatMsgs.findLast(x => x.user_id === u);
+  const nick = f?.nick || lm?.sender_nick || t?.name || c?.nick || '회원', an = f ? f.avatar : lm?.sender_avatar ?? c?.avatar ?? 0, ph = phUrl(u, f ? f.photo_v : lm?.sender_photo_v ?? c?.photo_v);
+  return {nick, f, av: avatarEl(an, nick, 'av', ph), cav: avatarEl(an, nick, 'cav', ph)}; }
+const sharedKey = (u, pref) => { const ks = myNear().filter(r => [...dayRegs, ...regs].some(x => x.uid === u && x.date === r.date && x.m === r.m && x.route === r.route)).map(rKey);
   return ks.includes(pref) ? pref : ks[0] || ''; };
 const dayLab = d => { const [, mo, dd] = d.split('-').map(Number); return `${mo}월 ${dd}일 ${WD[new Date(d + 'T00:00').getDay()]}`; };
-const ago = s => { const d = new Date(s); return iso(d) === iso(new Date()) ? hm(s) : `${d.getMonth() + 1}/${d.getDate()}`; };
+const kTime = s => { const d = new Date(s), h = d.getHours(); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${pad(d.getMinutes())}`; };   // 카톡처럼 '오후 6:30'
+const ago = s => iso(new Date(s)) === iso(new Date()) ? kTime(s) : iso(new Date(s)) === iso(new Date(Date.now() - 864e5)) ? '어제' : `${new Date(s).getMonth() + 1}월 ${new Date(s).getDate()}일`;
+const MSG_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>';
 function drawTalk() {
-  if (!user) { $('talkList').innerHTML = `<p class="empty">로그인하면 친구, 같은 날 가는 팀과<br>대화할 수 있어요</p><button class="crwadd" id="talkLogin">카카오로 로그인</button>`; $('talkFr').hidden = true; return; }
-  $('talkFr').hidden = frOff;
+  const off = !user;
+  $('talkFr').hidden = off || frOff; $('talkSchH').hidden = $('talkSch').hidden = off || frOff;
+  if (off) { $('talkList').innerHTML = `<p class="empty">로그인하면 친구가 언제 어디 가는지 보고<br>같은 날 가는 팀과 대화할 수 있어요</p><button class="crwadd" id="talkLogin">카카오로 로그인</button>`; return; }
   $('talkFr').innerHTML = friends.map(f => `<button data-room="p|${f.id}">${frAv(f)}<small>${esc(f.nick)}</small></button>`).join('') + `<button class="tfinv" aria-label="친구 초대"><span class="cini tfadd">+</span><small>초대</small></button>`;
-  const rows = [];
-  for (const r of talkRegs()) { const k = rKey(r), l = talkMsgs.find(x => x.mountain + '/' + x.route + '/' + x.climb_date === k && !chatBlocks?.has(x.user_id)), un = rUnread(k);
-    rows.push({at: l?.created_at || '', html: `<button class="dmr${un ? ' un' : ''}" data-room="r|${esc(k)}"><span class="av tr" style="background-image:${artBg(byId(r.m) || {id: r.m})}"></span><span class="dmi"><strong>${fullOf(r.m, r.route)}</strong><small>${l ? `${esc(l.nick || '회원')}: ${esc(l.body)}` : '이 길에 오는 모두의 방'}</small></span><span class="dme">${l ? `<time>${ago(l.created_at)}</time>` : `<time>${dayLab(r.date)}</time>`}${un ? `<b>${un}</b>` : ''}</span></button>`}); }
+  // 친구 일정: 날짜별로. 나도 같은 날 같은 길이면 표시
+  const mine = new Set(mineAll().map(rKey)); let d0 = '';
+  $('talkSch').innerHTML = frRegs().map(r => { const h = r.date !== d0 ? `<p class="pm">${dayLab(r.date)}${r.date === iso(today0) ? ' · 오늘' : ''}</p>` : ''; d0 = r.date;
+    const sub = fullOf(r.m, r.route) + '<br>' + [r.start != null && clock(r.start) + ' 출발', r.people + '명'].filter(Boolean).map(x => `<span>${x}</span>`).join(' · ');   // 길 이름 한 줄, 출발 · 인원 한 줄 (안 잘리게)
+    return h + `<div class="crw tsch"><button class="tgo" data-r="${esc(r.m + '/' + r.route)}" data-date="${r.date}">${frAv(r.f)}<span><strong>${esc(r.f.nick)}${mine.has(rKey(r)) ? '<i class="tbadge">나도 가요</i>' : ''}</strong><small>${sub}</small></span></button><button class="frx" data-room="p|${r.f.id}" aria-label="${esc(r.f.nick)}에게 메시지">${MSG_SVG}</button></div>`; }).join('')
+    || `<p class="cap" style="padding:16px 0">${friends.length ? '친구들이 앞으로 2주 안에 올린 일정이 없어요' : '친구를 초대하면 언제 어디 가는지 여기 모여요'}</p>`;
   const ppl = [...new Set(dms.map(x => x.sender === user.id ? x.recipient : x.sender))].filter(u => !chatBlocks?.has(u));
-  for (const u of ppl) { const th = dms.filter(x => x.sender === u || x.recipient === u), l = th.at(-1), w = who(u), un = pUnread(u);
-    rows.push({at: l.created_at, html: `<button class="dmr${un ? ' un' : ''}" data-room="p|${u}">${w.av}<span class="dmi"><strong>${esc(w.nick)}${w.f ? '<i class="tbadge">친구</i>' : ''}</strong><small>${l.sender === user.id ? '나: ' : ''}${esc(l.body)}</small></span><span class="dme"><time>${ago(l.created_at)}</time>${un ? `<b>${un}</b>` : ''}</span></button>`}); }
-  rows.sort((a, b) => a.at < b.at ? 1 : a.at > b.at ? -1 : 0);
-  $('talkList').innerHTML = rows.map(x => x.html).join('') || `<p class="empty">아직 대화가 없어요<br>일정을 올리면 그 길 채팅방이 여기 생겨요</p>`;
+  $('talkList').innerHTML = ppl.map(u => { const l = dms.filter(x => x.sender === u || x.recipient === u).at(-1); return [l.created_at, u, l]; }).sort((a, b) => a[0] < b[0] ? 1 : -1).map(([, u, l]) => {
+    const w = who(u), un = pUnread(u);
+    return `<button class="dmr${un ? ' un' : ''}" data-room="p|${u}">${w.av}<span class="dmi"><strong>${esc(w.nick)}${w.f ? '<i class="tbadge">친구</i>' : ''}</strong><small>${esc(l.body)}</small></span><span class="dme"><time>${ago(l.created_at)}</time>${un ? `<b>${un}</b>` : ''}</span></button>`; }).join('')
+    || `<p class="cap" style="padding:16px 0">친구에게 메시지를 보내거나, 길 채팅에서 사람을 눌러 1:1 로 대화해 보세요</p>`;
 }
-function openRoom(o) { if (needLogin()) return;
-  if (o.t === 'r') { const [m, ...rest] = o.k.split('/'), d = rest.pop(), name = rest.join('/'), r = routeOf(m, name); if (!r) return;
-    const [y, mo, dd] = d.split('-').map(Number); goDate(new Date(y, mo - 1, dd)); cur = r; }
-  room = o; if (location.hash === '#room') render(); else location.hash = 'room'; }
+function openRoom(o) { if (needLogin() || !o.u || o.u === user.id) return; room = o; if (location.hash === '#room') render(); else location.hash = 'room'; }
+// 대화방: 카톡처럼 날짜 줄 · 같은 사람이 같은 분에 보낸 글은 묶고 시각은 마지막에만 · 안 읽은 내 글에 '1' · 눌러서 복사 · 신고
 function drawRoom() {
-  $('rmP').hidden = room.t !== 'p'; $('rmBody').hidden = room.t !== 'r';
-  if (room.t === 'r') { const [, ...rest] = room.k.split('/'), d = rest.pop();
-    $('rmAv').innerHTML = `<span class="av tr" style="background-image:${artBg(byId(cur.m) || {id: cur.m})}"></span>`;
-    $('rmTitle').textContent = fullOf(cur.m, cur.name); $('rmSub').textContent = `${dayLab(d)} · 이 길에 오는 모두의 방`;
-    $('rmAct').innerHTML = `<button class="ca" data-r="${esc(cur.m + '/' + cur.name)}" data-date="${d}">길 정보</button>`;
-    if ($('chatBox').parentNode !== $('rmBody')) $('rmBody').append($('chatBox'));
-    chatShow(cur, dayLab(d)); $('cList').scrollTop = 1e6; return; }
   const u = room.u, w = who(u), me = user.id, th = dms.filter(x => x.sender === u || x.recipient === u), k = w.f ? '' : sharedKey(u, room.k);
   $('rmAv').innerHTML = w.av; $('rmTitle').textContent = w.nick;
   $('rmSub').textContent = w.f ? '친구' : k ? `${dayLab(k.split('/').pop())} 같은 길에 가는 팀` : '같이 가는 일정이 끝났어요';
   $('rmAct').innerHTML = `<button class="ca" data-cblk="${u}">차단</button>`;
-  $('rmList').innerHTML = th.map((x, i) => { const c = ctxOf(x), pc = i ? ctxOf(th[i - 1]) : null;
-    return (c && c !== pc ? `<p class="rmctx">${dayLab(x.climb_date)} · ${fullOf(x.mountain, x.route)}</p>` : '')
-      + bubble(x.body, x.sender === me, '', hm(x.created_at) + (x.sender === me && x.read_at ? ' · 읽음' : ''), x.sender === me ? '' : `<button class="ca" data-dmrep="${x.id}">신고</button>`, th[i - 1]?.sender === x.sender && c === pc); }).join('')
+  const same = (a, b) => a && b && a.sender === b.sender && kTime(a.created_at) === kTime(b.created_at) && iso(new Date(a.created_at)) === iso(new Date(b.created_at)) && ctxOf(a) === ctxOf(b);
+  let day = '', ctx = null;
+  $('rmList').innerHTML = th.map((x, i) => { const d = iso(new Date(x.created_at)), c = ctxOf(x), mine = x.sender === me; let h = '';
+    if (d !== day) { const t = new Date(x.created_at); h += `<p class="rmday">${t.getFullYear()}년 ${t.getMonth() + 1}월 ${t.getDate()}일 ${WD[t.getDay()]}요일</p>`; day = d; }
+    if (c && c !== ctx) h += `<p class="rmctx">${dayLab(x.climb_date)} · ${fullOf(x.mountain, x.route)}</p>`; ctx = c;
+    const cont = !h && same(th[i - 1], x), end = !same(x, th[i + 1]);
+    return h + bubble(x.body, mine, `<b>${esc(w.nick)}</b>`, (mine && !x.read_at ? '<b class="u1">1</b>' : '') + (end ? kTime(x.created_at) : ''),
+      `<button class="ca" data-copy>복사</button>${mine ? '' : `<button class="ca" data-dmrep="${x.id}">신고</button>`}`, cont, mine ? '' : w.cav); }).join('')
     || `<p class="empty">${w.f ? '친구에게 먼저 인사해 보세요' : '출발 시각, 하강 길, 장비처럼<br>궁금한 걸 물어보세요'}</p>`;
   const can = !!(w.f || k); $('rmIn').disabled = $('rmForm').querySelector('button').disabled = !can;
-  $('rmIn').placeholder = can ? `${w.nick}에게 보내기` : '친구이거나 같은 날 같은 길에 갈 때만 보낼 수 있어요';
+  $('rmIn').placeholder = can ? '메시지 입력' : '친구이거나 같은 날 같은 길에 갈 때만 보낼 수 있어요';
   $('rmList').scrollTop = 1e6; dmRead(u).then(() => $('tabTalk').classList.toggle('dot', talkUnread() > 0));
 }
 $('rmForm').addEventListener('submit', async e => {
-  e.preventDefault(); const i = $('rmIn'), body = i.value.trim(); if (!body || room?.t !== 'p' || !await rulesOk()) return;
+  e.preventDefault(); const i = $('rmIn'), body = i.value.trim(); if (!body || !room || !await rulesOk()) return;
   const u = room.u, k = friends.some(f => f.id === u) ? '' : sharedKey(u, room.k); let ctx = {};
   if (k) { const [m, ...rest] = k.split('/'), d = rest.pop(); ctx = {mountain: m, route: rest.join('/'), climb_date: d}; }
   i.value = '';
@@ -2976,10 +3037,6 @@ async function chatShow(r, day) {
     .subscribe();
 }
 function chatDraw(toEnd) {
-  talkSeen[chatKey] = new Date().toISOString(); save('talkSeen', talkSeen);   // 이 방은 여기까지 읽었다 (채팅 탭의 새 글 수)
-  { const [m, ...rest] = chatKey.split('/'), climb_date = rest.pop(), route = rest.join('/');   // 채팅 탭 목록의 마지막 글도 맞춘다
-    for (const x of chatMsgs) if (!talkMsgs.some(y => y.id === x.id)) talkMsgs.push({...x, mountain: m, route, climb_date});
-    talkMsgs.sort((a, b) => a.created_at < b.created_at ? 1 : -1); }
   const [m, ...rest] = chatKey.split('/'), date = rest.pop(), route = rest.join('/');
   const going = new Set([...regs, ...dayRegs].filter(x => x.date === date && x.m === m && x.route === route && x.uid).map(x => x.uid));   // 그날 이 길에 등록한 사람
   const list = chatMsgs.filter(x => !chatBlocks?.has(x.user_id)), el = $('cList'), end = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
@@ -2987,7 +3044,7 @@ function chatDraw(toEnd) {
   el.innerHTML = list.map((x, i) => { const me = !!user && x.user_id === user.id, p = list[i - 1];
     const cont = p && p.user_id === x.user_id && p.nick === x.nick && new Date(x.created_at) - new Date(p.created_at) < 5 * 60e3;   // 5분 안에 이어 쓴 글은 이름을 다시 안 쓴다
     return bubble(x.body, me, `<b>${esc(x.nick || '회원')}</b>${going.has(x.user_id) ? '<i>오는 팀</i>' : ''}`, hm(x.created_at),
-      me || reps ? `<button class="ca" data-cdel="${x.id}">지우기</button>` : user ? `<button class="ca" data-crep="${x.id}">신고</button><button class="ca" data-cblk="${x.user_id}">차단</button>` : '', cont, avatarEl(x.avatar, x.nick, 'cav', phUrl(x.user_id, x.photo_v))); }).join('')
+      me || reps ? `<button class="ca" data-cdel="${x.id}">지우기</button>` : user ? `<button class="ca" data-room="p|${x.user_id}">1:1 대화</button><button class="ca" data-crep="${x.id}">신고</button><button class="ca" data-cblk="${x.user_id}">차단</button>` : '', cont, avatarEl(x.avatar, x.nick, 'cav', phUrl(x.user_id, x.photo_v))); }).join('')
     || `<p class="empty">아직 대화가 없어요<br>바위 상태나 붐비는 시간을 먼저 물어보세요</p>`;
   if (toEnd || end) el.scrollTop = el.scrollHeight;
 }
@@ -3305,8 +3362,9 @@ document.addEventListener('click', async e => {
   const hit = s => e.target.closest(s);
   let el;
   if (el = hit('.cm p')) return el.closest('.cm').classList.toggle('sel');   // 말풍선을 누르면 신고 · 차단 · 지우기가 열린다
-  if (el = hit('[data-dmth]')) return openRoom({t: 'p', u: el.dataset.dmth, k: el.dataset.dmkey});
-  if (el = hit('[data-room]')) { const [t, ...v] = el.dataset.room.split('|'); return openRoom(t === 'p' ? {t, u: v[0]} : {t, k: v[0]}); }
+  if (el = hit('[data-dmth]')) return openRoom({u: el.dataset.dmth, k: el.dataset.dmkey});
+  if (el = hit('[data-room]')) return openRoom({u: el.dataset.room.split('|')[1]});
+  if (el = hit('[data-copy]')) { const m = el.closest('.cm'); m.classList.remove('sel'); return navigator.clipboard.writeText(m.querySelector('p').textContent).then(() => toast('복사했어요'), () => toast('복사하지 못했어요')); }
   if (hit('#talkLogin')) return needLogin();
   if (el = hit('[data-dmk]')) return dmToggle(el.dataset.dmk);
   if (el = hit('[data-dmrep]')) { if (!confirm('이 쪽지를 신고할까요?\n운영자가 내용을 확인해요')) return;
@@ -3376,7 +3434,7 @@ document.addEventListener('click', async e => {
     toast(yes ? '승인했어요. 지도 핀이 옮겨 갔어요' : '제보를 지웠어요'); return render(); }
   if (hit('#frInvite,.tfinv')) return frInvite();
   if (el = hit('[data-frdel]')) return frDel(el.dataset.frdel);
-  if (el = hit('[data-talk]')) return openRoom({t: 'p', u: el.dataset.talk});
+  if (el = hit('[data-talk]')) return openRoom({u: el.dataset.talk});
   if (el = hit('[data-crewed]')) return crewOpen(el.dataset.crewed === 'new' ? 'new' : +el.dataset.crewed);
   if (el = hit('[data-crewdel]')) { crews.splice(+el.dataset.crewdel, 1); save('crews', crews); toast('저장된 팀을 지웠어요'); return render(); }
   if (el = hit('[data-opt]')) { const k = $('sheet').dataset.key; setF(k, el.dataset.opt);
