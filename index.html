@@ -348,8 +348,25 @@ button.route:active,a.route:active{filter:brightness(.95)}
 .dmh .ca{flex:none;padding:6px 10px;border-radius:99px;background:var(--bg);font-size:.75rem;font-weight:700;color:var(--sub)}
 .dmt .cl{display:flex;flex-direction:column;gap:10px;margin-top:12px;max-height:340px;overflow-y:auto;overscroll-behavior:contain}
 .dmt .empty{padding:14px 0;font-size:.85rem}
-#tabGo.dot{position:relative}
-#tabGo.dot::after{content:"";position:absolute;top:6px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--full)}
+/* 채팅 탭 */
+#talkList{padding-top:4px;padding-bottom:4px}
+.tfr{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:none}
+.tfr button{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:56px}
+.tfr .cini{width:48px;height:48px}
+.tfr .cini:not([style]){background:#FFD27A}
+.tfr small{font-size:.72rem;font-weight:700;color:var(--sub);max-width:56px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tfr .tfadd{background:var(--dim)!important;color:var(--brand);font-size:1.4rem}
+.av.tr{background:center/cover;border-radius:14px}
+i.tbadge{display:inline;font-style:normal;font-size:.7rem;font-weight:800;color:var(--brand);margin-left:6px;padding:0;overflow:visible}
+.rmh{gap:10px}
+.rmh .back{font-size:1.6rem;padding:0 6px 0 0;background:none;box-shadow:none}
+.rmh .ca{flex:none;padding:6px 10px;border-radius:99px;background:var(--bg);font-size:.75rem;font-weight:700;color:var(--sub)}
+#vRoom .chat .cl{max-height:none;height:calc(100dvh - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#vRoom #cHead{display:none}
+#vRoom #dChat{margin-top:0}
+.rmctx{align-self:center;font-size:.72rem;font-weight:700;color:var(--sub);background:var(--bg);padding:4px 10px;border-radius:99px;margin:6px 0 2px}
+#tabTalk.dot{position:relative}
+#tabTalk.dot::after{content:"";position:absolute;top:6px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--full)}
 /* 길 · 날짜 채팅 — 말풍선은 메신저처럼: 내 글은 오른쪽 주황, 남의 글은 왼쪽. 이어 쓴 글은 이름을 한 번만. 누르면 신고 · 차단이 열린다 */
 .chat{padding:14px 16px 16px}
 .chat .cl{max-height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
@@ -1188,7 +1205,7 @@ dialog .close{width:100%;height:56px;border-radius:18px;background:var(--bg);fon
 /* 하단 탭: 떠 있는 모양 */
 nav{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:0 14px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
 nav .in{pointer-events:auto;max-width:452px;margin:0 auto;background:var(--nav);backdrop-filter:blur(16px);border-radius:18px;
-  box-shadow:0 8px 28px rgba(10,20,15,.14),0 0 0 1px var(--line);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px}
+  box-shadow:0 8px 28px rgba(10,20,15,.14),0 0 0 1px var(--line);display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px}
 nav button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;justify-content:center;border-radius:18px;font-size:.83rem;font-weight:700;color:var(--sub);transition:background .15s}
 nav button[aria-current]{color:var(--ink);background:var(--dim)}
 #tabFindT{white-space:nowrap}#tabFindT.long{font-size:min(.75rem,12px);letter-spacing:-.03em;line-height:1.66}   /* '인공암벽 찾기'도 한 줄에 */
@@ -1241,7 +1258,7 @@ nav.off{transform:translateY(130%);opacity:0}
 html.auth .app,html.auth nav{opacity:0}
 nav.off .in{pointer-events:none}
 nav .in{position:relative}
-nav .in::before{content:"";position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 24px) / 4);border-radius:18px;background:var(--dim);
+nav .in::before{content:"";position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 28px) / 5);border-radius:18px;background:var(--dim);
   transform:translateX(calc(var(--i, 0) * (100% + 4px)));transition:transform .34s cubic-bezier(.2,.8,.2,1)}
 nav button{position:relative}
 nav button[aria-current]{background:none}
@@ -1349,6 +1366,21 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
     </div>
 
 
+  </main>
+
+  <!-- 채팅: 길 채팅방과 1:1 대화를 한 목록에 -->
+  <main id="vTalk" hidden>
+    <header class="stick"><h1 class="pg">채팅</h1></header>
+    <div class="tfr" id="talkFr" hidden></div>
+    <section class="card set" id="talkList"></section>
+  </main>
+
+  <!-- 채팅방 하나: 길 채팅방이면 길 화면의 채팅 칸(chatBox)을 옮겨 와서 쓰고, 1:1 이면 아래 칸을 쓴다 -->
+  <main id="vRoom" hidden>
+    <header class="sub stick rmh"><button class="back" onclick="goBack()" aria-label="뒤로">‹</button><span id="rmAv"></span><span class="dmi"><strong id="rmTitle"></strong><small id="rmSub"></small></span><span id="rmAct"></span></header>
+    <div id="rmBody"></div>
+    <section class="card chat" id="rmP"><div class="cl" id="rmList" aria-live="polite"></div>
+      <form id="rmForm" class="dmf" autocomplete="off"><input id="rmIn" maxlength="300" enterkeyhint="send" aria-label="1:1 대화 글"><button>보내기</button></form></section>
   </main>
 
   <!-- 내 정보 -->
@@ -1497,11 +1529,13 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
     <div class="sec"><h2 id="dTitle"></h2><span class="cap" id="dCap"></span></div>
     <section class="card routes" id="dTeams"></section>
 
+    <div id="chatBox">
     <div class="sec" id="cHead" hidden><h2 id="cTitle"></h2><span class="cap" id="cCap"></span></div>
     <section class="card chat" id="dChat" hidden>
       <div class="cl" id="cList" aria-live="polite"></div>
       <form id="cForm" autocomplete="off"><input id="cIn" maxlength="300" enterkeyhint="send" aria-label="채팅 글"><button>보내기</button></form>
     </section>
+    </div>
 
     <div class="sec"><h2>자세히 보기</h2></div>
     <div class="acc" id="dMore"></div>
@@ -1559,6 +1593,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
   <button id="tabHome" onclick="location.hash=''"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5z"/></svg>홈</button>
   <button id="tabFind" onclick="location.hash='find'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span id="tabFindT">산 찾기</span></button>
   <button id="tabGo" onclick="location.hash='go'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>내 일정</button>
+  <button id="tabTalk" onclick="location.hash='talk'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>채팅</button>
   <button id="tabMe" onclick="location.hash='me'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>내 정보</button>
 </div></nav>
 <dialog id="ntcDlg" aria-labelledby="ntcH" tabindex="-1">
@@ -2279,14 +2314,16 @@ function render() {
   const view = location.hash.slice(1) || 'home';
   if ((view === 'reg' || view === 'detail') && !cur) return location.replace('#go');   // 루트 없이 상세·등록 화면에 들어온 경우
   if (view === 'mt') return location.replace('#find');                                  // 예전 주소로 들어온 경우
-  for (const [id, v] of [['vHome', 'home'], ['vFind', 'find'], ['vGo', 'go'], ['vDetail', 'detail'], ['vReg', 'reg'], ['vMe', 'me']]) $(id).hidden = view !== v;
+  for (const [id, v] of [['vHome', 'home'], ['vFind', 'find'], ['vGo', 'go'], ['vDetail', 'detail'], ['vReg', 'reg'], ['vMe', 'me'], ['vTalk', 'talk'], ['vRoom', 'room']]) $(id).hidden = view !== v;
   if ((view === 'reg' || view === 'detail') && !inMode(byId(cur.m))) setMode(byId(cur.m).art ? 'a' : 'n');   // 내 일정에서 인공 암장을 열면 그쪽으로 맞춘다
   document.querySelectorAll('.mtab').forEach(el => el.hidden = !window.GYMS?.length);
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
   $('fPg').textContent = $('tabFindT').textContent = artOn() ? '인공암벽 찾기' : '산 찾기'; $('tabFindT').className = artOn() ? 'long' : ''; $('mlistH').textContent = artOn() ? '인공 암장' : '산'; $('fq').placeholder = artOn() ? '암장 이름이나 지역' : '산 · 길 이름이나 지역';
-  $('nav').classList.toggle('off', view === 'reg' || view === 'detail');
-  if (view !== 'detail') chatClose();
-  $('tabGo').classList.toggle('dot', dms.some(x => x.recipient === user?.id && !x.read_at && !chatBlocks?.has(x.sender)));
+  $('nav').classList.toggle('off', view === 'reg' || view === 'detail' || view === 'room');
+  if (view !== 'detail' && !(view === 'room' && room?.t === 'r')) chatClose();
+  if (view === 'talk') drawTalk();
+  if (view === 'room') { if (!room || !user) return location.replace('#talk'); return drawRoom(); }
+  $('tabTalk').classList.toggle('dot', talkUnread() > 0);
   { const r = view === 'home' && [...mineAll()].sort((a, b) => a.date < b.date ? -1 : 1)[0], el = $('nextChip'); el.hidden = !r;   // 홈 아래 '다음 일정' 칩
     if (r) { const [, mo, dd] = r.date.split('-').map(Number), dt = new Date(+r.date.slice(0, 4), mo - 1, dd), name = fullOf(r.m, r.route);
       const today = r.date === iso(today0), go = `data-r="${r.m}/${r.route}" data-date="${r.date}"`;
@@ -2296,9 +2333,9 @@ function render() {
         const line = [r.start != null && clock(r.start) + ' 시작', `오늘 ${t}팀`, r.confirmed === false && '미정'].filter(Boolean).join(' · ');
         el.innerHTML = `<button class="nxm" ${go} aria-label="오늘 일정 ${name}, ${line}. 눌러서 가는 팀 보기"><small>오늘</small><span><b>${name}</b><em>${line}</em></span></button>`
           + (r.confirmed === false ? `<button class="nxok" data-confirm="${r.id}">확정하기</button>` : ''); } } }
-  const tabI = {home: 0, find: 1, go: 2, me: 3}[view];
+  const tabI = {home: 0, find: 1, go: 2, talk: 3, me: 4}[view];
   if (tabI != null) $('nav').style.setProperty('--i', tabI);
-  $('tabMe').toggleAttribute('aria-current', view === 'me');
+  $('tabMe').toggleAttribute('aria-current', view === 'me'); $('tabTalk').toggleAttribute('aria-current', view === 'talk');
   $('tabHome').toggleAttribute('aria-current', view === 'home'); $('tabFind').toggleAttribute('aria-current', view === 'find'); $('tabGo').toggleAttribute('aria-current', view === 'go');
   const dark = document.documentElement.classList.contains('dark');
   const hc = document.documentElement.classList, fsz = hc.contains('big') ? 'l' : hc.contains('small') ? 's' : 'm';
@@ -2353,7 +2390,7 @@ function render() {
       || `<p class="empty">${dkey(sel) < iso(today0) ? '지난 날의 다른 팀은 보여 주지 않아요' : gotDay(dkey(sel)) ? '아직 등록한 팀이 없어요' : noTeam()}</p>`;
     $('dTeams').insertAdjacentHTML('beforeend', `<button class="tmore shr" id="dShare">${SHARE_SVG}이 날 현황 공유하기</button>`);
     $('dRpt').lastElementChild.textContent = r.gym ? '사고나 시설 문제를 봤다면 알려 주세요' : '낙석이나 사고를 봤다면 알려 주세요';
-    renderMore(r); chatShow(r, day);
+    renderMore(r); if ($('chatBox').parentNode !== $('vDetail')) $('dTeams').after($('chatBox')); chatShow(r, day);
     $('dGo').textContent = `${day} 일정 등록하기`;
     return;
   }
@@ -2692,7 +2729,7 @@ async function load() {
   dayRegs = dr;
   if (DEMO) dayRegs.push(...days.flatMap(demoFor), ...demoMine().filter(r => days.includes(r.date)));
   // 관리자면 승인 안 된 위치 제보를 받아 둔다 (내 정보에서 승인 · 삭제). 관리자가 아니면 admins 에서 아무것도 안 온다.
-  await dmLoad();
+  await dmLoad(); await talkLoad();
   if (user && !LOGLOCAL) { const {data, error} = await sb.from('climb_logs').select('reg_id,memo'); if (old()) return;
     logOff = !!error; logs = new Map((data || []).map(x => [x.reg_id, x.memo])); }
   if (user && !profOff) { const {data, error} = await sb.from('profiles').select('nick,avatar,photo_v').maybeSingle();   // 표가 없을 때만 프로필 칸을 숨긴다. 잠깐의 오류로는 숨기지 않는다
@@ -2728,7 +2765,7 @@ function drawFr() {
   const rs = frRegs();
   $('meFrCap').textContent = friends.length ? `${friends.length}명` : '';
   $('meFr').innerHTML = friends.map(f => { const n = rs.find(r => r.uid === f.id);
-    return `<div class="crw">${frAv(f)}<span><strong>${esc(f.nick)}</strong><small>${n ? `${frDay(n.date)} · ${fullOf(n.m, n.route)}` : '2주 안에 올린 일정이 없어요'}</small></span><button class="frx" data-frdel="${f.id}" aria-label="${esc(f.nick)} 친구 끊기">⋯</button></div>`; }).join('')
+    return `<div class="crw" data-talk="${f.id}">${frAv(f)}<span><strong>${esc(f.nick)}</strong><small>${n ? `${frDay(n.date)} · ${fullOf(n.m, n.route)}` : '2주 안에 올린 일정이 없어요'}</small></span><button class="frx" data-frdel="${f.id}" aria-label="${esc(f.nick)} 친구 끊기">⋯</button></div>`; }).join('')
     + `<button class="crwadd" id="frInvite"><b>+</b>친구 초대 링크 보내기</button>`
     + (friends.length ? '' : '<p class="cap" style="padding:0 0 16px">링크를 받은 사람이 「친구 되기」를 누르면 서로 가는 날이 보여요</p>');
 }
@@ -2755,7 +2792,7 @@ async function frResume() { const c = localStorage.getItem('frWant'); if (!c || 
   if (r.error) return toast({blocked: '이 사람과는 친구가 될 수 없어요', full: '친구는 300명까지예요', nocode: '바뀌었거나 없는 초대 링크예요'}[r.error.message] || '친구가 되지 못했어요. 잠시 뒤 다시 해 주세요');
   toast(`${p.nick}님과 친구가 됐어요`); load(); }
 // ── 팀에게 쪽지 ── 같은 날 같은 길에 둘 다 등록한 사람끼리만 (supabase/migrate-dm.sql). 내 일정 카드 아래에 펼친다.
-let dms = [], dmOpen = new Set(), dmTh = new Map(), dmSub = null, dmOff = false;   // dmTh: 일정 → 지금 열어 둔 1:1 대화 상대
+let dms = [], dmOpen = new Set(), dmSub = null, dmOff = false;   // 1:1 대화는 채팅 탭의 방(room)에서 연다
 const hm = s => { const d = new Date(s); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
 // 말풍선 하나. name = 이름 줄(없으면 ''), cont = 같은 사람이 이어 쓴 글, acts = 눌렀을 때 열리는 버튼들
 const bubble = (body, mine, name, meta, acts, cont, av = '') => `<div class="cm${mine ? ' me' : ''}${cont ? ' cont' : ''}${av && !mine ? ' ha' : ''}">${av && !mine && !cont ? av : ''}${name && !cont && !mine ? `<small>${name}</small>` : ''}<div class="cb"><p>${esc(body)}</p><time>${meta}</time></div>${acts ? `<span class="cx">${acts}</span>` : ''}</div>`;
@@ -2781,17 +2818,17 @@ async function loadBlocks() { if (!user || chatBlocks) return;
 async function dmLoad() {
   if (!user || dmOff) { dms = []; return; }
   await loadBlocks();
-  const {data, error} = await withAv(a => sb.from('direct_messages').select(DMC(a)).gte('climb_date', iso(new Date(today0.getTime() - 864e5))).order('created_at').limit(1000));
+  const {data, error} = await withAv(a => sb.from('direct_messages').select(DMC(a)).or(`climb_date.gte.${iso(new Date(today0.getTime() - 864e5))},climb_date.is.null`).order('created_at').limit(1000));
   if (error) { dmOff = true; dms = []; return; }   // 서버에 표가 아직 없으면 쪽지 칸을 안 보인다
   dms = data;
   if (!dmSub) dmSub = sb.channel('dm-' + user.id).on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'direct_messages'}, ({new: x}) => {
     if (dms.some(y => y.id === x.id)) return; dms.push(x);
-    const k = x.mountain + '/' + x.route + '/' + x.climb_date; if (x.recipient === user?.id && dmOpen.has(k) && dmTh.get(k) === x.sender) dmRead(k, x.sender);
+    if (x.recipient === user?.id && room?.t === 'p' && room.u === x.sender && location.hash === '#room') dmRead(x.sender);
     dmRedraw(); }).subscribe();
 }
 // 다시 그릴 때 쓰던 글자 · 커서를 지킨다
 function dmRedraw() {
-  if ((location.hash.slice(1) || 'home') !== 'go') return render();
+  if ((location.hash.slice(1) || 'home') !== 'go') { render(); if (location.hash === '#room') $('rmList').scrollTop = 1e6; return; }
   const keep = [...document.querySelectorAll('.dmf input')].map(i => [i.closest('form').dataset.dmto + '|' + i.closest('form').dataset.dmkey, i.value, i === document.activeElement]);
   render();
   for (const [k, v, f] of keep) { const [to, key] = k.split('|'), i = document.querySelector(`.dmf[data-dmto="${to}"][data-dmkey="${CSS.escape(key)}"] input`); if (i) { i.value = v; if (f) i.focus(); } }
@@ -2813,8 +2850,8 @@ function dmToggle(k) {
   p.closest('.myreg').querySelector('.dmb').setAttribute('aria-expanded', false);
   p.animate([{height: p.offsetHeight + 'px', opacity: 1}, shut], {duration: 220, easing: ease, fill: 'forwards'}).onfinish = () => { dmAnim = false; dmOpen.delete(k); dmRedraw(); };
 }
-async function dmRead(key, from) {
-  const ids = dms.filter(x => x.recipient === user?.id && x.sender === from && !x.read_at && x.mountain + '/' + x.route + '/' + x.climb_date === key).map(x => x.id);
+async function dmRead(from) {
+  const ids = dms.filter(x => x.recipient === user?.id && x.sender === from && !x.read_at).map(x => x.id);
   if (!ids.length) return;
   const now = new Date().toISOString(); dms.forEach(x => ids.includes(x.id) && (x.read_at = now));
   await sb.from('direct_messages').update({read_at: now}).in('id', ids);
@@ -2833,29 +2870,84 @@ function dmCard(r) {
     const lm = msgs.filter(x => x.sender === u).at(-1), an = lm?.sender_avatar || 0;
     return {t, raw, label: raw ? esc(raw) : '이름 없는 팀', avh: avatarEl(an, raw || '팀', 'av', phUrl(u, lm?.sender_photo_v)),
       sub: t ? [t.start != null && clock(t.start) + ' 출발', t.people + '명', lv(t.level)].filter(Boolean).join(' · ') : '일정을 취소한 팀'}; };
-  const thread = u => msgs.filter(x => x.sender === u || x.recipient === u), sel = dmTh.get(key);
-  if (sel && who.includes(sel)) {   // 한 팀과의 1:1 대화
-    const {t, label, avh, sub} = info(sel), th = thread(sel);
-    return [head, `<div class="dmp"><div class="dmt"><div class="dmh"><button class="dmback" data-dmth="" data-dmkey="${esc(key)}" aria-label="목록으로">‹</button>${avh}<span class="dmi"><strong>${label}</strong><small>${sub}</small></span><button class="ca" data-cblk="${sel}">차단</button></div>
-      <div class="cl">${th.map((x, i) => bubble(x.body, x.sender === me, '', hm(x.created_at) + (x.sender === me && x.read_at ? ' · 읽음' : ''), x.sender === me ? '' : `<button class="ca" data-dmrep="${x.id}">신고</button>`, th[i - 1]?.sender === x.sender)).join('')
-        || `<p class="empty">출발 시각, 하강 길, 장비처럼<br>궁금한 걸 물어보세요</p>`}</div>
-      ${t ? `<form class="dmf" data-dmto="${sel}" data-dmkey="${esc(key)}" autocomplete="off"><input maxlength="300" enterkeyhint="send" placeholder="${th.length ? '답장 보내기' : label + '에게 쪽지 보내기'}" aria-label="${label}에게 쪽지"><button>보내기</button></form>` : '<p class="dmn">이 팀이 일정을 취소해서 더 보낼 수 없어요</p>'}</div></div>`];
-  }
+  const thread = u => msgs.filter(x => x.sender === u || x.recipient === u);
   const last = u => thread(u).at(-1);   // 목록: 최근에 주고받은 팀이 위로
   return [head, `<div class="dmp"><p class="dmn">같은 날 오는 팀이에요. 쪽지는 받는 팀만 볼 수 있어요</p>` + who.sort((a, b) => (last(b)?.created_at || '') < (last(a)?.created_at || '') ? -1 : 1).map(u => {
     const {label, avh, sub} = info(u), l = last(u), un = msgs.filter(x => x.sender === u && x.recipient === me && !x.read_at).length;
     return `<button class="dmr${un ? ' un' : ''}" data-dmth="${u}" data-dmkey="${esc(key)}">${avh}<span class="dmi"><strong>${label}</strong><small>${l ? esc(l.body) : sub}</small></span><span class="dme">${l ? `<time>${hm(l.created_at)}</time>` : ''}${un ? `<b>${un}</b>` : ''}</span></button>`; }).join('') + '</div>'];
 }
-document.addEventListener('submit', async e => {
-  const f = e.target.closest('.dmf'); if (!f) return; e.preventDefault();
-  const i = f.querySelector('input'), body = i.value.trim(); if (!body || !await rulesOk()) return;
-  const [m, ...rest] = f.dataset.dmkey.split('/'), date = rest.pop(), route = rest.join('/');
+// ── 채팅 탭 ── 카카오톡처럼 방 목록 하나에 모은다 (supabase/migrate-talk.sql).
+// 방 종류: 'r' = 내가 가는 날의 길 채팅방(산/길/날짜, 모두가 쓰는 방), 'p' = 한 사람과의 1:1 대화(친구 또는 같은 날 같은 길에 가는 팀).
+// 1:1 대화는 사람마다 하나로 모은다. 친구에게는 길 · 날짜 없이, 친구가 아니면 같이 가는 일정에 붙여서 보낸다.
+// 길 채팅방의 새 글 수는 이 휴대폰에서 마지막으로 연 시각(talkSeen) 뒤에 남이 쓴 글로 센다.
+let room = null, talkMsgs = [], talkSeen = JSON.parse(localStorage.getItem('talkSeen') || '{}');
+const rKey = r => r.m + '/' + r.route + '/' + r.date, ctxOf = x => x.climb_date ? x.mountain + '/' + x.route + '/' + x.climb_date : '';
+const talkRegs = () => { const y = iso(new Date(today0.getTime() - 864e5)); return [...new Map([...mineAll(), ...pastAll()].filter(r => r.date >= y).map(r => [rKey(r), r])).values()]; };
+const rUnread = k => talkMsgs.filter(x => x.mountain + '/' + x.route + '/' + x.climb_date === k && x.user_id !== user?.id && !chatBlocks?.has(x.user_id) && x.created_at > (talkSeen[k] || '')).length;
+const pUnread = u => dms.filter(x => x.sender === u && x.recipient === user?.id && !x.read_at).length;
+const talkUnread = () => !user ? 0 : dms.filter(x => x.recipient === user.id && !x.read_at && !chatBlocks?.has(x.sender)).length + talkRegs().reduce((t, r) => t + rUnread(rKey(r)), 0);
+async function talkLoad() {
+  const days = [...new Set(talkRegs().map(r => r.date))];
+  if (!user || !days.length || chatOff) { talkMsgs = []; return; }
+  const {data} = await sb.from('chat_messages').select('id,created_at,mountain,route,climb_date,nick,body,user_id').in('climb_date', days).order('created_at', {ascending: false}).limit(500);
+  talkMsgs = data || [];
+}
+// 1:1 상대 이름 · 그림: 친구 이름 > 그 사람이 보낸 쪽지의 이름 > 그날 팀 이름
+function who(u) { const f = friends.find(x => x.id === u), lm = dms.findLast(x => x.sender === u), t = dayRegs.find(x => x.uid === u);
+  const nick = f?.nick || lm?.sender_nick || t?.name || '회원';
+  return {nick, f, av: f ? frAv(f) : avatarEl(lm?.sender_avatar || 0, nick, 'av', phUrl(u, lm?.sender_photo_v))}; }
+// 친구가 아니면 같은 날 같은 길에 둘 다 등록한 일정에 붙여 보낸다. 없으면 보낼 수 없다.
+const sharedKey = (u, pref) => { const ks = talkRegs().filter(r => dayRegs.some(x => x.uid === u && x.date === r.date && x.m === r.m && x.route === r.route)).map(rKey);
+  return ks.includes(pref) ? pref : ks[0] || ''; };
+const dayLab = d => { const [, mo, dd] = d.split('-').map(Number); return `${mo}월 ${dd}일 ${WD[new Date(d + 'T00:00').getDay()]}`; };
+const ago = s => { const d = new Date(s); return iso(d) === iso(new Date()) ? hm(s) : `${d.getMonth() + 1}/${d.getDate()}`; };
+function drawTalk() {
+  if (!user) { $('talkList').innerHTML = `<p class="empty">로그인하면 친구, 같은 날 가는 팀과<br>대화할 수 있어요</p><button class="crwadd" id="talkLogin">카카오로 로그인</button>`; $('talkFr').hidden = true; return; }
+  $('talkFr').hidden = frOff;
+  $('talkFr').innerHTML = friends.map(f => `<button data-room="p|${f.id}">${frAv(f)}<small>${esc(f.nick)}</small></button>`).join('') + `<button class="tfinv" aria-label="친구 초대"><span class="cini tfadd">+</span><small>초대</small></button>`;
+  const rows = [];
+  for (const r of talkRegs()) { const k = rKey(r), l = talkMsgs.find(x => x.mountain + '/' + x.route + '/' + x.climb_date === k && !chatBlocks?.has(x.user_id)), un = rUnread(k);
+    rows.push({at: l?.created_at || '', html: `<button class="dmr${un ? ' un' : ''}" data-room="r|${esc(k)}"><span class="av tr" style="background-image:${artBg(byId(r.m) || {id: r.m})}"></span><span class="dmi"><strong>${fullOf(r.m, r.route)}</strong><small>${l ? `${esc(l.nick || '회원')}: ${esc(l.body)}` : '이 길에 오는 모두의 방'}</small></span><span class="dme">${l ? `<time>${ago(l.created_at)}</time>` : `<time>${dayLab(r.date)}</time>`}${un ? `<b>${un}</b>` : ''}</span></button>`}); }
+  const ppl = [...new Set(dms.map(x => x.sender === user.id ? x.recipient : x.sender))].filter(u => !chatBlocks?.has(u));
+  for (const u of ppl) { const th = dms.filter(x => x.sender === u || x.recipient === u), l = th.at(-1), w = who(u), un = pUnread(u);
+    rows.push({at: l.created_at, html: `<button class="dmr${un ? ' un' : ''}" data-room="p|${u}">${w.av}<span class="dmi"><strong>${esc(w.nick)}${w.f ? '<i class="tbadge">친구</i>' : ''}</strong><small>${l.sender === user.id ? '나: ' : ''}${esc(l.body)}</small></span><span class="dme"><time>${ago(l.created_at)}</time>${un ? `<b>${un}</b>` : ''}</span></button>`}); }
+  rows.sort((a, b) => a.at < b.at ? 1 : a.at > b.at ? -1 : 0);
+  $('talkList').innerHTML = rows.map(x => x.html).join('') || `<p class="empty">아직 대화가 없어요<br>일정을 올리면 그 길 채팅방이 여기 생겨요</p>`;
+}
+function openRoom(o) { if (needLogin()) return;
+  if (o.t === 'r') { const [m, ...rest] = o.k.split('/'), d = rest.pop(), name = rest.join('/'), r = routeOf(m, name); if (!r) return;
+    const [y, mo, dd] = d.split('-').map(Number); goDate(new Date(y, mo - 1, dd)); cur = r; }
+  room = o; if (location.hash === '#room') render(); else location.hash = 'room'; }
+function drawRoom() {
+  $('rmP').hidden = room.t !== 'p'; $('rmBody').hidden = room.t !== 'r';
+  if (room.t === 'r') { const [, ...rest] = room.k.split('/'), d = rest.pop();
+    $('rmAv').innerHTML = `<span class="av tr" style="background-image:${artBg(byId(cur.m) || {id: cur.m})}"></span>`;
+    $('rmTitle').textContent = fullOf(cur.m, cur.name); $('rmSub').textContent = `${dayLab(d)} · 이 길에 오는 모두의 방`;
+    $('rmAct').innerHTML = `<button class="ca" data-r="${esc(cur.m + '/' + cur.name)}" data-date="${d}">길 정보</button>`;
+    if ($('chatBox').parentNode !== $('rmBody')) $('rmBody').append($('chatBox'));
+    chatShow(cur, dayLab(d)); $('cList').scrollTop = 1e6; return; }
+  const u = room.u, w = who(u), me = user.id, th = dms.filter(x => x.sender === u || x.recipient === u), k = w.f ? '' : sharedKey(u, room.k);
+  $('rmAv').innerHTML = w.av; $('rmTitle').textContent = w.nick;
+  $('rmSub').textContent = w.f ? '친구' : k ? `${dayLab(k.split('/').pop())} 같은 길에 가는 팀` : '같이 가는 일정이 끝났어요';
+  $('rmAct').innerHTML = `<button class="ca" data-cblk="${u}">차단</button>`;
+  $('rmList').innerHTML = th.map((x, i) => { const c = ctxOf(x), pc = i ? ctxOf(th[i - 1]) : null;
+    return (c && c !== pc ? `<p class="rmctx">${dayLab(x.climb_date)} · ${fullOf(x.mountain, x.route)}</p>` : '')
+      + bubble(x.body, x.sender === me, '', hm(x.created_at) + (x.sender === me && x.read_at ? ' · 읽음' : ''), x.sender === me ? '' : `<button class="ca" data-dmrep="${x.id}">신고</button>`, th[i - 1]?.sender === x.sender && c === pc); }).join('')
+    || `<p class="empty">${w.f ? '친구에게 먼저 인사해 보세요' : '출발 시각, 하강 길, 장비처럼<br>궁금한 걸 물어보세요'}</p>`;
+  const can = !!(w.f || k); $('rmIn').disabled = $('rmForm').querySelector('button').disabled = !can;
+  $('rmIn').placeholder = can ? `${w.nick}에게 보내기` : '친구이거나 같은 날 같은 길에 갈 때만 보낼 수 있어요';
+  $('rmList').scrollTop = 1e6; dmRead(u).then(() => $('tabTalk').classList.toggle('dot', talkUnread() > 0));
+}
+$('rmForm').addEventListener('submit', async e => {
+  e.preventDefault(); const i = $('rmIn'), body = i.value.trim(); if (!body || room?.t !== 'p' || !await rulesOk()) return;
+  const u = room.u, k = friends.some(f => f.id === u) ? '' : sharedKey(u, room.k); let ctx = {};
+  if (k) { const [m, ...rest] = k.split('/'), d = rest.pop(); ctx = {mountain: m, route: rest.join('/'), climb_date: d}; }
   i.value = '';
-  const {data, error} = await sb.from('direct_messages').insert({recipient: f.dataset.dmto, mountain: m, route, climb_date: date, body}).select(DMC(avCols)).single();
-  if (error) { i.value = body; return toast(['P0001', 'JR403', 'JR400'].includes(error.code) ? '이 팀에게는 보낼 수 없어요'
-    : error.code === '23514' ? '링크는 빼고 보내 주세요' : error.code === 'JR429' ? '1분에 10개까지 보낼 수 있어요. 잠시 뒤 보내 주세요' : '보내지 못했어요. 잠시 뒤 다시 보내 주세요'); }
+  const {data, error} = await sb.from('direct_messages').insert({recipient: u, ...ctx, body}).select(DMC(avCols)).single();
+  if (error) { i.value = body; return toast(['P0001', 'JR403', 'JR400'].includes(error.code) ? '이 사람에게는 보낼 수 없어요'
+    : error.code === '23514' ? '링크는 빼고 보내 주세요' : error.code === 'JR429' ? '잠시 뒤 다시 보내 주세요. 1분에 10개, 한 사람에게 하루 20개까지예요' : '보내지 못했어요. 잠시 뒤 다시 보내 주세요'); }
   if (!dms.some(y => y.id === data.id)) dms.push(data);
-  dmRedraw();
+  drawRoom(); i.focus();
 });
 // ── 길 · 날짜 채팅 ── 방 = 산/길/날짜. 글은 누구나 읽고 로그인한 사람만 쓴다 (supabase/migrate-chat.sql).
 // 새 글은 실시간으로 받는다. 차단한 사람 글은 내 화면에서 뺀다. 신고 5명이면 서버가 숨긴다.
@@ -2884,6 +2976,10 @@ async function chatShow(r, day) {
     .subscribe();
 }
 function chatDraw(toEnd) {
+  talkSeen[chatKey] = new Date().toISOString(); save('talkSeen', talkSeen);   // 이 방은 여기까지 읽었다 (채팅 탭의 새 글 수)
+  { const [m, ...rest] = chatKey.split('/'), climb_date = rest.pop(), route = rest.join('/');   // 채팅 탭 목록의 마지막 글도 맞춘다
+    for (const x of chatMsgs) if (!talkMsgs.some(y => y.id === x.id)) talkMsgs.push({...x, mountain: m, route, climb_date});
+    talkMsgs.sort((a, b) => a.created_at < b.created_at ? 1 : -1); }
   const [m, ...rest] = chatKey.split('/'), date = rest.pop(), route = rest.join('/');
   const going = new Set([...regs, ...dayRegs].filter(x => x.date === date && x.m === m && x.route === route && x.uid).map(x => x.uid));   // 그날 이 길에 등록한 사람
   const list = chatMsgs.filter(x => !chatBlocks?.has(x.user_id)), el = $('cList'), end = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
@@ -3209,7 +3305,9 @@ document.addEventListener('click', async e => {
   const hit = s => e.target.closest(s);
   let el;
   if (el = hit('.cm p')) return el.closest('.cm').classList.toggle('sel');   // 말풍선을 누르면 신고 · 차단 · 지우기가 열린다
-  if (el = hit('[data-dmth]')) { const k = el.dataset.dmkey, u = el.dataset.dmth; if (u) { dmTh.set(k, u); dmRead(k, u); } else dmTh.delete(k); return dmRedraw(); }
+  if (el = hit('[data-dmth]')) return openRoom({t: 'p', u: el.dataset.dmth, k: el.dataset.dmkey});
+  if (el = hit('[data-room]')) { const [t, ...v] = el.dataset.room.split('|'); return openRoom(t === 'p' ? {t, u: v[0]} : {t, k: v[0]}); }
+  if (hit('#talkLogin')) return needLogin();
   if (el = hit('[data-dmk]')) return dmToggle(el.dataset.dmk);
   if (el = hit('[data-dmrep]')) { if (!confirm('이 쪽지를 신고할까요?\n운영자가 내용을 확인해요')) return;
     const {error} = await sb.from('dm_reports').insert({message_id: +el.dataset.dmrep});
@@ -3224,7 +3322,8 @@ document.addEventListener('click', async e => {
     const {error} = await sb.from('chat_blocks').insert({blocked: el.dataset.cblk});
     if (error && error.code !== '23505') return toast('차단하지 못했어요');
     { const u = el.dataset.cblk; blkNick.set(u, dms.findLast(x => x.sender === u)?.sender_nick || chatMsgs.findLast(x => x.user_id === u)?.nick || dayRegs.find(x => x.uid === u)?.name); }
-    (chatBlocks ||= new Set()).add(el.dataset.cblk); toast('차단했어요. 내 정보에서 풀 수 있어요'); if (chatKey) chatDraw(); return dmRedraw(); }
+    (chatBlocks ||= new Set()).add(el.dataset.cblk); friends = friends.filter(f => f.id !== el.dataset.cblk); toast('차단했어요. 내 정보에서 풀 수 있어요'); if (chatKey) chatDraw();
+    if (location.hash === '#room' && room?.u === el.dataset.cblk) return location.replace('#talk'); return dmRedraw(); }
   if (hit('#rulesOpen')) return rulesShow(false);
   if (el = hit('[data-unblk]')) { const u = el.dataset.unblk; if ((await sb.from('chat_blocks').delete().eq('blocked', u)).error) return toast('풀지 못했어요. 잠시 뒤 다시 눌러 주세요');
     chatBlocks.delete(u); toast('차단을 풀었어요'); return render(); }
@@ -3275,8 +3374,9 @@ document.addEventListener('click', async e => {
     if (error) return toast('처리하지 못했어요. 잠시 뒤 다시 해 주세요');
     reps = reps.filter(r => r !== x); if (yes) RP.set(x.key, [x.lat, x.lng]);
     toast(yes ? '승인했어요. 지도 핀이 옮겨 갔어요' : '제보를 지웠어요'); return render(); }
-  if (hit('#frInvite')) return frInvite();
+  if (hit('#frInvite,.tfinv')) return frInvite();
   if (el = hit('[data-frdel]')) return frDel(el.dataset.frdel);
+  if (el = hit('[data-talk]')) return openRoom({t: 'p', u: el.dataset.talk});
   if (el = hit('[data-crewed]')) return crewOpen(el.dataset.crewed === 'new' ? 'new' : +el.dataset.crewed);
   if (el = hit('[data-crewdel]')) { crews.splice(+el.dataset.crewdel, 1); save('crews', crews); toast('저장된 팀을 지웠어요'); return render(); }
   if (el = hit('[data-opt]')) { const k = $('sheet').dataset.key; setF(k, el.dataset.opt);
@@ -4021,7 +4121,7 @@ $('sheetQ').addEventListener('input', sheetFilter);
 // 공유 링크로 바로 들어온 길 화면(state.link)은 앞 화면이 없다 → 뒤로 대신 홈으로
 function goBack() { if (history.state?.link) location.replace('#'); else history.back(); }
 // 화면 깊이: 깊은 쪽으로 가면 '앞으로', 얕은 쪽으로 오면 '뒤로', 홈↔산 찾기는 탭 이동.
-const DEPTH = {home: 0, find: 1, go: 1, me: 1, detail: 2, reg: 3}, MAIN = {home: 'vHome', find: 'vFind', go: 'vGo', detail: 'vDetail', reg: 'vReg', me: 'vMe'};
+const DEPTH = {home: 0, find: 1, go: 1, talk: 1, me: 1, detail: 2, room: 2, reg: 3}, MAIN = {home: 'vHome', find: 'vFind', go: 'vGo', detail: 'vDetail', reg: 'vReg', me: 'vMe', talk: 'vTalk', room: 'vRoom'};
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let lastView = location.hash.slice(1) || 'home';
 addEventListener('hashchange', () => {
