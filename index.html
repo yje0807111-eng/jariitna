@@ -218,8 +218,35 @@ html.big .hot .hr em{display:none}
 #vHome .dfield{background:var(--bg);padding:8px 6px}
 #vHome .dmain strong{font-size:1.11rem}
 #vHome .dmain::after{display:none}   /* 아래에 큰 단추가 있으니 화살표는 뺀다 */
-#vHome .dgo{display:block;width:100%;min-height:56px;margin-top:10px;border-radius:18px;background:var(--brand);color:var(--on-brand);font-weight:800;font-size:1.11rem;text-align:center;transition:transform .12s}
+#vHome .dgo{display:block;width:100%;min-height:48px;margin-top:12px;border-radius:14px;background:var(--brand);color:var(--on-brand);font-weight:800;font-size:1rem;text-align:center;transition:transform .12s}   /* 광택 없이 단색 */
+#vHome .dgo.soft{background:var(--well);color:var(--ink);box-shadow:inset 0 0 0 1px var(--hair)}
 #vHome .dgo:active{transform:scale(.98);filter:brightness(.93)}
+/* 홈 판 (homeHtml): 범위 → 날짜 한 줄 → 답(팀 수 · 혼잡) → 단추 */
+.dscope,.dans{display:none}
+#vHome .dhero{padding-top:12px;padding-bottom:12px}
+/* 범위: 상자 없이 굵은 글 + 작은 꺾쇠. 날짜 칸(상자)과 겹쳐 보이지 않게 글로만 두고, 누르는 높이는 44 */
+#vHome .dscope{display:flex;align-items:center;gap:7px;max-width:100%;min-height:44px;margin:-6px 0 2px;font-size:1.05rem;font-weight:800;color:var(--ink)}
+#vHome .dscope span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vHome .dscope::after{content:"";flex:none;width:6px;height:6px;border:solid var(--sub);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+#vHome .dscope:active{opacity:.6}
+#vHome .dfield{padding:0}
+#vHome .dmain{min-height:44px}
+#vHome .dmain strong{font-size:1rem;font-weight:700;color:var(--sub);overflow:hidden;text-overflow:ellipsis}
+#vHome .dmain strong b{font-weight:800;color:var(--ink)}
+#vHome .dmain strong b.dtoday{color:var(--brand)}
+#vHome .dans{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:12px}
+.dnum{font-size:2rem;font-weight:800;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.dnum small{font-size:.89rem;margin-left:2px;letter-spacing:0}
+.dlvs{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.dlv{font-style:normal;font-size:.78rem;font-weight:800;line-height:1.5;padding:0 8px;border-radius:99px;color:var(--ink)}
+.dlv.b-ok{background:var(--ok-bg)} .dlv.b-mid{background:var(--mid-bg)} .dlv.b-full{background:var(--full-bg)}
+.dlv.dlv{color:var(--ink)}   /* 267줄 .b-ok 등의 혼잡 색 글자를 이긴다: 색은 바탕이, 뜻은 낱말이 (밝은 화면 대비) */
+.dmany{font-style:normal;font-size:.83rem;font-weight:700;color:var(--sub)}
+.dbasis{font-size:.72rem;font-weight:600;color:var(--sub)}
+.dwhy{font:inherit;color:inherit;text-decoration:underline dotted;text-underline-offset:3px;padding:13px 0;margin:-13px 0}   /* 누르는 높이 44 (13px 글 + 위아래 13) */
+.dnone{font-size:1.28rem;font-weight:800;color:var(--sub)}
+.dans .dnone+.dbasis{margin-left:auto}
+html.big .dnum{font-size:1.67rem}
 /* (예전) 홈의 빠른 등록 */
 .qbar{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 20px}
 .qbar>span{flex:1;min-width:0}
@@ -1368,7 +1395,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
 .route .cnt.hm{color:var(--mid)} .route .cnt.hf{color:var(--full)}
 .tags i.g{background:var(--dim);color:var(--sub)}
 /* 주황 큰 버튼: 유리 광택 (위 절반에 옅은 빛 + 위아래 얇은 선). 색은 테마의 --brand 그대로 */
-:is(#vHome .dgo,.quick .go,.cta button,#mapCard .mgo,#askYes,dialog .ntsave,#profSave){background-image:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.06) 48%,rgba(255,255,255,0) 48%,rgba(0,0,0,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(90,40,0,.2)}
+:is(.quick .go,.cta button,#mapCard .mgo,#askYes,dialog .ntsave,#profSave){background-image:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.06) 48%,rgba(255,255,255,0) 48%,rgba(0,0,0,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(90,40,0,.2)}
 .kakao{display:flex;align-items:center;justify-content:center;gap:8px}
 </style>
 </head>
@@ -1421,14 +1448,15 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
       <section class="card set" id="frList"></section>
     </div>
 
-    <div class="blk" id="seenBox" hidden>
-      <div class="sec"><h2>최근 본 길</h2></div>
-      <section class="card routes" id="seenList"></section>
-    </div>
-
+    <!-- 산 목록을 판 바로 아래에: 첫 화면에서 「그날 어디가 붐비나」가 보이게. 최근 본 길은 그 뒤로 -->
     <div class="blk">
       <div class="sec"><h2 id="mlistH">산</h2><button id="mlistMore"></button></div>
       <section class="card routes" id="mlist"></section>
+    </div>
+
+    <div class="blk" id="seenBox" hidden>
+      <div class="sec"><h2>최근 본 길</h2></div>
+      <section class="card routes" id="seenList"></section>
     </div>
 
 
@@ -2424,7 +2452,27 @@ function render() {
     <button class="dmain" data-cal aria-label="${selInfo} ${d.getDate()}일, ${tSum ? tSum + '팀 예정' : noTeam()}. 누르면 달력이 열려요"><span><strong>${d.getMonth() + 1}월 ${d.getDate()}일 ${hol(d) || WD[d.getDay()] + '요일'}${fromToday(d) === 0 ? ' · 오늘' : ''}</strong>
       <small><i class="bdot ${dayLv[sel][1]}"></i><span class="dnm">${(sc.rt && !byId(sc.m)?.art && sc.rt) || (sc.m ? byId(sc.m).name : sc.r || '전체')}</span><span class="dct">${tSum ? `${tSum}팀 · ${dayLv[sel][0]}` : noTeam()}</span></small></span></button>
     <button class="dstep" data-dstep="1" aria-label="다음 날">›</button></div><p class="dnote">${netNote()}</p><button class="dgo" data-cal>내 일정 등록하기</button></div>`;
-  document.querySelectorAll('.days').forEach(el => { el.innerHTML = daysHtml; });
+  // 홈 판만 따로: 주인공은 날짜가 아니라 「그날 거기 몇 팀?」의 답. 길 · 등록 화면은 위 daysHtml 그대로.
+  const one = sc.m || sc.rt, art = artOn(), past = dkey(sel) < iso(today0), now = fromToday(d) === 0;
+  const fresh = !localStorage.getItem('calScope') && !mineAll().length && !seen.length;   // 처음 쓰는 사람: 범위 대신 질문
+  const scopeTx = fresh ? (art ? '어느 암장 가세요?' : '어디로 가세요?') : sc.rt && !byId(sc.m)?.art ? `${byId(sc.m).name} · ${sc.rt}` : sc.m ? byId(sc.m).name : `${sc.r || (art ? '인공 암장' : '자연 암벽')} 전체`;
+  const rel = hol(d) || (label(sel).includes('월') ? '' : label(sel));          // 오늘 · 내일 · 토요일 · 성탄절
+  const dayTx = past || !rel ? `${d.getMonth() + 1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일` : `<b class="${now ? 'dtoday' : ''}">${rel}</b> · ${d.getMonth() + 1}월 ${d.getDate()}일`;
+  const lv = level(tSum), nOn = tOn(sel).filter(Boolean).length;
+  const why = past ? '내 일정만 보여요'
+    : netBad ? `${gotDay(dkey(sel)) ? `${got.at.getHours()}시 ${got.at.getMinutes()}분 기준 · ` : ''}<button class="retry" data-retry>다시 시도</button>`
+    : '<button class="dwhy" data-why>올린 팀 기준</button>';
+  const ans = tSum && !past
+    ? `<b class="dnum">${tSum}<small>팀</small></b><span class="dlvs">${one ? `<em class="dlv ${lv[1]}">${lv[0]}</em>` : `<em class="dmany">${art ? '암장' : '산'} ${nOn}곳</em>`}<span class="dbasis">${why}</span></span>`
+    : `<b class="dnone">${past ? '지난 날이에요' : noTeam() === '아직 등록 없음' ? '아직 없어요' : noTeam()}</b><span class="dbasis">${why}</span>`;
+  // 단추는 적힌 일을 바로 한다: 길까지 골랐으면 등록, 산이면 그 산의 길 목록, 지역 · 전체면 산 목록
+  const goTx = `${now ? '오늘' : '이날'} ${sc.rt ? '일정 등록하기' : sc.m ? '갈 길 고르기' : '갈 곳 고르기'}`;
+  const homeHtml = `<div class="dhero"><button class="dscope" data-scope aria-label="${fresh ? scopeTx : scopeTx + ', 누르면 다른 곳을 골라요'}"><span>${scopeTx}</span></button>
+    <div class="dfield"><button class="dstep" data-dstep="-1" aria-label="전날">‹</button>
+    <button class="dmain" data-cal aria-label="${selInfo} ${d.getDate()}일, ${tSum ? `앱에 올린 팀 ${tSum}팀` : noTeam()}. 누르면 달력이 열려요"><span><strong>${dayTx}</strong></span></button>
+    <button class="dstep" data-dstep="1" aria-label="다음 날">›</button></div>
+    <div class="dans">${ans}</div>${past ? '<button class="dgo soft" data-gotoday>오늘로 가기</button>' : `<button class="dgo" data-dgo>${goTx}</button>`}</div>`;
+  document.querySelectorAll('.days').forEach(el => { el.innerHTML = el.closest('#vHome') ? homeHtml : daysHtml; });
   const ms = MTS().map(m => ({...m, t: teams(m, sel), p: countOn('people', sel, m.id)}));
   const rs = routesOn(sel), rsM = rs.filter(inMode);   // rsM = 지금 고른 쪽(자연 · 인공)의 길만
 
@@ -3093,7 +3141,8 @@ function drawCalMts() {                                                         
   const {r, m, rt} = csNow(), b = (k, lab, v, off) => `<button class="cfc" data-csheet="${k}"${off ? ' disabled' : ''} aria-pressed="${!!v}"><small>${lab}</small><span>${v || '전체'}</span></button>`;
   $('calMts').innerHTML = b('cr', '지역', r) + b('cm', artOn() ? '암장' : '산', m && byId(m).name) + (artOn() ? '' : b('crt', '길', rt, !m)) + `<button class="fmap" data-calmap aria-label="지도 보면서 고르기">${MAP_SVG}</button>`; $('calMts').classList.toggle('two', artOn());   // 암장은 벽이 하나라 길 칸이 없다
 }
-function openCal() { if (location.hash === '#detail' && cur) csSet({r: regionOf(byId(cur.m)), m: cur.m, rt: cur.name, tmp: true}, false);   // 길 화면에서 열면 그 길로 (기억하지는 않는다)
+function openCal() { $('calOk').textContent = !location.hash.slice(1) ? '이 날 보기' : '확인하기';   // 홈에서는 날짜만 바꾸고 홈에 남는다
+  if (location.hash === '#detail' && cur) csSet({r: regionOf(byId(cur.m)), m: cur.m, rt: cur.name, tmp: true}, false);   // 길 화면에서 열면 그 길로 (기억하지는 않는다)
   const d = dates[sel]; calY = d.getFullYear(); calM = d.getMonth(); calMode = 'd'; calPick = dkey(sel); calBad.clear(); drawCal(0); $('cal').showModal(); $('cal').focus(); }
 // 달력 아래 요약: 고른 날 · 그날 팀 수 · 이 날 보기
 function drawCalSum() {
@@ -3199,6 +3248,13 @@ async function editReg(old, r) {
   return true;
 }
 // 길에서 '등록'을 눌렀을 때: 저장된 팀이 있으면 어느 팀으로 갈지 고르는 창을 띄우고, 고르면 그 팀으로 바로 올린다. 팀이 없으면 등록 화면으로.
+// 고른 범위만큼 들어간다. 길까지 → 등록(reg) 또는 그 길 정보, 산까지 → 그 산의 길 목록, 지역까지 · 전체 → 산 목록
+function goScope(reg) { const {r, m: mt, rt} = csNow();
+  if (rt && reg) return startReg(mt, rt);
+  if (rt) { cur = routesOn(sel).find(x => x.m === mt && x.name === rt); const k = mt + '/' + rt; seen = [k, ...seen.filter(x => x !== k)].slice(0, 8); save('seen', seen); return location.hash = 'detail'; }
+  if (mt) return pickMountain(mt);
+  F.fr = r ? [r] : []; F.fm = []; F.fz = [];
+  if (location.hash === '#find') render(); else location.hash = 'find'; }
 function startReg(m, name) { openReg(m, name); }   // 팀은 등록 화면의 '저장된 팀'에서 고른다
 // 같은 날 같은 루트를 두 번 올리지 않게 막는다 (버튼을 연달아 눌러도 한 번만).
 async function addReg(r) {
@@ -3389,6 +3445,9 @@ document.addEventListener('click', async e => {
     if ((await sb.rpc('admin_report_done', {k, i: +id, del: !!del})).error) return toast('처리하지 못했어요. 잠시 뒤 다시 눌러 주세요');
     flags = flags.filter(x => !(x.kind === k && x.id === +id)); toast(del ? '글을 지웠어요' : '신고를 지우고 글은 두었어요'); return render(); }
   if (hit('[data-retry]')) { if (!sb) return location.reload(); netBad = false; render(); return load(); }
+  if (hit('[data-scope]')) { const d = dates[sel]; calPick = dkey(sel); openSheet('cm');   // 산(암장) 고르기. 맨 위 「전체」로 되돌림
+    return loadMonth(d.getFullYear(), d.getMonth()).then(() => $('sheet').open && $('sheet').dataset.key === 'cm' && drawSheet('cm')); }   // 시트 옆 팀 수는 그 달 숫자를 받아야 나온다   // 산(암장) 고르기. 맨 위 「전체」로 되돌림. calPick: 시트에 이날 팀 수가 나오게
+  if (hit('[data-why]')) return toast('앱에 올린 팀만 세요. 실제로는 더 있을 수 있어요');
   if (hit('[data-cal]')) return openCal();
   if (el = hit('[data-cm]')) { const n = +el.dataset.cm; if (calMode === 'm') calY += n; else { calM += n; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } } return drawCal(n); }
   if (hit('#calTitle')) { calMode = calMode === 'd' ? 'm' : 'd'; return drawCal(0); }
@@ -3401,13 +3460,10 @@ document.addEventListener('click', async e => {
       $('calSum').firstElementChild.animate([{opacity: 0, transform: 'translateY(6px)'}, {opacity: 1, transform: 'none'}], {duration: 220, easing: 'ease-out'}); }
     return; }
   // 등록하기 · 확인하기: 그 날로 옮긴 뒤, 고른 조건만큼 들어간다. 길까지 → 등록(확인하기는 그 길 정보), 산까지 → 그 산의 길 목록, 지역까지 · 전체 → 산 목록
-  if ((el = hit('#calGo')) || (el = hit('#calOk'))) { const reg = el.id === 'calGo', [y, m, d] = calPick.split('-').map(Number), {r, m: mt, rt} = csNow();
-    return closeCal(() => { goDate(new Date(y, m - 1, d));
-      if (rt && reg) return startReg(mt, rt);
-      if (rt) { cur = routesOn(sel).find(x => x.m === mt && x.name === rt); const k = mt + '/' + rt; seen = [k, ...seen.filter(x => x !== k)].slice(0, 8); save('seen', seen); return location.hash = 'detail'; }
-      if (mt) return pickMountain(mt);
-      F.fr = r ? [r] : []; F.fm = []; F.fz = [];
-      if (location.hash === '#find') render(); else location.hash = 'find'; }); }
+  if ((el = hit('#calGo')) || (el = hit('#calOk'))) { const reg = el.id === 'calGo', [y, m, d] = calPick.split('-').map(Number);
+    return closeCal(() => { goDate(new Date(y, m - 1, d)); if (reg || location.hash.slice(1)) goScope(reg); }); }
+  if (hit('[data-dgo]')) return goScope(true);                                            // 홈 판 단추: 날짜는 이미 골랐으니 범위대로 바로
+  if (hit('[data-gotoday]')) return goDate(today0);
   if (hit('[data-today]')) { const dir = Math.sign(today0 - dates[sel]); setBase(today0); sel = Math.max(0, dates.findIndex(d => d.getDay() === 6)); render(); dateFx(dir); return load(); }
   if (el = hit('[data-shift]')) return moveTo(new Date(base.getFullYear(), base.getMonth(), base.getDate() + SPAN * el.dataset.shift), +el.dataset.shift);
   if (el = hit('[data-hour]')) { f.start = +el.dataset.hour; return render(); }
