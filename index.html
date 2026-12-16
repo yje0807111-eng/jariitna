@@ -1793,12 +1793,10 @@ html.dark .cchip[aria-current=true]>button:first-child::after{background-image:u
   <!-- 등록: 갈 길을 이미 정한 사람이 바로 올리는 곳 -->
   <main id="vGo" hidden>
     <div class="fhead stick">
-      <header><h1 class="pg">내 일정</h1>
-      </header>
+      <header><h1 class="pg">내 일정</h1><span class="cap" id="goMineCap" style="margin-left:auto"></span></header>   <!-- 제목이 곧 「다가오는 일정」: 따로 소제목을 두지 않고 개수만 오른쪽에 -->
     </div>
     <!-- 내가 올린 등록을 한곳에서 보고 고치고 취소한다 -->
     <div class="blk" id="goMineBox">
-      <div class="sec"><h2>다가오는 일정</h2><span class="cap" id="goMineCap"></span></div>
       <section class="card routes" id="goMine"></section>
     </div>
     <div class="blk" hidden>
