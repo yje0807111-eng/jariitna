@@ -1381,7 +1381,9 @@ html.dark .card.prof{background:var(--well);box-shadow:none}
 .adrain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:.83rem;font-weight:600;color:var(--sub)}
 .adrain span{flex-basis:100%}
 .adrain button{display:flex;align-items:center;gap:6px;min-height:48px;padding:0 12px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--edge);font-size:.88rem;font-weight:700;color:var(--ink)}
-.adrain button small{font-weight:600;color:var(--sub)}
+.adrain button{width:100%;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:56px;padding:8px 16px;text-align:left}
+.adrain button span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:none}
+.adrain button small{font-size:.78rem;font-weight:500;color:var(--sub)}
 /* 떠 있는 「오늘」 띠 (화면 다듬기 14단계): 알약 바탕 없이 주황 글만 */
 nav .nextc small,nav .nextc.today small{padding:0;background:none;color:var(--brand-ink)}
 /* 길 정보 (화면 다듬기 13단계): 피치 칸은 옅은 바탕 · 빈 길이 줄 빼기, 확정 팀은 띠 대신 이름 앞 초록 점 */
@@ -1434,6 +1436,29 @@ html.big .tcd .mr .info small{white-space:normal}   /* 큰 글자에선 자르�
 .tcd .mact{gap:16px}
 .tcd .mact>button{flex:none;min-height:48px;padding:0 4px;background:none;box-shadow:none;color:var(--sub);font-size:.88rem;font-weight:700}
 .tcd .mact>button:first-child{margin-left:-4px}
+/* 내 일정 카드 (회의 나안 · reports/내 일정 카드 회의.md): 제목 · 팀 수 → 요약 → 상태 한 줄. 상태는 미확정 > 날씨 · 바위 하나만 */
+.tdt::after{display:none}
+.tdt em{order:-1;margin:0}
+.tdt b{font-size:1.25rem;font-weight:700}
+.tcd .mr .cnt{font-size:1.3rem;font-weight:800}
+.mtags{display:block;margin-top:2px;font-size:.78rem;font-weight:500}
+.mst{display:flex;align-items:center;gap:8px;min-height:48px;margin-top:8px;padding:0 6px 0 12px;border-radius:12px;background:var(--well);font-size:.86rem;color:var(--sub)}
+.mst>span{flex:1}
+.mst b,.mst summary b{display:flex;align-items:center;gap:6px;color:var(--mid);font-weight:700;white-space:nowrap}
+.tcd .mr .info small i{font-style:normal}
+.tcd .mr .info small i.wbad{color:var(--mid);font-weight:700}
+.myreg.soon .tdt b{color:var(--ink)}
+.mst .ic{width:20px;height:20px}
+.mst>button{flex:none;min-height:40px;padding:0 14px;border-radius:9px;background:var(--brand-soft);color:var(--brand-ink);font-weight:800}
+details.mst{display:block;padding:0 12px}
+.mst summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;list-style:none;cursor:pointer}
+.mst summary::-webkit-details-marker{display:none}
+.mst summary span{flex:none;display:flex;align-items:center;gap:2px;font-weight:600}
+.mst summary span::after{content:"";width:7px;height:7px;margin:0 4px 3px 6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.mst[open] summary span::after{transform:rotate(-135deg);margin-bottom:-3px}
+.mst .adrain{margin:0 -12px;padding:0 0 4px;gap:0}
+.mst .adrain p{flex-basis:100%;padding:4px 12px 6px;font-size:.76rem}
+.mst .adrain button{min-height:56px;border-radius:0;box-shadow:inset 0 1px 0 var(--rule);padding:8px 12px}
 /* 날짜 칸 (산 찾기 · 길 정보 · 등록 공용, 화면 다듬기 8단계): 옅은 선 · 모서리 12, ⌄ 빼기, 제목에 이미 있는 길 이름은 되풀이하지 않기, 안내는 왼쪽 */
 :is(#vReg,#vFind,#vDetail) .days .dfield{padding:4px;border-radius:12px;background:var(--well);box-shadow:inset 0 0 0 1px var(--hair)}
 :is(#vReg,#vFind,#vDetail) .days .dmain{min-height:48px}
@@ -1854,7 +1879,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
   <span class="grab"></span>
   <h2 id="moreH"></h2>
   <p id="moreSub"></p>
-  <div id="moreA" class="mrow"><button class="srow" id="moreEdit"><i aria-hidden="true"><img class="ic" src="img/ic/edit.webp" alt=""></i>일정 수정하기</button><button class="srow red" id="moreDel"><i aria-hidden="true"><img class="ic" src="img/ic/del.webp" alt=""></i>일정 지우기</button>
+  <div id="moreA" class="mrow"><button class="srow" id="moreChat" data-chat="1"><i aria-hidden="true"><img class="ic" src="img/ic/mt.webp" alt=""></i>채팅방 열기</button><button class="srow" id="moreEdit"><i aria-hidden="true"><img class="ic" src="img/ic/edit.webp" alt=""></i>일정 수정하기</button><button class="srow red" id="moreDel"><i aria-hidden="true"><img class="ic" src="img/ic/del.webp" alt=""></i>일정 지우기</button>
     <button class="close" onclick="this.closest('dialog').close()">닫기</button></div>
   <div id="moreB" class="two" hidden><button id="moreNo">아니요</button><button class="red" id="moreYes">지울게요</button></div>
 </dialog>
@@ -2512,21 +2537,23 @@ const mineRows = (max = Infinity, dm = false) => (lastMo = 0, [...mineAll()]).so
   const all = dayRegs.filter(x => x.date === r.date && x.m === r.m && x.route === r.route).reduce((t, x) => t + x.teams, 0) || r.teams;
   const n = fromToday(dt), mt = byId(r.m), [dmHead, dmBody] = dm ? dmCard(r) : ['', ''];
   const tags = [r.newbie && '처음 오는 사람이 있어요', r.edu && '교육 팀이에요'].filter(Boolean), tbd = r.confirmed === false;
+  const w = wxOf(r.m, r.date), rn = !tbd && adRain(r);
   const wd = dt.getDay(), mon = mo !== lastMo ? `<p class="mmon">${mo}월</p>` : ''; lastMo = mo;
   // 타임라인: 왼쪽 줄에 요일 · 날짜 숫자 · 남은 날, 오른쪽 카드에 길 · 한 줄 요약 · 날씨 · 채팅방/쪽지. 수정 · 지우기는 ⋯ 를 누르면 아래에서 올라온다.
   return `${mon}
   <div class="myreg${n <= 1 ? ' soon' : ''}${wd === 0 || hol(dt) ? ' sun' : wd === 6 ? ' sat' : ''}">
-    <div class="tdt" aria-hidden="true"><small>${WD[wd]}요일</small><b>${dd}</b><em>${n === 0 ? '오늘' : n === 1 ? '내일' : n + '일 뒤'}</em></div>
+    <div class="tdt" aria-hidden="true">${n <= 1 ? `<em>${n ? '내일' : '오늘'}</em>` : `<small>${WD[wd]}</small>`}<b>${dd}</b></div>
     <div class="tcd">
       <div class="ttop"><button class="mr" data-r="${r.m}/${r.route}" data-date="${r.date}" aria-label="${mo}월 ${dd}일 ${WD[wd]}요일 ${fullOf(r.m, r.route)}, 그날 ${all}팀. 눌러서 가는 팀 보기">
         ${mtArt(mt)}
-        <span class="info"><strong>${fullOf(r.m, r.route)}</strong><small>${[r.start != null && clock(r.start), r.people + '명', esc(r.level)].filter(Boolean).join(' · ')}</small></span>
-        <span class="cnt${all >= 10 ? ' hf' : all >= 5 ? ' hm' : ''}">${all}팀<small>그날</small></span>
+        <span class="info"><strong>${fullOf(r.m, r.route)}</strong><small>${[r.start != null && clock(r.start), r.people + '명', w && (!w.bad || tbd) ? `<i${w.bad ? ' class="wbad"' : ''}>${w.word}</i>` : esc(r.level)].filter(Boolean).join(' · ')}</small></span>
+        <span class="cnt${all >= 10 ? ' hf' : all >= 5 ? ' hm' : ''}">${all}팀</span>
       </button><button class="dots" data-more="${r.id}" aria-label="수정 · 지우기"></button></div>
-      ${wxChip(r.m, r.date)}${adRain(r.m, r.date)}
-      ${tags.length ? `<p class="mtags">${tags.map(t => `<span>${t}</span>`).join('')}</p>` : ''}
-      ${tbd ? `<div class="mtbd"><span>갈지 아직 정하지 않았어요</span><button data-confirm="${r.id}">확정하기</button></div>` : ''}
-      <div class="mact"><button data-r="${r.m}/${r.route}" data-date="${r.date}" data-chat="1">채팅방 ›</button>${dmHead}</div>${dmBody}
+      ${tags.length ? `<p class="mtags">${tags.join(' · ')}</p>` : ''}
+      ${tbd ? `<div class="mst"><span>아직 안 정했어요</span><button data-confirm="${r.id}">확정하기</button></div>`
+        : rn ? `<details class="mst"><summary><b>${w?.bad ? w.ic + w.txt : `<img class="ic" src="img/ic/wet.webp" alt="">${rn.why}`}</b><span>${rn.n}</span></summary>${rn.list}</details>`
+        : w?.bad ? `<p class="mst"><b>${w.ic}${w.txt}</b></p>` : ''}
+      ${dmHead ? `<div class="mact">${dmHead}</div>` : ''}${dmBody}
     </div>
   </div>`; }).join('');
 // 그 산 그날 날씨 한 칸: 비 · 눈이 오면 확률, 아니면 맑음/흐림 그림과 최저 · 최고 기온. 예보(16일)가 없으면 안 보인다.
@@ -2535,20 +2562,31 @@ const mineRows = (max = Infinity, dm = false) => (lastMo = 0, [...mineAll()]).so
 const ADS = {
   on: false,
   gear: '',    // ② 장비 제휴 검색 주소. {q} 자리에 품목 이름이 들어간다 (예: 쿠팡 파트너스 검색 링크). 비면 안 보인다
-  spon: {},    // ① 구역 후원: {'bukhan|인수봉': {name: '가게 이름', line: '한 줄 소개', url: 'https://…'}}. 구역 · 업종마다 한 곳
+  local: {},   // ①-가 동네 가게 (「가는 길」 끝): 식당 · 숙소 · 주차 · 대여. 구역마다 한 곳. {'bukhan|인수봉': {name, line, url}}
+  shop: [],    // ①-나 장비점 (「필요한 장비」 끝): 위치 상관없음. 맞는 첫 곳 하나만. [{name, line, url, zones: ['bukhan|인수봉'] (비면 전체), multi: true (멀티피치 길만)}]
+               //      장비점이 보이는 길에서는 ② 제휴 링크를 숨긴다 (겹치지 않게)
   rain: true,  // ③ 비 · 눈 · 강풍 예보인 날 내 일정에 가까운 실내 암장 (돈을 받기 전엔 「광고」 표시 없음 · 거리 순서는 돈으로 바꾸지 않는다)
 };
 const adTag = '<small class="adtag">광고</small>';
 const adGear = names => !ADS.on || !ADS.gear ? '' : `<div class="adline">${names.slice(0, 2).map(k => `<a href="${ADS.gear.replace('{q}', encodeURIComponent(k))}" target="_blank" rel="noopener sponsored">${k} 찾아보기 ↗</a>`).join('')}<small class="adtag">광고 · 이 링크로 사면 자리있나가 수수료를 받아요</small></div>`;
-const adSpon = r => { const s = ADS.on && ADS.spon[r.m + '|' + zoneName(r.m, r.z)]; return !s ? ''
-  : `<a class="adspon" href="${esc(s.url)}" target="_blank" rel="noopener sponsored"><span><strong>${esc(s.name)}</strong><small>${esc(s.line)}</small></span>${adTag}</a>`; };
-const adRain = (m, k) => { const v = wx?.[m]?.[k], at = window.GEO?.m?.[m]; if (!ADS.on || !ADS.rain || !v || !at || byId(m)?.art || !(v.sn >= 1 || v.p >= 60 || v.g >= 14)) return '';
+const adCard = s => !s ? '' : `<a class="adspon" href="${esc(s.url)}" target="_blank" rel="noopener sponsored"><span><strong>${esc(s.name)}</strong><small>${esc(s.line)}</small></span>${adTag}</a>`;
+const zkey = r => r.m + '|' + zoneName(r.m, r.z);
+const adLocal = r => ADS.on ? adCard(ADS.local[zkey(r)]) : '';
+const adShop = (r, multi) => ADS.on ? adCard(ADS.shop.find(s => (!s.zones?.length || s.zones.includes(zkey(r))) && (!s.multi || multi))) : '';
+// 설계: reports/비 오는 날 카드 설계.md. 3일 안의 자연 바위 일정만. 전날 비가 10mm 넘으면 그날 맑아도 「젖은 바위」로 띄운다.
+// 누르면 그 날짜의 암장이 열리고(data-date), 등록 화면은 원래 일정으로 채운다(rainFrom). 등록을 마치면 원래 일정을 지울지 묻는다.
+let rainFrom = null;
+const adRain = r => { const m = r.m, [y, mo, d] = r.date.split('-').map(Number), v = wx?.[m]?.[r.date], pv = wx?.[m]?.[iso(new Date(y, mo - 1, d - 1))], at = window.GEO?.m?.[m];
+  if (!ADS.on || !ADS.rain || !v || !at || byId(m)?.art || (new Date(y, mo - 1, d) - today0) / 864e5 > 3) return '';
+  const why = v.sn >= 1 || v.p >= 60 || v.g >= 14 ? '날씨' : pv?.mm >= 10 ? '전날 비로 바위가 젖었을 수 있어요' : ''; if (!why) return '';
   const gs = MOUNTAINS.filter(x => x.art && x.indoor && window.GEO.m[x.id]).map(x => [x, kmDist(at, window.GEO.m[x.id])]).sort((a, b) => a[1] - b[1]).slice(0, 2);
-  return gs.length ? `<p class="adrain"><span>${v.sn >= 1 ? '눈' : v.p >= 60 ? '비' : '강풍'} 예보예요 · 가까운 실내 암장</span>${gs.map(([x, km]) => `<button data-r="${x.id}/리드벽">${x.name}<small>${Math.round(km)}km</small></button>`).join('')}</p>` : ''; };
-const wxChip = (m, k) => { const v = wx?.[m]?.[k]; if (!v || v.lo == null) return '';
-  const ic = `<img class="ic" src="img/ic/${v.sn >= 1 ? 'snow' : v.p >= 60 ? 'rain' : v.p >= 30 ? 'cloud' : 'sun'}.webp" alt="">`, bad = v.sn >= 1 || v.p >= 60 || v.g >= 14 || v.lo <= -5;
+  const fee = x => /[\d,]+원/.exec(window.GYMS.find(g => g.id === x.id)?.fee || '')?.[0];
+  return gs.length ? {why, n: `실내 암장 ${gs.length}곳`, list: `<div class="adrain"><p>${zoneName(m, ROUTES.find(x => x.m === m && x.name === r.route)?.z)}에서 가까운 순</p>${gs.map(([x, km]) => `<button data-r="${x.id}/리드벽" data-date="${r.date}" data-rain="${r.id}"><span>${x.name}</span><small>${[Math.round(km) + 'km', fee(x)].filter(Boolean).join(' · ')}</small></button>`).join('')}</div>`} : ''; };
+// 나쁜 날(눈 · 비 60% · 돌풍 · 영하 5도 아래)만 카드의 상태 줄로, 아니면 요약 줄 끝에 흐린 글씨로.
+const wxOf = (m, k) => { const v = wx?.[m]?.[k]; if (!v || v.lo == null) return null;
   const word = v.sn >= 1 ? `눈 ${Math.round(v.sn)}cm` : v.p >= 30 ? `비 ${v.p}%` : '맑음';
-  return `<p class="wxc${bad ? ' bad' : ''}">${ic} ${word} · ${Math.round(v.lo)}° / ${Math.round(v.hi)}°${v.g >= 14 ? ` · 돌풍 ${Math.round(v.g)}m` : ''}</p>`; };
+  return {bad: v.sn >= 1 || v.p >= 60 || v.g >= 14 || v.lo <= -5, ic: `<img class="ic" src="img/ic/${v.sn >= 1 ? 'snow' : v.p >= 60 ? 'rain' : v.p >= 30 ? 'cloud' : 'sun'}.webp" alt="">`,
+    word, t: `${Math.round(v.lo)}°/${Math.round(v.hi)}°`, txt: `${word} · ${Math.round(v.lo)}°/${Math.round(v.hi)}°${v.g >= 14 ? ` · 돌풍 ${Math.round(v.g)}m` : ''}`}; };
 // 등록할 수 있는 날인지: 지난 날은 안 되고, 서버 규칙에 맞춰 30일 뒤까지만.
 const dateBlock = () => { const n = fromToday(dates[sel]); return n < 0 ? '지난 날짜는 고를 수 없어요' : n > 30 ? '오늘부터 30일 안의 날짜만 고를 수 있어요' : ''; };
 
@@ -2908,7 +2946,7 @@ function renderMore(r) {
     + (rt ? `<a class="origbtn" href="${rt[1]}" target="_blank" rel="noopener">램블러로 보기 ↗</a>` : `<button class="origbtn" data-navmap><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>지도에서 보기 · 길찾기</button>`)
     + `<div class="xl">${rt ? '<a href="#" data-navmap>지도에서 보기 ↗</a>' : ext(`https://m.search.naver.com/search.naver?where=m_blog&query=${rq}%20%EC%95%94%EB%B2%BD`, '블로그 후기')}${ext(`https://www.youtube.com/results?search_query=${rq}%20%EC%95%94%EB%B2%BD`, '유튜브 영상')}</div>`
     + ((window.GEO?.a || []).includes(r.m) ? `<button class="repask" data-repgo>정확한 위치를 아시나요? 알려 주기</button>` : '')   // 핀이 대략적인 자리인 산만
-    + (a ? srcOf(a.src) : '') + adSpon(r);
+    + (a ? srcOf(a.src) : '') + adLocal(r);
 
   // 남의 개념도 그림은 앱에 싣지 않고, 그 그림이 있는 원문 글로 바로 보낸다.
   const orig = d?.src?.[0] ? `<a class="origbtn" href="${d.src[0][1]}" target="_blank" rel="noopener">원본 개념도 · 사진 보기</a>` : '';
@@ -2946,7 +2984,7 @@ function renderMore(r) {
   const BASE = [['헬멧', 1], ['안전벨트', 1], ['암벽화', 1], ['확보기', 1], ['잠금 카라비너', 3], ['확보줄', 1], ['슬링', 2], ['초크', 1]];
   const gear = `<h4>이 루트에서 (팀마다)</h4>` + gtab(gearRows)
     + `<h4>한 사람마다</h4><div class="per">${BASE.map(([k, n]) => `<span>${k}<b>${n}</b></span>`).join('')}</div>`
-    + `<p class="cap" style="margin-top:10px">물 · 구급약 · 여벌 옷 · 헤드랜턴도 챙기면 좋아요. 개수는 흔히 권하는 양이에요.</p>` + adGear(gearRows.map(x => x[0]));
+    + `<p class="cap" style="margin-top:10px">물 · 구급약 · 여벌 옷 · 헤드랜턴도 챙기면 좋아요. 개수는 흔히 권하는 양이에요.</p>` + (adShop(r, unit === '피치' && d?.parts?.length > 1) || adGear(gearRows.map(x => x[0])));
   const gearSub = gearRows.filter(x => x[1]).map(x => `${x[0]} ${x[1]}`).join(' · ') || '장비와 개수';
   const crux = (() => { const ps = d?.parts || [], g = ps.map(x => gradeNum(x[2]) ?? -1), hi = Math.max(...g); return hi > 0 && g.some(n => n >= 0 && n < hi) ? `가장 어려운 ${ps[g.indexOf(hi)][0]} ${ps[g.indexOf(hi)][2]}` : ''; })();
 
@@ -3394,6 +3432,8 @@ function openReg(m, name) {
   const c = crews[0];                                                                   // 가장 최근에 쓴 팀으로 채운다
   f = {people: c?.people || 4, teams: c?.teams || 1, level: c?.level || '5.9 이하', start: c?.start ?? 8, newbie: !!c?.newbie, edu: !!c?.edu, confirmed: true};
   $('teamName').value = c && c.name !== '우리 팀' ? c.name : '';
+  const o = rainFrom?.date === dkey(sel) && rainFrom.m !== m && rainFrom;                // 비 오는 날 카드에서 왔으면 원래 일정 그대로
+  if (o) { f = {people: o.people, teams: o.teams, level: o.level, start: o.start, newbie: o.newbie, edu: o.edu, confirmed: true}; $('teamName').value = o.name || ''; }
   location.hash = 'reg';
 }
 
@@ -3708,7 +3748,8 @@ document.addEventListener('click', async e => {
     $('bdDlg').showModal(); return $('bdDlg').focus(); }
   if (hit('#logSave')) return logPut(false);
   if (hit('#logDel')) return logPut(true);
-  if (el = hit('[data-r]')) { const [m, name] = el.dataset.r.split('/');
+  if (el = hit('[data-r]')) { const [m, name] = el.dataset.r.split('/'); el.closest('dialog')?.close();
+    rainFrom = el.dataset.rain ? mineAll().find(x => String(x.id) === el.dataset.rain) : null;   // 비 오는 날 카드에서 왔을 때만
     if (el.dataset.date) { const [y, mo, d] = el.dataset.date.split('-').map(Number); goDate(new Date(y, mo - 1, d)); }   // 내 등록에서 왔으면 그날로 맞춘다
     cur = routesOn(sel).find(r => r.m === m && r.name === name);
     seen = [el.dataset.r, ...seen.filter(x => x !== el.dataset.r)].slice(0, 8); save('seen', seen);   // 등록 탭의 '최근에 본 길'에 쓴다
@@ -3721,7 +3762,7 @@ document.addEventListener('click', async e => {
   if (el = hit('[data-level]')) { f.level = el.dataset.level; render(); return pop(`[data-level="${f.level}"]`); }
   if (el = hit('[data-del]')) return delReg(el.dataset.del);
   if (el = hit('[data-more]')) { const r = mineAll().find(x => String(x.id) === el.dataset.more); if (!r) return;
-    const [, mo, dd] = r.date.split('-').map(Number); moreId = r.id; moreStep(false);
+    const [, mo, dd] = r.date.split('-').map(Number); moreId = r.id; moreStep(false); Object.assign($('moreChat').dataset, {r: r.m + '/' + r.route, date: r.date});
     $('moreH').textContent = fullOf(r.m, r.route); $('moreSub').textContent = `${mo}월 ${dd}일 ${WD[new Date(r.date + 'T00:00').getDay()]}요일 · ${byId(r.m).name}`;
     $('moreDlg').showModal(); return $('moreDlg').focus(); }
   if (el = hit('[data-edit]')) {                                                       // 내 등록 고치기: 등록 화면을 그 등록 내용으로 연다
@@ -3761,6 +3802,8 @@ document.addEventListener('click', async e => {
     if (!ok) return;
     keepCrew(r);                                                                    // 팀 이름으로 저장해 두고 다음 등록 때 쓴다
     location.hash = '';
+    { const o = !editing && rainFrom?.date === r.date && rainFrom.m !== r.m && rainFrom; rainFrom = null;   // 비 오는 날 카드로 옮겨 왔으면 원래 일정을 지울지 묻는다
+      if (o && await ask(`${fullOf(o.m, o.route)} 일정은 지울까요?`, '같은 날 두 곳에 올라가 있으면 다른 팀이 보는 숫자가 틀려져요', '그대로 둘게요', '지울게요')) await delReg(o.id); }
     // 알림 허락은 첫 등록을 마친 바로 뒤에 한 번만 묻는다 (이유를 먼저 보여 주고, 좋다고 하면 휴대폰의 허락 창을 띄운다)
     if (!editing && PUSH && !localStorage.getItem('pushAsked') && !pushOk) { localStorage.setItem('pushAsked', 1);
       if (await ask('전날 저녁에 알려 드릴까요?', '가기 전날 7시에 「그대로 가시나요?」 하고 한 번, 등록한 산에 낙석 · 통제 공지가 뜨면 바로 알려 드려요', '괜찮아요', '알림 받기')) pushOn(true); }
