@@ -207,7 +207,6 @@ h2{font-size:1.11rem;font-weight:800;letter-spacing:-.03em}
 .hot.open .hotl .hr{opacity:1;transform:none;transition:opacity .3s calc(.04s*var(--i) + .06s),transform .3s cubic-bezier(.2,.8,.2,1) calc(.04s*var(--i) + .06s)}
 .hotm .hr{transition:opacity .2s}
 .hot.open .hotm .hr{opacity:0;pointer-events:none}
-.hot+.days{margin-top:16px}
 html.big .hot .hr em{display:none}
 .sec{display:flex;align-items:center;justify-content:space-between;margin:24px 0 0;min-height:48px}
 .sec button{color:var(--sub);font-size:.83rem;font-weight:500;min-height:48px;padding:0 4px}
@@ -830,10 +829,10 @@ header .ntc .nt{cursor:default}
 
 
 /* 다음 일정 칩: 바탕에 옅은 노을빛이 천천히 흘러 가만히 있어도 눈에 띄게 한다. 동작 줄이기를 켜면 멈춘다. */
-nav .nextc{position:relative;isolation:isolate;overflow:hidden}
-nav .nextc::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.9;background:linear-gradient(100deg,transparent 0%,var(--brand-soft) 25%,color-mix(in srgb,var(--brand) 16%,transparent) 45%,transparent 60%,var(--brand-soft) 80%,transparent 100%);background-size:300% 100%;animation:fxFlow 9s linear infinite}
+#vHome .nextc{position:relative;isolation:isolate;overflow:hidden}
+#vHome .nextc::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.9;background:linear-gradient(100deg,transparent 0%,var(--brand-soft) 25%,color-mix(in srgb,var(--brand) 16%,transparent) 45%,transparent 60%,var(--brand-soft) 80%,transparent 100%);background-size:300% 100%;animation:fxFlow 9s linear infinite}
 @keyframes fxFlow{to{background-position:-300% 0}}
-@media (prefers-reduced-motion:reduce){nav .nextc::before{animation:none}}
+@media (prefers-reduced-motion:reduce){#vHome .nextc::before{animation:none}}
 
 /* 주의 제보: 길 정보의 사진 카드 아래 한 줄 단추와 창 */
 .rptgo{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:8px;padding:0 14px;border-radius:16px;font-size:.89rem;font-weight:700;color:var(--sub);background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);text-align:left}
@@ -893,7 +892,7 @@ dialog p{color:var(--sub);margin-top:8px;font-weight:500}
 main.mode-r>*:not(header):not(.fhead),main.mode-r .fhead>*:not(header){animation:in-r .34s cubic-bezier(.2,.7,.2,1) backwards}
 main.mode-l>*:not(header):not(.fhead),main.mode-l .fhead>*:not(header){animation:in-l .34s cubic-bezier(.2,.7,.2,1) backwards}
 main[class*=mode-]>*:nth-child(3){animation-delay:.04s}main[class*=mode-]>*:nth-child(4){animation-delay:.08s}main[class*=mode-]>*:nth-child(n+5){animation-delay:.12s}
-main[class*=mode-] .pg,main[class*=mode-] #mlistH{animation:fade .3s ease-out}
+main[class*=mode-] .pg{animation:fade .3s ease-out}
 @media (prefers-reduced-motion:reduce){main[class*=mode-] *{animation:none!important}.mtab button::after{transition:none}}
 .hhead .mtab{margin-left:-2px}.fhead header .mtab{margin-left:2px;transition:opacity .2s}
 .fhead.q .mtab{opacity:0;pointer-events:none}
@@ -1068,8 +1067,8 @@ details[open]>.psum::after{transform:rotate(90deg)}
 #meQuick{padding-top:0;padding-bottom:0}
 .crw{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 0;border-bottom:1px solid var(--line);text-align:left}
 .crw:active{opacity:.6}
-#meFr,#frList{padding-top:0;padding-bottom:0}
-#meFr .cini:not([style]),#frList .cini:not([style]),#talkSch .cini:not([style]){background:#FFD27A}
+#meFr{padding-top:0;padding-bottom:0}
+#meFr .cini:not([style]),#talkSch .cini:not([style]){background:#FFD27A}
 div.crw:active{opacity:1}
 .crw .frx{font-size:1.3rem;color:var(--ph);letter-spacing:1px;padding:8px 4px}
 .crw>span:not(.cini){flex:1;min-width:0}
@@ -1110,12 +1109,11 @@ header.stick{padding-top:10px;padding-bottom:8px}
 .fhead{padding-bottom:10px}
 #vGo .fhead{padding-bottom:2px}
 #vGo .sec{margin-top:24px}
-#vGo .fhead+#goQuickBox .sec{margin-top:0}
 .fhead header{position:relative;padding:8px 0 0;gap:10px;min-height:52px}
 .fhead .pg{font-size:1.11rem;padding:0}
-.fhead .pg,.sbtn{transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1)}
+.fhead .pg,.sbtn,#mapBtn{transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1)}
 .fhead.q .pg{opacity:0;transform:translateX(-12px);pointer-events:none}
-.fhead.q .sbtn{opacity:0;transform:scale(.8);pointer-events:none}
+.fhead.q .sbtn,.fhead.q #mapBtn{opacity:0;transform:scale(.8);pointer-events:none}
 .fsearch{position:absolute;right:0;top:8px;width:48px;height:48px;display:flex;align-items:center;gap:4px;overflow:hidden;opacity:0;visibility:hidden;
   transition:width .32s cubic-bezier(.2,.8,.2,1),opacity .18s,visibility 0s .32s}
 .fhead.q .fsearch{width:100%;opacity:1;visibility:visible;transition-delay:0s}
@@ -1123,13 +1121,12 @@ header.stick{padding-top:10px;padding-bottom:8px}
 .fsearch .search input{font-size:1rem}
 .scancel{flex:none;height:48px;padding:0 4px 0 10px;font-size:1rem;font-weight:700;color:var(--sub);white-space:nowrap}
 .ibtn{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--ink);background:var(--glass);box-shadow:inset 0 0 0 1px var(--line)}
-.fhead .days{margin-top:8px}
-.fhead .fbar{display:block;margin:14px 0 0}
+.fhead .days,#vFind>.days{margin-top:8px}
+.fhead .fbar,#vFind>.fbar{display:block;margin:14px 0 0}
 .fscroll{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .fgrid{display:flex;gap:8px;align-items:stretch}
 .fsc{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:8px}
 .fsc .cfc{flex:1 0 auto}
-.fmap{flex:none;align-self:flex-start;height:42px}
 .rhl{display:flex;align-items:center;gap:10px}
 .frst[hidden]{display:none}
 .fgrid .cfc{background:var(--glass);box-shadow:inset 0 0 0 1px var(--line)}
@@ -1137,12 +1134,34 @@ header.stick{padding-top:10px;padding-bottom:8px}
 .frst{padding:0 6px;font-size:.83rem;font-weight:700;color:var(--sub);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .fhead .fchip{min-height:36px;padding:0 9px 0 12px;gap:6px;font-size:.83rem;flex:none;white-space:nowrap}
 .fhead .fchip.reset{padding:0 6px;font-size:.83rem;color:var(--sub);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ph)}
-#vFind .fhead+.blk{margin-top:var(--gap-first)}
-#vFind .rhead{min-height:40px;margin:2px 0 0;scroll-margin-top:250px}
+#vFind .fbar+.blk{margin-top:var(--gap-first)}
+/* 찾기 머리 (다안): 제목 대신 자연 · 인공이 큰 글자, 단추는 바탕 없이, 날짜는 줄 하나 */
+#vFind .fhead .pg{display:none}
+#vFind .fhead header .mtab{gap:20px;margin-left:0;padding-left:0;border-left:0}
+#vFind .mtab button{min-width:0;padding:0;font-size:1.28rem;letter-spacing:-.04em}
+#vFind .mtab button::after{display:none}
+#vFind .fhead .ibtn{background:none;box-shadow:none}
+/* 2층 머리: 「‹ 북한산」 + 작은 글(지역 · 길 수). 자연 · 인공 대신 이 자리에 */
+#mtList .mts{--rule-in:92px}
+#mtList .fgh{display:flex;align-items:center;min-height:48px;margin-top:var(--gap-sec)}
+#mtList .fgh:first-child{margin-top:0}
+#vFind .fttl{flex:1;min-width:0;margin-right:auto}
+#vFind .fttl strong{display:block;font-size:1.28rem;font-weight:800;letter-spacing:-.04em}
+#vFind .fttl small{display:block;font-size:.78rem;font-weight:600;color:var(--sub)}
+.fhead.q #fBack,.fhead.q .fttl{opacity:0;pointer-events:none}
+#vFind .dl{display:flex;align-items:center;min-height:56px;box-shadow:inset 0 -1px 0 var(--rule)}
+#vFind .dlx{flex:none;width:40px;min-height:48px;font-size:1.3rem;font-weight:700;color:var(--sub);text-align:center}
+#vFind .dlx:first-child{margin-left:-12px}#vFind .dlx:last-child{margin-right:-12px}
+#vFind .dlm{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+#vFind .dlm strong,#vFind .dlm span{white-space:nowrap}
+#vFind .dlm strong{font-size:1.05rem;font-weight:800}
+#vFind .dlm span{font-size:1rem;font-weight:800;text-align:right}
+#vFind .dlm span.none{color:var(--sub);font-weight:600}
+#vFind .dl+.dnote{margin:8px 0 0;text-align:left;font-size:.83rem}
+#vFind .rhead{min-height:40px;margin:2px 0 0;scroll-margin-top:72px}   /* 붙는 머리줄 66px 아래 */
+html.demo #vFind .rhead{scroll-margin-top:112px}
 #vFind .rhead+.routes .route:first-child{padding-top:6px}
 #vFind .rhead .sortb{min-height:48px}
-.fmap{display:grid;place-items:center;width:42px;border-radius:12px;color:var(--ink);background:var(--glass);box-shadow:inset 0 0 0 1px var(--line)}
-.fmap:active{transform:scale(.96)}
 .fbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .fchip{min-height:48px;padding:0 14px 0 16px;border-radius:99px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);font-weight:700;font-size:.83rem;display:flex;align-items:center;gap:8px}
 .fchip::after,.sortb::after{content:"";width:7px;height:7px;border-right:2.2px solid currentColor;border-bottom:2.2px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.55;flex:none}
@@ -1329,8 +1348,7 @@ nav button[aria-current]{background:none}
 :is(html,html.dark) :is(.blk .routes,#dTeams) .route+.route:not(.okrow){box-shadow:none}
 :is(html,html.dark) :is(.blk .routes,#dTeams) .route+.route{position:relative}
 :is(html,html.dark) :is(.blk .routes,#dTeams) .route+.route::before{content:"";position:absolute;top:0;right:var(--bleed);left:var(--rule-in,var(--bleed));height:1px;background:var(--rule)}
-#seenList .route .no{width:40px;text-align:center}   /* 번호 칸을 아바타 폭에 맞춰 이름이 친구 일정 이름과 같은 x 에 선다 */
-#seenList{--rule-in:68px} #mlist{--rule-in:92px}
+#seenList{--rule-in:68px} .routes.mts{--rule-in:92px}   /* 산 줄 목록(그림 60 + 틈): 찾기 1층 */
 :is(html,html.dark) :is(button,a).route:active{filter:none;background:var(--press)}
 .crw,.srow{border-bottom-color:var(--rule)}
 .crw:active{opacity:1;background:var(--press)}
@@ -1338,7 +1356,7 @@ nav button[aria-current]{background:none}
 .rptgo{background:none;box-shadow:none;padding-inline:0;border-radius:0}
 .tmore{background:var(--well);box-shadow:inset 0 0 0 1px var(--hair)} .tmore:active{background:var(--press)}
 /* 손가락 칸: 누르는 것은 모두 44px 이상 (보이는 모양은 그대로 두고 높이만) */
-.todayb,.cact,.fhead .fchip,nav button.nxok,.mact>button{min-height:48px}
+.todayb,.cact,.fhead .fchip,#vHome button.nxok,.mact>button{min-height:48px}
 .dots{width:48px;height:48px;margin:-4px -10px -4px 0}
 .mtab button,.hotx,.hot .hr,.cfc,.fmap,.sortb,.mtbd button,.lbt,.pgo,.plog{min-height:48px}
 .lnav button{min-width:48px;min-height:48px}
@@ -1363,7 +1381,7 @@ html.dark .card.prof{background:var(--well);box-shadow:none}
 /* 친구 · 저장된 팀 줄 (화면 다듬기 5단계): 64px 줄, 동그라미 40, 머리글자 한 색, ⋯ 는 줄 끝 48px 칸 */
 .crw{gap:16px;padding:8px 0}
 .crw .cini,.crw .cini.s{width:40px;height:40px;font-size:.95rem}
-#meFr .cini:not([style]),#frList .cini:not([style]),#talkSch .cini:not([style]),.tfr .cini:not([style]){background:var(--ini);color:var(--ink)}
+#meFr .cini:not([style]),#talkSch .cini:not([style]),.tfr .cini:not([style]){background:var(--ini);color:var(--ink)}
 .crw>i,.crw .frx{flex:none;display:grid;place-items:center;width:48px;min-width:48px;height:48px;margin-right:-14px;padding:0;letter-spacing:0;color:var(--sub)}
 .crwadd{gap:16px;min-height:64px;font-size:1rem;font-weight:700;color:var(--ink)}
 .crwadd b{background:none;box-shadow:inset 0 0 0 1.5px var(--edge);color:var(--brand-ink);font-weight:700}
@@ -1390,7 +1408,7 @@ html.dark .card.prof{background:var(--well);box-shadow:none}
 .adrain button span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:none}
 .adrain button small{font-size:.78rem;font-weight:500;color:var(--sub)}
 /* 떠 있는 「오늘」 띠 (화면 다듬기 14단계): 알약 바탕 없이 주황 글만 */
-nav .nextc small,nav .nextc.today small{padding:0;background:none;color:var(--brand-ink)}
+#vHome .nextc small,#vHome .nextc.today small{padding:0;background:none;color:var(--brand-ink)}
 /* 길 정보 (화면 다듬기 13단계): 피치 칸은 옅은 바탕 · 빈 길이 줄 빼기, 확정 팀은 띠 대신 이름 앞 초록 점 */
 .pt{background:var(--well)}
 .pt i:empty{display:none}
@@ -1417,8 +1435,9 @@ details[open]>.psum::after{transform:rotate(-90deg)}
 .tags i.g{color:var(--sub);font-weight:600}   /* 색 점은 붐빔에만 쓴다 (난이도와 겹치지 않게) */
 .tags i.wn{color:var(--ink);font-weight:800}
 .tags i.wn::before{content:"⚠ "}
-.fgrid .cfc,.fmap,#vFind .fmap{background:var(--well);box-shadow:inset 0 0 0 1px var(--hair)}
-#mapBtn{font-size:.83rem;font-weight:700;color:var(--sub)}
+.fmap{display:grid;place-items:center;width:42px;border-radius:12px;color:var(--ink)}   /* 달력 안 지도 단추 */
+.fmap:active{transform:scale(.96)}
+.fgrid .cfc,.fmap{background:var(--well);box-shadow:inset 0 0 0 1px var(--hair)}
 #seenList .route .no{display:none}
 .hotm>small{padding:0;background:none;color:var(--sub);font-weight:700}
 /* 내 일정 (화면 다듬기 10단계): 상자 없이 선으로 나눈 줄, 날짜는 먹색(오늘 · 내일만 주황), 요약은 길 이름 아래 한 줄, 그날 팀 수는 오른쪽 */
@@ -1507,7 +1526,7 @@ details.mst{display:block;padding:0 12px}
 :is(#vReg,#vDetail) .days .dmain .dnm{display:none}
 :is(#vReg,#vFind,#vDetail) .days .dnote{margin:8px 0 0;text-align:left;font-size:.83rem}
 /* 등록 화면 머리 · 숫자 · 체크 · 팀 이름 (화면 다듬기 7단계): 작은 회색 머리 「일정 등록」, 큰 제목은 길 이름 */
-#vReg .back{width:48px;padding:0;margin:0 0 0 -14px;border-radius:12px;background:none;box-shadow:none;font-size:1.6rem;font-weight:500;line-height:1;color:var(--ink)}
+:is(#vReg,#vFind) .back{width:48px;padding:0;margin:0 0 0 -14px;border-radius:12px;background:none;box-shadow:none;font-size:1.6rem;font-weight:500;line-height:1;color:var(--ink)}
 #vReg .back:active{background:var(--press)}
 #regH{font-size:.94rem;font-weight:700;color:var(--sub)}
 #regRoute{display:block;font-size:1.44rem;letter-spacing:-.02em}
@@ -1564,20 +1583,19 @@ html.dark .cchip[aria-current=true]>button:first-child::after{background-image:u
 .field,.dfield,#vHome .dfield,#vReg .dfield{background:var(--well);box-shadow:inset 0 0 0 1px var(--edge)}
 .field:focus{outline:0;box-shadow:inset 0 0 0 2px var(--brand)}
 .mstat{background:var(--dim)}
-nav .nextc{pointer-events:auto;display:flex;align-items:center;gap:8px;max-width:452px;width:100%;margin:0 auto 8px;padding:0 6px 0 0;border-radius:99px;background:var(--nav);backdrop-filter:blur(16px);box-shadow:0 8px 28px rgba(10,20,15,.14),0 0 0 1px var(--line)}
-nav button.nxm{flex:1;min-width:0;display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;font-size:1rem;color:var(--ink);min-height:48px;padding:0 6px 0 16px;border-radius:inherit;background:none;text-align:left}
-nav .nextc[hidden]{display:none}
+#vHome .nextc{display:flex;align-items:center;gap:8px;width:calc(100% + 2*var(--bleed));margin:8px calc(-1*var(--bleed)) 0;padding:0 6px 0 0;border-radius:99px;background:var(--nav);backdrop-filter:blur(16px);box-shadow:0 8px 28px rgba(10,20,15,.14),0 0 0 1px var(--line)}
+#vHome button.nxm{flex:1;min-width:0;display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;font-size:1rem;color:var(--ink);min-height:48px;padding:0 6px 0 16px;border-radius:inherit;background:none;text-align:left}
+#vHome .nextc[hidden]{display:none}
 .nextc small{flex:none;font-size:.72rem;font-weight:800;color:var(--brand-ink);background:var(--brand-soft);padding:4px 9px;border-radius:99px}
 .nxm>span{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nextc:not(:has(.nxok)) .nxm::after{content:"›";color:var(--ph);font-size:1.44rem;font-weight:700}
-nav button.nxm:active{transform:scale(.97)}
-nav .nextc.today{border-radius:22px;box-shadow:0 8px 28px rgba(10,20,15,.18),0 0 0 1.5px color-mix(in srgb,var(--brand) 55%,transparent)}
-nav .nextc.today button.nxm{min-height:62px}
+#vHome button.nxm:active{transform:scale(.97)}
+#vHome .nextc.today{border-radius:22px;box-shadow:0 8px 28px rgba(10,20,15,.18),0 0 0 1.5px color-mix(in srgb,var(--brand) 55%,transparent)}
+#vHome .nextc.today button.nxm{min-height:62px}
 .nextc.today small{color:var(--on-brand);background:var(--brand)}
 .nxm span b{display:block;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nxm span em{display:block;font-style:normal;font-size:.83rem;font-weight:500;color:var(--sub)}
-nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:12px;background:var(--well);box-shadow:inset 0 0 0 1px var(--edge);color:var(--ink);font-size:.83rem;font-weight:800}   /* 보조 단추 (채운 주황은 주 단추에만) */
-.app:has(~nav .nextc:not([hidden])){padding-bottom:calc(166px + env(safe-area-inset-bottom))}
+#vHome button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:12px;background:var(--well);box-shadow:inset 0 0 0 1px var(--edge);color:var(--ink);font-size:.83rem;font-weight:800}   /* 보조 단추 (채운 주황은 주 단추에만) */
 .fgrid .cfc{justify-content:center;min-height:48px;padding:7px 26px 7px 12px}
 .fgrid .cfc::after{right:11px}
 .fgrid .cfc:not([aria-pressed=true]) span{font-weight:700;color:var(--sub)}
@@ -1632,26 +1650,13 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:12px;back
     <div class="days" role="group" aria-label="날짜 선택"></div>
 
     <!-- 요즘 인기: 앞으로 2주 동안 팀이 가장 많은 길. 1위 한 줄(돌아가지 않음), 펼치면 다섯 곳. 누르면 그 길 정보로 -->
+    <!-- 내 다음 일정 한 줄 (있을 때만): 원본은 내 일정 탭 -->
+    <div class="nextc" id="nextChip" hidden></div>
     <div class="hot" id="hot" hidden></div>
 
-    <!-- 친구 일정: 친구가 앞으로 2주 안에 가는 곳 (supabase/migrate-friends.sql) -->
-    <div class="blk" id="favBox" hidden>
-      <div class="sec"><h2>즐겨찾는 구역</h2></div>
-      <section class="card routes" id="favList"></section>
-    </div>
-    <div class="blk" id="frBox" hidden>
-      <div class="sec"><h2>친구 일정</h2></div>
-      <section class="card set" id="frList"></section>
-    </div>
-
-    <!-- 산 목록을 판 바로 아래에: 첫 화면에서 「그날 어디가 붐비나」가 보이게. 최근 본 길은 그 뒤로 -->
-    <div class="blk">
-      <div class="sec"><h2 id="mlistH">산</h2><button id="mlistMore"></button></div>
-      <section class="card routes" id="mlist"></section>
-    </div>
-
+    <!-- 내 바위: 즐겨찾는 구역 → 다녀온 길 → 최근 본 길, 3줄. 줄마다 고른 날 N팀 -->
     <div class="blk" id="seenBox" hidden>
-      <div class="sec"><h2>최근 본 길</h2></div>
+      <div class="sec"><h2 id="seenH">내 바위</h2></div>
       <section class="card routes" id="seenList"></section>
     </div>
 
@@ -1747,7 +1752,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:12px;back
   <main id="vFind" hidden>
     <!-- 위쪽 고정 구역: 제목(오른쪽 검색 단추) · 날짜 · 조건. 아래로 내려도 화면 위에 남는다. -->
     <div class="fhead stick" id="fhead">
-      <header><h1 class="pg" id="fPg">산 찾기</h1><div class="mtab" role="group" aria-label="자연 바위 또는 인공 암장"><button data-mode="n">자연</button><button data-mode="a">인공</button></div>
+      <header><button class="back" id="fBack" aria-label="산 목록으로" hidden>‹</button><div class="fttl" id="fTtl" hidden></div><h1 class="pg" id="fPg">산 찾기</h1><div class="mtab" role="group" aria-label="자연 바위 또는 인공 암장"><button data-mode="n">자연</button><button data-mode="a">인공</button></div>
         <div class="fsearch">
           <label class="search">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -1755,11 +1760,12 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:12px;back
           </label>
           <button class="scancel">닫기</button>
         </div>
+        <button class="ibtn" id="mapBtn" aria-label="지도로 보기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg></button>   <!-- 지도 입구는 여기 하나 (찾기 2차 회의) -->
         <button class="ibtn sbtn" aria-label="이름으로 검색"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
       </header>
-      <div class="days" role="group" aria-label="날짜 선택"></div>
-      <div class="fbar" id="fbar" role="group" aria-label="조건"></div>
     </div>
+    <div class="days" role="group" aria-label="날짜 선택"></div>   <!-- 내리면 같이 올라가고, 위에는 첫 줄만 남는다 (찾기 다안) -->
+    <div class="fbar" id="fbar" role="group" aria-label="조건"></div>
 
     <div class="blk">
       <div class="rhead"><span class="rhl"><span class="cap" id="mtTitle"></span><button class="frst" id="fClear" hidden>조건 지우기</button></span><button class="sortb" id="fSortBtn" data-sheet="fs"></button></div>
@@ -1771,21 +1777,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:12px;back
   <main id="vGo" hidden>
     <div class="fhead stick">
       <header><h1 class="pg">내 일정</h1>
-        <div class="fsearch">
-          <label class="search">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input id="gq" type="search" placeholder="길이나 암장 이름" autocomplete="off" enterkeyhint="search">
-          </label>
-          <button class="scancel">닫기</button>
-        </div>
-        <button class="ibtn sbtn" aria-label="길이나 암장 이름으로 검색"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
       </header>
-    </div>
-    <div id="goQuickBox">
-      <div class="sec"><h2>빠른 입력</h2></div>
-      <section class="card quick"><h3 id="goQuickTitle" style="margin-top:0"></h3><p id="goQuickSub"></p>
-        <div class="days" style="margin-top:14px" role="group" aria-label="날짜 선택"></div>
-        <button class="go" id="goQuick"></button></section>
     </div>
     <!-- 내가 올린 등록을 한곳에서 보고 고치고 취소한다 -->
     <div class="blk" id="goMineBox">
@@ -1793,7 +1785,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:12px;back
       <section class="card routes" id="goMine"></section>
     </div>
     <div class="blk">
-      <div class="sec"><h2 id="goTitle"></h2><button id="goMapBtn"></button></div>
+      <div class="sec"><h2 id="goTitle"></h2></div>
       <section class="card routes" id="goList"></section>
     </div>
   </main>
@@ -1887,7 +1879,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:12px;back
   </main>
 </div>
 
-<nav id="nav"><div class="nextc" id="nextChip" hidden></div><div class="in">
+<nav id="nav"><div class="in">
   <button id="tabHome" onclick="location.hash=''"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5z"/></svg>홈</button>
   <button id="tabFind" onclick="location.hash='find'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span id="tabFindT">찾기</span></button>
   <button id="tabGo" onclick="location.hash='go'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>내 일정</button>
@@ -1925,7 +1917,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:12px;back
   <span class="grab"></span>
   <h2 id="moreH"></h2>
   <p id="moreSub"></p>
-  <div id="moreA" class="mrow"><button class="srow" id="moreChat" data-chat="1"><i aria-hidden="true"><img class="ic" src="img/ic/mt.webp" alt=""></i>채팅방 열기</button><button class="srow" id="moreEdit"><i aria-hidden="true"><img class="ic" src="img/ic/edit.webp" alt=""></i>일정 수정하기</button><button class="srow red" id="moreDel"><i aria-hidden="true"><img class="ic" src="img/ic/del.webp" alt=""></i>일정 지우기</button>
+  <div id="moreA" class="mrow"><button class="srow" id="moreEdit"><i aria-hidden="true"><img class="ic" src="img/ic/edit.webp" alt=""></i>일정 수정하기</button><button class="srow red" id="moreDel"><i aria-hidden="true"><img class="ic" src="img/ic/del.webp" alt=""></i>일정 지우기</button>
     <button class="close" onclick="this.closest('dialog').close()">닫기</button></div>
   <div id="moreB" class="two" hidden><button id="moreNo">아니요</button><button class="red" id="moreYes">지울게요</button></div>
 </dialog>
@@ -2237,9 +2229,9 @@ setBase(today0);
 let sel = Math.max(0, dates.findIndex(d => d.getDay() === 6)); // 처음엔 다가오는 토요일
 const fromToday = d => Math.round((d - today0) / DAY);          // 오늘에서 며칠 뒤인지 (지난 날은 음수)
 let sort = 'pop', q = '';
-let fmax = 60, fsig = '';                                      // 산 찾기 길 목록: 지금 보여 주는 개수 · 조건이 바뀌었는지
-let gq = '', fq = '', fs = 'pop';
-const F = {fr: [], fm: [], fz: [], ft: [], fg: [], fl: [], fh: [], fio: []};   // 산 찾기 조건: 지역 · 산 · 구역 · 종류 · 난이도 · 길이 · 시간. 조건마다 여러 개를 고를 수 있다   // 산 찾기: 지역·종류·찾는 말·난이도·보기 방식(길/산)·정렬                                // 산 찾기: 지역 · 종류, 등록: 찾는 말
+let fmax = 30, mmax = 8, smax = 5, fsig = '';   // 찾기: 길 목록 · 1층 산 목록에서 지금 보여 주는 개수                                      // 산 찾기 길 목록: 지금 보여 주는 개수 · 조건이 바뀌었는지
+let fq = '', fs = 'pop';
+const F = {fr: [], fm: [], fz: [], fg: [], fl: [], fh: [], fio: []};   // 산 찾기 조건: 지역 · 산 · 구역 · 종류 · 난이도 · 길이 · 시간. 조건마다 여러 개를 고를 수 있다   // 산 찾기: 지역·종류·찾는 말·난이도·보기 방식(길/산)·정렬                                // 산 찾기: 지역 · 종류, 등록: 찾는 말
 let seen = JSON.parse(localStorage.getItem('seen') || '[]').map(k => RENAMED[k] ? k.split('/')[0] + '/' + RENAMED[k] : k);
 // 날짜 칸 · 달력에서 팀 수를 셀 산 ('' = 전국 전체). 한 번 고르면 기억하고, 처음에는 내 등록 · 최근 본 길의 산.
 // 날짜 칸 · 달력에서 팀 수를 셀 곳: 지역 r · 산 m · 길 rt (빈 값 = 전체). 한 번 고르면 기억하고, 처음에는 내 등록 · 최근 본 길의 산.
@@ -2408,16 +2400,18 @@ const CREWMAX = 5;
 // 팀 동그라미: 사진이 있으면 사진, 없으면 로프로 이어진 동물 팀 그림 12장 중 하나 (이름으로 정해서 순서가 바뀌어도 그대로)
 const crewIni = (c, cls = 'cini') => `<span class="${cls}" style="background-image:url(${c.img || `img/team/${[...c.name].reduce((a, x) => (a * 31 + x.charCodeAt(0)) % 9973, 7) % 12 + 1}.webp`})" aria-hidden="true"></span>`;
 const crewShort = c => `${c.people}명 · ${c.teams}팀${c.newbie ? ' · 처음 오는 사람' : ''}${c.edu ? ' · 교육 팀' : ''}`;
-let hotList = [], hotI = 0, hotOpen = false;                                    // 홈 '요즘 인기': 길 다섯 곳과 지금 보여 주는 순서
+let hotList = [], hotI = 0, hotOpen = null;   // null = 아직 안 눌렀다: 내 바위가 비면 펼친 채 시작
+                                    // 홈 '요즘 인기': 길 다섯 곳과 지금 보여 주는 순서
 function drawHot(next) {
   const el = $('hot'); el.hidden = !hotList.length; if (!hotList.length) return;
   hotI = 0;   // 읽는 중에 글이 바뀌지 않게 1위만 (자동으로 돌리지 않는다)
   const [k, t] = hotList[hotI], [m, ...n] = k.split('/');
   const row = (k, t, i, top) => { const [m, ...n] = k.split('/'); return `${top ? '' : `<b>${i + 1}</b>`}<span>${fullOf(m, n.join('/'))}</span><em>${t}팀</em>`; };
-  el.classList.toggle('open', hotOpen);
+  const open = hotOpen ?? $('seenBox').hidden;
+  el.classList.toggle('open', open);
   el.innerHTML = `<button class="hotm" data-r="${k}"><small>다음 2주 가장 많이 가요</small><span class="hr">${row(k, t, hotI, true)}</span></button>`
-    + `<button class="hotx" id="hotX" aria-label="${hotOpen ? '접기' : '펼치기'}" aria-expanded="${hotOpen}"></button>`
-    + `<div class="hotl"${hotOpen ? '' : ' inert'}><div>${hotList.map(([k, t], i) => `<button class="hr" data-r="${k}" style="--i:${i}">${row(k, t, i)}</button>`).join('')}</div></div>`;
+    + `<button class="hotx" id="hotX" aria-label="${open ? '접기' : '펼치기'}" aria-expanded="${open}"></button>`
+    + `<div class="hotl"${open ? '' : ' inert'}><div>${hotList.map(([k, t], i) => `<button class="hr" data-r="${k}" style="--i:${i}">${row(k, t, i)}</button>`).join('')}</div></div>`;
   if (next && !still) el.querySelector('.hotm .hr').animate([{opacity: 0, transform: 'translateY(14px)'}, {opacity: 1, transform: 'none'}], {duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)'});
 }
 let mineOpen = false;                                          // 등록 관리: 내 등록을 여섯 건 넘게 펼쳤는지
@@ -2483,7 +2477,6 @@ const SORTS = {
 
 const routesOn = i => ROUTES.map(r => ({...r, mt: byId(r.m), t: countOn('teams', i, r.m, r.name), p: countOn('people', i, r.m, r.name)}));
 const MAP_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>';
-let goMap = null;   // 내 일정에서 찾은 길 전부 (지도로 보기에 쓴다). 찾는 중이 아니면 null
 const goRow = (r, pick) => `
   <button class="route" data-${pick === true ? 'pick' : 'go'}="${r.m}/${r.name}">
     <span class="info"><strong>${full(r)}</strong><small>${r.gym ? knownH(byId(r.m).area, gymIO(r.gym)) : knownH(regionOf(byId(r.m)), byId(r.m).name, r.grade, r.pitch && r.pitch + '피치')}</small></span>
@@ -2503,8 +2496,15 @@ const SIDO = {서울: '서울특별시', 경기: '경기도', 인천: '인천광
   전북: '전라북도전북특별자치도전라도', 전남: '전라남도전라도', 광주: '광주광역시전라도', 경북: '경상북도경상도', 경남: '경상남도경상도', 대구: '대구광역시경상도', 부산: '부산광역시경상도', 울산: '울산광역시경상도', 제주: '제주특별자치도제주도'};
 const hayOf = r => r._h ??= (r.mt.name + r.z + r.name + r.mt.area + (SIDO[r.mt.area.split(' ')[0]] || '')).replace(/[\s·]/g, '').toLowerCase();
 const regionOf = m => m.area.split(' ')[0], kindOf = r => r.z === '릿지' ? '릿지' : '암벽';
+// 산 · 암장 한 줄 (홈 산 목록 · 찾기 1층이 같이 쓴다). m 은 MTS() 에 그날 팀 수 t 를 붙인 것
+const mtSort = (a, b) => b.t - a.t || (RN.get(b.id) >= 10) - (RN.get(a.id) >= 10) || a.km - b.km;   // 팀 많은 순 → 길이 열 개 넘는 산 먼저 → 가까운 순
+const mtRow = m => { const cls = m.t >= 10 ? ' hf' : m.t >= 5 ? ' hm' : '', zs = zonesOf(m.id), one = !m.art && RN.get(m.id) === 1 && ROUTES.find(r => r.m === m.id); return `
+      <button class="route" ${m.art ? `data-r="${m.id}/리드벽"` : one ? `data-r="${m.id}/${esc(one.name)}"` : `data-m="${m.id}"`}>
+        ${mtArt(m)}
+        <span class="info"><strong>${m.name}</strong><small>${m.art ? known(routeOf(m.id, '리드벽').gym.off, m.area, gymIO(routeOf(m.id, '리드벽').gym)) : regionOf(m) + ' · ' + (zs.length > 2 ? `${zs[0]} 등 바위 ${zs.length}곳` : zs.join(' · '))}</small></span>
+        <span class="cnt${cls}${m.t ? '' : ' none'}">${m.t ? m.t + '팀' : gotDay(dkey(sel)) ? '0팀' : `<small>${noTeam()}</small>`}</span>
+      </button>`; };
 const GR = {'': ['전체', () => true], e: ['5.7 이하', n => n < 8], m: ['5.8 ~ 5.9', n => n >= 8 && n < 10], h: ['5.10', n => n >= 10 && n < 11], x: ['5.11 이상', n => n >= 11]};
-const KIND = {'': '전체', '암벽': '암벽 · 암장', '릿지': '릿지'};
 // 길이 · 소요시간 범위. 자료가 없는 길은 범위를 고르면 빠진다 (난이도와 같은 방식).
 const GL = {'': ['전체', () => true], s: ['60m 이하', n => n <= 60], m: ['60 ~ 150m', n => n > 60 && n <= 150], l: ['150m 넘게', n => n > 150]};
 const GH = {'': ['전체', () => true], s: ['1시간 이하', n => n <= 1], m: ['1 ~ 2시간', n => n > 1 && n <= 2], l: ['2시간 넘게', n => n > 2]};
@@ -2523,10 +2523,7 @@ const setF = (k, v) => {
   if (k === 'fr' || k === 'fm') { F.fz = []; csFromF(); }                                               // 구역은 산을 하나만 골랐을 때 고른다
 };
 const OPTS = {
-  fm: () => ['산', [['', '전체'], ...MTS().filter(m => inF('fr', regionOf(m))).sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(m => [m.id, m.name, m.area])]],
-  fz: () => ['봉 · 암장 · 릿지', [['', '전체'], ...zonesOf(F.fm[0]).map(z => [z, z])]],
   fr: () => ['지역', [['', '전체'], ...[...new Set(MTS().map(regionOf))].map(x => [x, x])]],
-  ft: () => ['종류', Object.entries(KIND)],
   fio: () => ['실내 · 야외', [['', '전체'], ['실내', '실내'], ['야외', '야외']]],
   fg: () => ['난이도', Object.entries(GR).map(([k, [t]]) => [k, t])],
   fl: () => ['길이', Object.entries(GL).map(([k, [t]]) => [k, t, k === 's' ? '한 피치쯤' : k === 'l' ? '긴 멀티피치' : ''])],
@@ -2675,13 +2672,14 @@ function render() {
   if ((view === 'reg' || view === 'detail') && !inMode(byId(cur.m))) setMode(byId(cur.m).art ? 'a' : 'n');   // 내 일정에서 인공 암장을 열면 그쪽으로 맞춘다
   document.querySelectorAll('.mtab').forEach(el => el.hidden = !window.GYMS?.length);
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
-  $('fPg').textContent = artOn() ? '암장 찾기' : '산 찾기'; $('tabFindT').textContent = '찾기';   // 아래 탭 이름은 늘 같게 $('mlistH').textContent = artOn() ? '인공 암장' : '산'; $('fq').placeholder = artOn() ? '암장 이름이나 지역' : '산 · 길 이름이나 지역';
+  $('fPg').textContent = artOn() ? '암장 찾기' : '산 찾기'; $('tabFindT').textContent = '찾기';   // 아래 탭 이름은 늘 같게
+  $('fq').placeholder = artOn() ? '암장 이름이나 지역' : '산 · 길 이름이나 지역';
   $('nav').classList.toggle('off', view === 'reg' || view === 'detail' || view === 'room');
   if (view !== 'detail') chatClose();
   if (view === 'talk') drawTalk();
   if (view === 'room') { if (!room || !user) return location.replace('#talk'); return drawRoom(); }
   $('tabTalk').classList.toggle('dot', talkUnread() > 0);
-  { const r = view === 'home' && [...mineAll()].sort((a, b) => a.date < b.date ? -1 : 1)[0], el = $('nextChip'); el.hidden = !r;   // 홈 아래 '다음 일정' 칩
+  { const r = view === 'home' && [...mineAll()].sort((a, b) => a.date < b.date ? -1 : 1)[0], el = $('nextChip'); el.hidden = !r;   // 홈 판 아래 '다음 일정' 한 줄
     if (r) { const [, mo, dd] = r.date.split('-').map(Number), dt = new Date(+r.date.slice(0, 4), mo - 1, dd), name = fullOf(r.m, r.route);
       const today = r.date === iso(today0), go = `data-r="${r.m}/${r.route}" data-date="${r.date}"`;
       el.classList.toggle('today', today);
@@ -2703,7 +2701,7 @@ function render() {
   const d = dates[sel], day = label(sel);
   // 날짜 줄: 고른 날 칩만 넓어져서 '몇 월 무슨 요일'과 그날 전체 팀 수를 보여 준다. 고른 칩을 한 번 더 누르면 달력이 열린다.
   if (cs?.tmp && view !== 'detail' && view !== 'reg') cs = null;                            // 길 화면에서 잠깐 맞춘 것은 나오면 풀린다
-  const sc = (view === 'detail' || view === 'reg') && cur ? {r: '', m: cur.m, rt: cur.name} : view === 'home' ? {r: '', m: '', rt: ''} : csNow(), mts =   /* 홈 판은 늘 전체 (산 고르기는 아래 산 줄 → 찾기 한곳에서) */   /* 길 화면 · 등록 화면의 날짜 칸은 늘 그 길을 센다 */ sc.m ? [byId(sc.m)] : sc.r ? MTS().filter(m => regionOf(m) === sc.r) : MTS();     // 고른 곳만 센다
+  const sc = (view === 'detail' || view === 'reg') && cur ? {r: '', m: cur.m, rt: cur.name} : view === 'home' ? {r: '', m: '', rt: ''} : view === 'find' ? {r: F.fr.length === 1 ? F.fr[0] : '', m: F.fm.length === 1 ? F.fm[0] : '', rt: ''} : csNow(), mts =   /* 찾기 날짜 줄은 지금 보이는 목록과 같은 범위 */   /* 홈 판은 늘 전체 (산 고르기는 아래 산 줄 → 찾기 한곳에서) */   /* 길 화면 · 등록 화면의 날짜 칸은 늘 그 길을 센다 */ sc.m ? [byId(sc.m)] : sc.r ? MTS().filter(m => regionOf(m) === sc.r) : MTS();     // 고른 곳만 센다
   const tOn = i => sc.rt ? [countOn('teams', i, sc.m, sc.rt)] : mts.map(m => teams(m, i));
   const tSum = tOn(sel).reduce((a, b) => a + b, 0);
   const dayLv = dates.map((_, i) => level(Math.max(0, ...tOn(i))));     // 날짜별 [낱말, 색 이름]
@@ -2712,7 +2710,7 @@ function render() {
   const daysHtml = `<div class="dhero"><p class="dq">${artOn() ? '언제, 어느 암장 가세요?' : '언제, 어디로 가세요?'}</p><div class="dfield"><button class="dstep" data-dstep="-1" aria-label="전날">‹</button>
     <button class="dmain" data-cal aria-label="${selInfo} ${d.getDate()}일, ${tSum ? tSum + '팀 예정' : noTeam()}. 누르면 달력이 열려요"><span><strong>${d.getMonth() + 1}월 ${d.getDate()}일 ${hol(d) || WD[d.getDay()] + '요일'}${fromToday(d) === 0 ? ' · 오늘' : ''}</strong>
       <small><i class="bdot ${dayLv[sel][1]}"></i><span class="dnm">${(sc.rt && !byId(sc.m)?.art && sc.rt) || (sc.m ? byId(sc.m).name : sc.r || '전체')}</span><span class="dct">${tSum ? `${tSum}팀${sc.rt || sc.m ? ' · ' + dayLv[sel][0] : ''}` : noTeam()}</span></small></span></button>
-    <button class="dstep" data-dstep="1" aria-label="다음 날">›</button></div><p class="dnote">${netNote()}</p><button class="dgo" data-cal>내 일정 등록하기</button></div>`;
+    <button class="dstep" data-dstep="1" aria-label="다음 날">›</button></div><p class="dnote">${netNote()}</p></div>`;
   // 홈 판만 따로: 주인공은 날짜가 아니라 「그날 거기 몇 팀?」의 답. 길 · 등록 화면은 위 daysHtml 그대로.
   const one = sc.m || sc.rt, art = artOn(), past = dkey(sel) < iso(today0), now = fromToday(d) === 0;
   const fresh = !localStorage.getItem('calScope') && !mineAll().length && !seen.length;   // 처음 쓰는 사람: 범위 대신 질문
@@ -2732,9 +2730,11 @@ function render() {
     <div class="dfield"><button class="dstep" data-dstep="-1" aria-label="전날">‹</button>
     <button class="dmain" data-cal aria-label="${selInfo} ${d.getDate()}일, ${tSum ? `앱에 올린 팀 ${tSum}팀` : noTeam()}. 누르면 달력이 열려요"><span><strong>${dayTx}</strong></span></button>
     <button class="dstep" data-dstep="1" aria-label="다음 날">›</button></div>
-    <div class="dans">${ans}</div>${past ? '<button class="dgo soft" data-gotoday>오늘로 가기</button>' : fresh ? '' : `<button class="dgo" data-dgo>${goTx}</button>`}</div>`;   // 처음 온 사람은 아래 산 줄 하나로 들어간다
+    <div class="dans">${ans}</div>${past ? '<button class="dgo soft" data-gotoday>오늘로 가기</button>' : `<button class="dgo" data-dgo>${goTx}</button>`}</div>`;
   const regDay = `<div class="rday"><span>${d.getMonth() + 1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일에 가요</span><button data-cal>바꾸기</button></div>`;   // 등록 화면은 날짜 한 줄 (판 · 안내 반복 없이)
-  document.querySelectorAll('.days').forEach(el => { el.innerHTML = el.closest('#vHome') ? homeHtml : el.closest('#vReg') ? regDay : daysHtml; });
+  const where = sc.m ? (view === 'find' && !artOn() ? '' : byId(sc.m).name + '에 ') : sc.r ? sc.r + '에 ' : '';   // 2층은 머리에 산 이름이 있어서 되풀이하지 않는다   // 찾기: 「전체」라는 말 없이 「23팀이 가요」, 산 · 지역을 골랐으면 「북한산에 12팀이 가요」
+  const findDay = `<div class="dl"><button class="dlx" data-dstep="-1" aria-label="전날">‹</button><button class="dlm" data-cal aria-label="${selInfo} ${d.getDate()}일, ${tSum ? `${where}${tSum}팀이 가요` : noTeam()}. 누르면 달력이 열려요"><strong>${d.getMonth() + 1}월 ${d.getDate()}일 ${hol(d) || WD[d.getDay()] + '요일'}${fromToday(d) === 0 ? ' · 오늘' : ''}</strong><span class="${tSum ? '' : 'none'}">${tSum ? `${where}${tSum}팀이 가요` : noTeam() === '아직 등록 없음' ? '0팀' : noTeam()}</span></button><button class="dlx" data-dstep="1" aria-label="다음 날">›</button></div><p class="dnote">${netNote()}</p>`;
+  document.querySelectorAll('.days').forEach(el => { el.innerHTML = el.closest('#vHome') ? homeHtml : el.closest('#vReg') ? regDay : el.closest('#vFind') ? findDay : daysHtml; });
   const ms = MTS().map(m => ({...m, t: teams(m, sel), p: countOn('people', sel, m.id)}));
   const rs = routesOn(sel), rsM = rs.filter(inMode);   // rsM = 지금 고른 쪽(자연 · 인공)의 길만
 
@@ -2859,23 +2859,16 @@ function render() {
     { const sum = new Map(), t0 = iso(today0);                                            // 오늘부터 받아 둔 2주치 등록을 길마다 더한다
       for (const r of regs) if (r.date >= t0) sum.set(r.m + '/' + r.route, (sum.get(r.m + '/' + r.route) || 0) + r.teams);
       hotList = [...sum].filter(([k]) => { const [m, ...n] = k.split('/'); const r = routeOf(m, n.join('/')); return r && inMode(r); }).sort((a, b) => b[1] - a[1]).slice(0, 5);
-      drawHot(); }
+    }
     drawNtc();
-    drawFrHome();
-    { const seenRs = seen.map(k => rsM.find(r => r.m + '/' + r.name === k)).filter(Boolean).slice(0, 3);   // 최근 본 길 세 곳
-      const fv = favs.filter(f => byId(f.mountain));   // 즐겨찾는 구역: 날짜와 상관없는 장소 모음. 있으면 최근 본 길 대신 보인다
-      $('favBox').hidden = !fv.length; $('favList').innerHTML = fv.map(f => { const mt = byId(f.mountain), n = ROUTES.filter(r => r.m === f.mountain && zoneName(r.m, r.z) === f.zone).length; return `
-        <button class="route" data-fz="${esc(f.mountain + '|' + f.zone)}">${mtArt(mt)}<span class="info"><strong>${esc(f.zone)}</strong><small>${mt.art ? mt.area : `${mt.name} · 길 ${n}개`}</small></span></button>`; }).join('');
-      $('seenBox').hidden = !seenRs.length || !!fv.length; $('seenList').innerHTML = seenRs.map((r, i) => routeRow(r, i + 1)).join(''); }
-
-    // 날짜를 바꿔도 순서가 바뀌지 않게 늘 같은 순서로 보여 준다.
-    $('mlistMore').textContent = '지도로 보기 ›';
-    $('mlist').innerHTML = [...ms].sort((a, b) => b.t - a.t || (RN.get(b.id) >= 10) - (RN.get(a.id) >= 10) || a.km - b.km).slice(0, 8)   /* 팀 많은 순 → 길이 열 개 넘는 산 먼저 → 가까운 순 */.map(m => { const cls = m.t >= 10 ? ' hf' : m.t >= 5 ? ' hm' : '', zs = zonesOf(m.id); return `
-      <button class="route" ${m.art ? `data-r="${m.id}/리드벽"` : `data-m="${m.id}"`}>
-        ${mtArt(m)}
-        <span class="info"><strong>${m.name}</strong><small>${m.art ? known(routeOf(m.id, '리드벽').gym.off, m.area, gymIO(routeOf(m.id, '리드벽').gym)) : zs.length > 2 ? `${zs[0]} 등 바위 ${zs.length}곳` : zs.join(" · ")}</small></span>
-        <span class="cnt${cls}${m.t ? '' : ' none'}">${m.t ? m.t + '팀' : gotDay(dkey(sel)) ? '0팀' : `<small>${noTeam()}</small>`}</span>
-      </button>`; }).join('');
+    { // 내 바위 3줄: 즐겨찾는 구역 → 다녀온 길(최근 먼저) → 최근 본 길. 같은 길은 한 번, 지금 모드 것만, 순서는 날짜와 상관없다
+      const fv = favs.filter(f => byId(f.mountain) && !!byId(f.mountain).art === artOn()).slice(0, 3), got = new Set(), rs = [];
+      for (const k of [...pastAll().map(p => p.m + '/' + p.route), ...seen]) { if (fv.length + rs.length >= 3) break; const r = !got.has(k) && rsM.find(x => x.m + '/' + x.name === k); got.add(k); if (r) rs.push(r); }
+      const zrow = f => { const mt = byId(f.mountain), zr = rsM.filter(r => r.m === f.mountain && zoneName(r.m, r.z) === f.zone), t = zr.reduce((s, r) => s + (r.t || 0), 0);
+        return `<button class="route" style="--rule-in:92px" data-fz="${esc(f.mountain + '|' + f.zone)}">${mtArt(mt)}<span class="info"><strong>${esc(f.zone)}</strong><small>${mt.art ? mt.area : `${mt.name} · 길 ${zr.length}개`}</small></span><span class="cnt${t ? '' : ' none'}">${t ? t + '팀' : gotDay(dkey(sel)) ? '0팀' : `<small>${noTeam()}</small>`}</span></button>`; };
+      $('seenH').textContent = artOn() ? '내 암장' : '내 바위';
+      $('seenBox').hidden = !fv.length && !rs.length; $('seenList').innerHTML = fv.map(zrow).join('') + rs.map((r, i) => routeRow(r, i + 1)).join(''); }
+    drawHot();   // 내 바위를 그린 뒤: 비었는지 보고 펼침을 정한다
     return;
   }
 
@@ -2886,44 +2879,74 @@ function render() {
     // 조건 단추들은 넘치면 옆으로 밀고, 초기화는 늘 오른쪽 끝에 보인다
     const lab = (k, of = x => x) => F[k].length ? of(F[k][0]) + (F[k].length > 1 ? ` 외 ${F[k].length - 1}` : '') : '';      // 고른 것이 여럿이면 '강원 외 1'
     const fcell = (k, name, val) => `<button class="cfc" data-sheet="${k}" aria-pressed="${!!val}" aria-label="${name} ${val || '전체'}"><span>${val || name}</span></button>`;
-    $('fbar').innerHTML = (F.fm.length === 1 ? `<p class="fonly"><span>${byId(F.fm[0]).name}만 보는 중</span><button data-unm>풀기</button></p>` : '') + `<div class="fgrid"><div class="fsc">` + (artOn() ? fcell('fr', '지역', lab('fr')) + fcell('fio', '실내 · 야외', lab('fio')) : fcell('fg', '난이도', lab('fg', x => GR[x][0])) + fcell('fl', '길이', lab('fl', x => GL[x][0])) + fcell('fh', '소요시간', lab('fh', x => GH[x][0]))) + `</div><button class="fmap" id="mapBtn" aria-label="지도로 보기">지도</button>`
+    // 1층(자연, 산을 고르기 전): 조건 칸 · 정렬 없이 산 목록. 산 하나 · 구역 · 조건 · 검색어가 걸리면 지금처럼 길 목록(2층)
+    const L1 = !artOn() && !fq && F.fm.length !== 1 && !F.fz.length && !F.fg.length && !F.fl.length && !F.fh.length;
+    { const m2 = !artOn() && F.fm.length === 1 && byId(F.fm[0]);   // 2층: 머리에 「‹ 북한산」, 자연 · 인공은 숨긴다
+      $('fBack').hidden = $('fTtl').hidden = !m2; document.querySelector('#vFind .mtab').style.display = m2 ? 'none' : '';
+      if (m2) $('fTtl').innerHTML = `<strong>${m2.name}</strong><small>${m2.area} · 길 ${RN.get(m2.id) || 0}개</small>`;
+      $('fq').placeholder = m2 ? `${m2.name} 안에서 길 이름` : artOn() ? '암장 이름이나 지역' : '산 · 길 이름이나 지역'; }
+    $('fSortBtn').hidden = L1; $('mtList').classList.toggle('mts', L1);
+    if (L1) {
+      const all = ms.filter(m => inF('fr', regionOf(m)) && inF('fm', m.id)).sort(mtSort);
+      $('fbar').innerHTML = F.fr.length ? `<p class="fonly"><span>${F.fr.join(' · ')} 산만 보고 있어요</span><button data-unr>풀기</button></p>` : '';
+      $('fClear').hidden = true;
+      const sig = 'L1' + JSON.stringify(F); if (sig !== fsig) { fsig = sig; mmax = 8; }
+      $('mtTitle').textContent = `산 ${all.length}곳`;
+      $('mtList').innerHTML = all.slice(0, mmax).map(mtRow).join('')
+        + (all.length > mmax ? `<button class="morebtn" id="fMtMore">산 ${Math.min(20, all.length - mmax)}곳 더 보기 (남은 ${all.length - mmax}곳)</button>` : '');
+      mapSrc = {fv: 'r', hit: rsM.filter(r => inF('fr', regionOf(r.mt))), ms};
+      return;
+    }
+    $('fbar').innerHTML = (F.fz.length ? `<p class="fonly"><span>${F.fz.join(' · ')} 길만 보고 있어요</span><button data-unz>풀기</button></p>` : '') + `<div class="fgrid"><div class="fsc">` + (artOn() ? fcell('fr', '지역', lab('fr')) + fcell('fio', '실내 · 야외', lab('fio')) : fcell('fg', '난이도', lab('fg', x => GR[x][0])) + fcell('fl', '길이', lab('fl', x => GL[x][0])) + fcell('fh', '소요시간', lab('fh', x => GH[x][0]))) + `</div>`
       + `</div>`;
-    $('fClear').hidden = !anyF();   // 지역 · 산 · 길은 위 날짜 칸의 달력에서 고른다
+    $('fClear').hidden = artOn() || F.fm.length !== 1 ? !anyF() : !(F.fz.length || F.fg.length || F.fl.length || F.fh.length);   // 2층: 산만 고른 건 조건이 아니다   // 지역 · 산 · 길은 위 날짜 칸의 달력에서 고른다
     $('fSortBtn').textContent = sortName(fs);
-    const region = regionOf, kind = kindOf;
-    const none = what => `<div class="empty">조건에 맞는 ${what} 없어요${anyF() || fq ? `<button class="chip" id="fReset">조건 지우기</button>` : ''}</div>`;
+    const region = regionOf;
+    const none = what => `<div class="empty">조건에 맞는 ${what} 없어요${anyF() || fq ? `<button class="morebtn" id="fReset">조건 지우기</button>` : ''}</div>`;
     const keys = fq.toLowerCase().replace(/·/g, ' ').split(/\s+/).filter(Boolean);
     const band = (k, T, v) => !F[k].length || (v != null && F[k].some(x => T[x][1](v)));     // 난이도 · 길이 · 시간: 고른 범위 가운데 하나에 들면 된다
-    const hit = rsM.filter(r => inF('fr', region(r.mt)) && (!r.gym || !F.fio.length || F.fio.some(x => r.gym.indoor === 'both' || (x === '실내') === !!r.gym.indoor)) && inF('fm', r.m) && inF('fz', r.z) && inF('ft', kind(r))
+    const hit = rsM.filter(r => inF('fr', region(r.mt)) && (!r.gym || !F.fio.length || F.fio.some(x => r.gym.indoor === 'both' || (x === '실내') === !!r.gym.indoor)) && inF('fm', r.m) && inF('fz', r.z)
       && band('fg', GR, gradeNum(r.grade)) && band('fl', GL, r.len) && band('fh', GH, r.h)
       && keys.every(k => hayOf(r).includes(k) || hayOf(r).includes(k.replace(/(특별자치시|특별자치도|특별시|광역시|시|군|구|도)$/, '') || k)));   // 낱말마다 다 들어 있어야 (영덕군 → 영덕)
 
     mapSrc = {fv: 'r', hit, ms};
+    // 1층에서 검색: 산 묶음 → 이름이 맞는 길 묶음. 지역 낱말(경기)은 산만 거른다
+    if (!artOn() && fq.trim() && F.fm.length !== 1 && !F.fz.length && !F.fg.length && !F.fl.length && !F.fh.length) {
+      const ks = keys.map(k => [k, k.replace(/(특별자치시|특별자치도|특별시|광역시|시|군|구|도)$/, '') || k]), has = (h, [a, b]) => h.includes(a) || h.includes(b);
+      const mhay = m => (m.name + zonesOf(m.id).join('') + m.area + (SIDO[regionOf(m)] || '')).replace(/[\s·]/g, '').toLowerCase();
+      const mts = ms.filter(m => inF('fr', regionOf(m)) && ks.every(k => has(mhay(m), k))).sort(mtSort);
+      const rts = hit.filter(r => ks.every(k => has((r.z + r.name).replace(/[\s·]/g, '').toLowerCase(), k))).sort(SORTS[fs][2]);
+      const sig = 'S' + JSON.stringify(F) + fq; if (sig !== fsig) { fsig = sig; mmax = 8; smax = 5; }
+      $('fSortBtn').hidden = $('fClear').hidden = true;
+      $('fbar').innerHTML = F.fr.length ? `<p class="fonly"><span>${F.fr.join(' · ')} 산만 보고 있어요</span><button data-unr>풀기</button></p>` : '';   // 검색 중에도 1층엔 조건 칸이 없다
+      const q = esc(fq.trim()), c = fq.trim().slice(-1).charCodeAt(0) - 0xAC00, ro = c >= 0 && c < 11172 && c % 28 && c % 28 !== 8 ? '으로' : '로';   // 받침 있으면 「으로」(ㄹ 받침은 「로」)
+      const mH = `‘${q}’${ro} 찾은 산 ${mts.length}곳`, rH = `이름이 맞는 길 ${rts.length}개`;
+      $('mtTitle').textContent = mts.length ? mH : rts.length ? rH : '';   // 첫 묶음 제목은 목록 머리 자리에
+      $('mtList').innerHTML = !mts.length && !rts.length ? `<div class="empty">‘${q}’에 맞는 산이나 길이 없어요<button class="morebtn" id="fqClear">검색어 지우기</button></div>`
+        : (mts.length ? `<div class="mts">${mts.slice(0, mmax).map(mtRow).join('')}</div>`
+          + (mts.length > mmax ? `<button class="morebtn" id="fMtMore">산 ${Math.min(20, mts.length - mmax)}곳 더 보기 (남은 ${mts.length - mmax}곳)</button>` : '') : '')
+        + (rts.length ? `${mts.length ? `<p class="cap fgh">${rH}</p>` : ''}<div>${rts.slice(0, smax).map(r => routeRow(r, 0, true)).join('')}</div>`
+          + (rts.length > smax ? `<button class="morebtn" id="fRtMore">길 ${Math.min(20, rts.length - smax)}개 더 보기 (남은 ${rts.length - smax}개)</button>` : '') : '');
+      mapSrc = {fv: 'r', hit: rts, ms};
+      return;
+    }
     {
       const list = [...hit].sort(SORTS[fs][2]);
       $('mtTitle').textContent = `${list.length}개`;
-      const sig = JSON.stringify(F) + fs + fq; if (sig !== fsig) { fsig = sig; fmax = 60; }
+      const sig = JSON.stringify(F) + fs + fq; if (sig !== fsig) { fsig = sig; fmax = 30; }
       $('mtList').innerHTML = list.slice(0, fmax).map(r => routeRow(r, 0, true)).join('')
-        + (list.length > fmax ? `<button class="morebtn" id="fMoreBtn">${Math.min(60, list.length - fmax)}개 더 보기 (남은 ${list.length - fmax}개)</button>` : '') || none(artOn() ? '암장이' : '길이');
+        + (list.length > fmax ? `<button class="morebtn" id="fMoreBtn">${Math.min(30, list.length - fmax)}개 더 보기 (남은 ${list.length - fmax}개)</button>` : '') || none(artOn() ? '암장이' : '길이');
     }
     return;
   }
 
   // 등록: 길 이름으로 찾거나, 최근에 본 길에서 골라 바로 등록 화면으로
   if (view === 'go') {
-    $('goQuickBox').hidden = true;                                                   // 빠른 입력은 없앴다: 홈 맨 위 달력에서 골라 등록한다
-    $('goMineBox').hidden = !!gq.trim();                                              // 길을 찾는 중에는 찾은 길이 먼저 보이게 숨긴다
     $('goMineCap').textContent = mineAll().length ? `${mineAll().length}개` : '';
     $('goMine').innerHTML = mineRows(mineOpen ? Infinity : 6, true) + (mineAll().length > 6 ? `<button class="tmore" id="mineFold" aria-expanded="${mineOpen}">${mineOpen ? '접기' : `${mineAll().length - 6}개 더 보기`}</button>` : '') || (!myOk && (user || !sb) ? `<p class="empty">${netBad ? '내 일정을 못 불러왔어요<br><button class="retry" data-retry>다시 시도</button>' : '내 일정을 불러오는 중'}</p>` : `<button class="crwadd" onclick="location.hash='find'"><b>+</b>일정 추가하기</button>`);
-    if (crews.length) {
-      $('goQuickTitle').textContent = '날짜를 고르고 길을 누르면 바로 알릴 수 있어요';
-      $('goQuickSub').textContent = '저장된 팀 · ' + crews.map(c => `${c.name} ${c.people}명`).join(' · ');
-      $('goQuick').textContent = '길 이름으로 찾기';
-    }
-    const key = gq.trim().toLowerCase();
+    const key = '';   // 이름 검색은 찾기 하나로 모았다 (전체 틀 1차 회의)
     const recent = [...new Set([...mineAll().map(r => r.m + '/' + r.route), ...seen])].map(k => { const [m, ...n] = k.split('/'); return routeOf(m, n.join('/')); }).filter(Boolean).slice(0, 3);   // 최근 세 곳만
     const k2 = key.replace(/[\s·]/g, ''), found = k2 ? routesOn(sel).filter(r => hayOf(r).includes(k2)) : [], list = key ? found.slice(0, 40) : recent;
-    goMap = key ? found : null; $('goMapBtn').hidden = !!key && !found.length; $('goMapBtn').textContent = key ? '지도로 보기 ›' : '지도에서 고르기 ›';
     $('goTitle').textContent = key ? `찾은 곳 ${found.length}개` : recent.length ? '최근에 본 길' : '길 · 암장 찾기';
     $('goList').innerHTML = list.map(goRow).join('') + (found.length > 40 ? '<p class="cap" style="padding:16px 0 8px">앞의 40개만 보여요. 나머지는 지도에서 볼 수 있어요</p>' : '') || `<p class="empty">${key ? '그런 이름의 길이나 암장이 없어요.<br>' + $('tabFindT').textContent + '에서 둘러볼 수 있어요' : '돋보기로 찾거나 지도에서 고르면<br>바로 등록할 수 있어요'}</p>`;
     return;
@@ -3085,8 +3108,9 @@ function renderMore(r) {
 // 산을 고르면 새 화면을 열지 않고, 산 찾기에서 그 산의 길만 남긴다 (다른 조건은 그대로).
 function pickMountain(id) {
   F.fm = id ? [id] : []; F.fz = []; if (id && !inF('fr', regionOf(byId(id)))) F.fr = []; csFromF();
-  if (location.hash === '#find') { render(); document.querySelector('#vFind .rhead')?.scrollIntoView({behavior: still ? 'auto' : 'smooth', block: 'start'}); }
-  else location.hash = 'find';
+  if (location.hash === '#find') { if (id && !artOn() && !history.state?.fl) history.pushState({fl: 1}, '', '#find');   // 뒤로 가기 = 산 목록(1층)
+    render(); document.querySelector('#vFind .rhead')?.scrollIntoView({behavior: still ? 'auto' : 'smooth', block: 'start'}); }
+  else { pickGo = true; location.hash = 'find'; pickGo = false; if (id && !artOn()) history.replaceState({fl: 2}, '', '#find'); }   // 다른 화면에서 산으로 바로 왔다: 휴대폰 뒤로는 그 화면으로, ‹ 는 산 목록으로
 }
 
 // ponytail: 화면에 보이는 2주치 등록을 한 번에 받는다(서버 기본 한도 1000줄). 그보다 많아지면 산·날짜별로 나눠 받는다.
@@ -3166,11 +3190,6 @@ const frDay = s => { const [, mo, d] = s.split('-').map(Number); return `${mo}�
 const frAv = f => avatarEl(f.avatar, f.nick, 'cini', phUrl(f.id, f.photo_v));
 const frRegs = () => { const by = new Map(friends.map(f => [f.id, f])), t = iso(today0);
   return regs.filter(r => r.uid && by.has(r.uid) && r.date >= t).map(r => ({...r, f: by.get(r.uid)})).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0); };
-function drawFrHome() {
-  const rs = frOff ? [] : frRegs().filter(r => { const x = routeOf(r.m, r.route); return x && inMode(x); }).slice(0, 5);
-  $('frBox').hidden = !rs.length;
-  $('frList').innerHTML = rs.map(r => `<button class="crw" data-r="${esc(r.m + '/' + r.route)}" data-date="${r.date}">${frAv(r.f)}<span><strong>${esc(r.f.nick)} · ${frDay(r.date)}</strong><small>${fullOf(r.m, r.route)}</small></span></button>`).join('');
-}
 function drawFr() {
   $('frBlk').hidden = !user || frOff;
   if ($('frBlk').hidden) return;
@@ -3772,8 +3791,6 @@ document.addEventListener('click', async e => {
     if ((await sb.rpc('admin_report_done', {k, i: +id, del: !!del})).error) return toast('처리하지 못했어요. 잠시 뒤 다시 눌러 주세요');
     flags = flags.filter(x => !(x.kind === k && x.id === +id)); toast(del ? '글을 지웠어요' : '신고를 지우고 글은 두었어요'); return render(); }
   if (hit('[data-retry]')) { if (!sb) return location.reload(); netBad = false; render(); return load(); }
-  if (hit('[data-scope]')) { const d = dates[sel]; calPick = dkey(sel); openSheet('cm');   // 산(암장) 고르기. 맨 위 「전체」로 되돌림
-    return loadMonth(d.getFullYear(), d.getMonth()).then(() => $('sheet').open && $('sheet').dataset.key === 'cm' && drawSheet('cm')); }   // 시트 옆 팀 수는 그 달 숫자를 받아야 나온다   // 산(암장) 고르기. 맨 위 「전체」로 되돌림. calPick: 시트에 이날 팀 수가 나오게
   if (hit('[data-why]')) return toast('앱에 올린 팀만 세요. 실제로는 더 있을 수 있어요');
   if (hit('[data-cal]')) return openCal();
   if (el = hit('[data-cm]')) { const n = +el.dataset.cm; if (calMode === 'm') calY += n; else { calM += n; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } } return drawCal(n); }
@@ -3790,7 +3807,6 @@ document.addEventListener('click', async e => {
   if ((el = hit('#calGo')) || (el = hit('#calOk'))) { const reg = el.id === 'calGo', [y, m, d] = calPick.split('-').map(Number);
     return closeCal(() => { goDate(new Date(y, m - 1, d)); if (reg || location.hash.slice(1)) goScope(reg); }); }
   if (hit('[data-dgo]')) return pickMountain('');   // 홈 판은 전체만 세니 찾기도 전체로
-  if (hit('[data-unm]')) return pickMountain('');                                            // 홈 판 단추: 날짜는 이미 골랐으니 범위대로 바로
   if (hit('[data-gotoday]')) return goDate(today0);
   if (hit('[data-today]')) { const dir = Math.sign(today0 - dates[sel]); setBase(today0); sel = Math.max(0, dates.findIndex(d => d.getDay() === 6)); render(); dateFx(dir); return load(); }
   if (el = hit('[data-shift]')) return moveTo(new Date(base.getFullYear(), base.getMonth(), base.getDate() + SPAN * el.dataset.shift), +el.dataset.shift);
@@ -3839,12 +3855,17 @@ document.addEventListener('click', async e => {
     if (matchMedia('(display-mode: standalone)').matches) return toast('이미 앱으로 열려 있어요');
     if (instEvt) { instEvt.prompt(); return; }
     return toast(/iPhone|iPad/.test(navigator.userAgent) ? '아래 공유 단추 → 홈 화면에 추가를 눌러 주세요' : '브라우저 메뉴(⋮) → 홈 화면에 추가 또는 앱 설치를 눌러 주세요'); }
-  if (hit('#fMoreBtn')) { fmax += 60; return render(); }
-  if (el = hit('#hotX')) { hotOpen = !hotOpen; $('hot').classList.toggle('open', hotOpen); $('hot').querySelector('.hotl').inert = !hotOpen;
+  if (hit('#fMoreBtn')) { fmax += 30; return render(); }
+  if (hit('#fMtMore')) { mmax += 20; return render(); }
+  if (hit('#fRtMore')) { smax += 20; return render(); }
+  if (hit('#fqClear')) { fq = ''; $('fq').value = ''; $('fhead').classList.remove('q'); return render(); }
+  if (hit('[data-unr]')) { F.fr = []; csFromF(); return render(); }
+  if (hit('[data-unz]')) { F.fz = []; return render(); }
+  if (hit('#fBack')) { if (history.state?.fl === 1) return history.back(); toL1(); history.replaceState(null, '', '#find'); return render(); }
+  if (el = hit('#hotX')) { hotOpen = !(hotOpen ?? $('seenBox').hidden); $('hot').classList.toggle('open', hotOpen); $('hot').querySelector('.hotl').inert = !hotOpen;
     el.ariaExpanded = hotOpen; el.ariaLabel = hotOpen ? '접기' : '펼치기'; return; }
-  if (hit('#goMapBtn')) { document.activeElement?.blur(); mapSrc = {fv: 'r', hit: goMap || routesOn(sel).filter(inMode), ms: [], reg: true}; mapFocus = null; return openMap(); }   // 내 일정: 찾은 곳만(안 찾았으면 전부) 지도로, 카드에서 바로 등록
   if (hit('#mapBtn')) return openMap();
-  if (hit('#mlistMore')) { mapSrc = {fv: 'r', hit: routesOn(sel).filter(inMode), ms: []}; mapFocus = null; return openMap(); }   // 홈 '산 전체 보기'는 지도로
+  if (hit('#fReset, #fClear') && !artOn() && F.fm.length === 1 && !fq) { for (const k of ['fz', 'fg', 'fl', 'fh']) F[k] = []; return render(); }   // 2층: 산은 남기고 조건만
   if (hit('#fReset, #fClear')) { for (const k in F) F[k] = []; csFromF(); fq = ''; $('fq').value = ''; $('fhead').classList.remove('q'); return render(); }
   // 제목 줄의 돋보기: 그 자리에서 검색칸이 펼쳐진다. 취소: 검색어를 지우고 닫는다. (산 찾기 · 등록 함께)
   if (el = hit('.sbtn')) { const h = el.closest('.fhead'); h.classList.add('q'); return h.querySelector('input').focus(); }
@@ -3888,7 +3909,7 @@ document.addEventListener('click', async e => {
   if (el = hit('[data-level]')) { f.level = el.dataset.level; render(); return pop(`[data-level="${f.level}"]`); }
   if (el = hit('[data-del]')) return delReg(el.dataset.del);
   if (el = hit('[data-more]')) { const r = mineAll().find(x => String(x.id) === el.dataset.more); if (!r) return;
-    const [, mo, dd] = r.date.split('-').map(Number); moreId = r.id; moreStep(false); Object.assign($('moreChat').dataset, {r: r.m + '/' + r.route, date: r.date});
+    const [, mo, dd] = r.date.split('-').map(Number); moreId = r.id; moreStep(false);
     $('moreH').textContent = fullOf(r.m, r.route); $('moreSub').textContent = `${mo}월 ${dd}일 ${WD[new Date(r.date + 'T00:00').getDay()]}요일 · ${byId(r.m).name}`;
     $('moreDlg').showModal(); return $('moreDlg').focus(); }
   if (el = hit('[data-edit]')) {                                                       // 내 등록 고치기: 등록 화면을 그 등록 내용으로 연다
@@ -3942,7 +3963,6 @@ document.addEventListener('click', async e => {
   if (el = hit('[data-confirm]')) { const r = mineAll().find(x => String(x.id) === el.dataset.confirm); if (!r || busy) return;
     busy = true; const ok = await editReg(r, {...r, confirmed: true}); busy = false;
     if (ok) { toast('가는 걸로 바꿨어요'); render(); } return; }
-  if (hit('#goQuick')) { const h = document.querySelector('#vGo .fhead'); h.classList.add('q'); return h.querySelector('input').focus(); }
   if (el = hit('[data-soon]')) toast(`'${el.dataset.soon}' 화면은 다음 단계에서 만들어요`);
 });
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { const r = d.getBoundingClientRect(); if (e.target === d && !d.dataset.closing && (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right)) {   // 창 위 빈 곳을 누르면 아래로 내려가며 닫힌다 (모든 창 공통)
@@ -4261,7 +4281,7 @@ async function repSend() {
   if (error) return toast('보내지 못했어요. 잠시 뒤 다시 해 주세요');
   aim(false); mapList(); toast('고마워요! 확인하고 지도에 반영할게요');
 }
-const mapCapSet = ps => $('mapCap').textContent = mapSrc.pick ? `${calDayTxt()}에 갈 곳 고르기` : `${mapSrc.fv === 'm' ? '산' : goMap && mapSrc.reg ? '찾은 곳' : artOn() ? '암장' : '길'} ${ps.reduce((a, p) => a + (mapSrc.fv === 'm' ? 1 : p.n), 0)}${mapSrc.fv === 'm' ? '곳' : '개'} · ${label(sel)}`;
+const mapCapSet = ps => $('mapCap').textContent = mapSrc.pick ? `${calDayTxt()}에 갈 곳 고르기` : `${mapSrc.fv === 'm' ? '산' : artOn() ? '암장' : '길'} ${ps.reduce((a, p) => a + (mapSrc.fv === 'm' ? 1 : p.n), 0)}${mapSrc.fv === 'm' ? '곳' : '개'} · ${label(sel)}`;
 async function openMap() {
   if (!mapSrc) return;
   $('mapv').hidden = false; $('mapSheet').hidden = true; $('mapRg').hidden = !mapSrc.pick; if ($('mapZoom').style.visibility !== 'hidden') { kmRun++; $('mapZoom').style.visibility = 'hidden'; } aim(false); sheetTo(sheetStops()[1]); history.pushState({map: MAPTOK}, '');
@@ -4569,10 +4589,13 @@ $('demoBar').hidden = !DEMO; document.documentElement.classList.toggle('demo', D
 addEventListener('scroll', () => document.documentElement.classList.toggle('scrolled', scrollY > 6), {passive: true});
 $('newbie').addEventListener('change', e => { f.newbie = e.target.checked; });
 $('tbd').addEventListener('change', e => { f.confirmed = !e.target.checked; });
+// 찾기 2층 → 1층: 산 · 구역 · 조건을 같이 비운다 (숨은 조건이 남지 않게)
+const toL1 = () => { for (const k of ['fm', 'fz', 'fg', 'fl', 'fh']) F[k] = []; fq = ''; $('fq').value = ''; $('fhead').classList.remove('q'); csFromF(); };
+let pickGo = false;   // 해시를 바꿀 때 크롬이 바로 쏘는 popstate 는 「뒤로」가 아니다
+addEventListener('popstate', () => { if (!pickGo && location.hash === '#find' && !history.state?.fl && !artOn() && F.fm.length === 1) { toL1(); render(); } });
 addEventListener('popstate', () => { if (location.hash === '#reg' && !editing && regStep !== 'pick' && crews.length && !history.state?.rq) { regStep = 'pick'; render(); } });   // 등록 단계 뒤로
 $('edu').addEventListener('change', e => { f.edu = e.target.checked; });
 $('fq').addEventListener('input', e => { fq = e.target.value; render(); });
-$('gq').addEventListener('input', e => { gq = e.target.value; render(); });
 $('sheetQ').addEventListener('input', sheetFilter);
 // 공유 링크로 바로 들어온 길 화면(state.link)은 앞 화면이 없다 → 뒤로 대신 홈으로
 function goBack() { if (history.state?.link) location.replace('#'); else history.back(); }
