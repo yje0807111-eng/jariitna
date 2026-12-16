@@ -1465,14 +1465,15 @@ details[open]>.psum::after{transform:rotate(-90deg)}
 #seenList .route .no{display:none}
 .hotm>small{padding:0;background:none;color:var(--sub);font-weight:700}
 /* 내 일정 (화면 다듬기 10단계): 상자 없이 선으로 나눈 줄, 날짜는 먹색(오늘 · 내일만 주황), 요약은 길 이름 아래 한 줄, 그날 팀 수는 오른쪽 */
-.myreg{gap:16px;padding-bottom:24px}
+.myreg{gap:16px;padding-bottom:14px}   /* 줄 사이 여백 40 → 26px */
+#goMineBox{margin-top:6px}   /* 제목 바로 아래부터 일정 */
 .myreg.sat,.myreg.sun,html.dark .myreg.sat{--dc:var(--ink)}
 .myreg.soon{--dc:var(--brand-ink)}
 .tdt small{font-size:.72rem;font-weight:700;color:var(--sub)}
 .tdt b{font-size:1.44rem}
 .tdt em,.myreg.soon .tdt em{padding:0;background:none;font-size:.72rem;font-weight:700;color:var(--sub)}
 .myreg.soon .tdt em{color:var(--brand-ink)}
-.tcd{padding:0 0 16px;border-radius:0;background:none;box-shadow:inset 0 -1px 0 var(--rule)}
+.tcd{padding:0 0 12px;border-radius:0;background:none;box-shadow:inset 0 -1px 0 var(--rule)}
 .mr .ball{display:none}
 .tcd .mr .info small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.big .tcd .mr .info small{white-space:normal}   /* 큰 글자에선 자르지 않고 두 줄 */
