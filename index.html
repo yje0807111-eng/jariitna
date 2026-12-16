@@ -2349,7 +2349,7 @@ function logOpen(id) { const r = pastAll().find(x => String(x.id) === String(id)
   logWith = []; $('logMem').hidden = true;
   if (lg == null && DEMO) { logWith = DEMOFR.map(x => ({...x, on: true})); logMemDraw(); }
   if (lg == null && memOn() && !LOGLOCAL) sb.rpc('reg_people', {reg: r.id}).then(({data}) => { if (logId !== String(r.id)) return;   // 같이 간 사람: 기본 모두 체크, 안 간 사람은 눌러서 뺀다
-    logWith = (data || []).filter(x => x.id !== user.id).map(x => ({...x, on: true})); logMemDraw(); });
+    logWith = (data || []).filter(x => x.id !== user.id).map(x => { const f = friends.find(y => y.id === x.id); return {...x, avatar: f?.avatar, photo_v: f?.photo_v, on: true}; }); logMemDraw(); });   // 서버 명단엔 이름만 있어서 그림은 친구 목록에서 (친구가 아니면 첫 글자)
   $('logDlg').showModal(); $('logDlg').focus(); }
 let logWith = [];
 const memRow = (f, on, attr, sub = '') => `<span class="cchip" aria-current="${on}"><button ${attr} aria-pressed="${on}">${avatarEl(f.avatar, f.nick, 'cini s', phUrl(f.id, f.photo_v))}<span>${esc(f.nick)}${sub ? `<small>${sub}</small>` : ''}</span></button></span>`;
