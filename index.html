@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#C6D3DB">
+<meta name="theme-color" content="#D5DEDD">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.png">
@@ -30,7 +30,7 @@
 <style>
 :root{
   /* 밝은 화면: 새하얀 색 대신 따뜻한 종이 빛(미색). 카드도 순백이 아니라 한 단계 밝은 미색. */
-  --bg:#E9E5DC; --card:#F4F1E9; --ink:#191F1C; --sub:#52564D; --line:#DBD6CB;
+  --bg:#E9E5DC; --top:#D5DEDD; --top2:#E3E2DA; --card:#F4F1E9;   /* --top · --top2: 화면 맨 위(카메라 구역까지) 하늘빛, 아래로 --bg 에 녹는다 */ --ink:#191F1C; --sub:#52564D; --line:#DBD6CB;
   --brand:#B9500A; --brand-soft:#F1DDCA;
   --ok:#147A55; --ok-bg:#D8E9DE; --mid:#A86100; --mid-bg:#F3E4C6; --full:#C7352B; --full-bg:#F2D9D4;
   --press:#DCD7CC; --hair:#C8C2B6; --ph:#7B7E73; --dim:rgba(40,32,10,.06); --out:#D2CDC2; --glass:#F4F1E9;
@@ -46,7 +46,7 @@
 html.dark{
   --brand-ink:var(--brand); --full-ink:var(--full); --ini:rgba(243,241,236,.14);
   color-scheme:dark;
-  --bg:#070A09; --card:#161E1B; --glass:rgba(24,33,29,.9); --ink:#F3F1EC; --sub:#B9C2BD; --line:rgba(255,255,255,.09);
+  --bg:#070A09; --top:#1D2A27; --top2:#0F1715; --card:#161E1B; --glass:rgba(24,33,29,.9); --ink:#F3F1EC; --sub:#B9C2BD; --line:rgba(255,255,255,.09);
   --brand:#FFB86B; --brand-soft:rgba(255,184,107,.14);
   --ok:#8FE3BD; --ok-bg:rgba(122,220,170,.14); --mid:#FFD27A; --mid-bg:rgba(255,200,100,.14); --full:#FF8A7E; --full-bg:rgba(255,120,110,.16);
   --press:#232D29; --hair:rgba(255,255,255,.16); --ph:#7F8A85; --dim:rgba(255,255,255,.08); --out:#020403; --nav:rgba(14,20,18,.78); --art-end:#161E1B;
@@ -70,7 +70,7 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic
    배경: 해 뜨기 전 하늘, 멀고 가까운 능선 두 겹, 그 사이로 지나가는 안개. 모두 아주 느리게 움직인다.
    글씨와 카드가 먼저 보이도록 그림 전체에 어두운 막(.shade)을 덮어 흐리게 눌러 둔다. */
 /* 하늘·능선·막의 색은 밝은 화면과 어두운 화면이 따로 가진다 (아래 --sky, --r1, --r2, --sh0~2, --sun). */
-.bg{background:var(--bg)}   /* 바탕은 단색. 산 · 해 · 안개 그림은 걷었다 (화면 다듬기 2단계) */
+.bg{background:linear-gradient(180deg,var(--top) 0,var(--top2) 280px,var(--bg) 520px)}   /* 위쪽만 하늘빛, 아래는 단색 (바탕 비교 가 안). .bg 는 화면에 붙어 있어 상태 표시줄 · 카메라 구역부터 칠해진다 */
 .scene{position:absolute;inset:0;display:none}
 .scene .sun{position:absolute;left:50%;top:39%;width:240px;height:240px;margin:-120px;border-radius:50%;opacity:var(--sun);
   background:radial-gradient(circle,#FFD9A0 0%,rgba(255,170,110,.5) 28%,transparent 66%);filter:blur(8px);animation:sun 11s ease-in-out infinite alternate}
@@ -97,8 +97,8 @@ button,input{font:inherit;color:inherit;border:0;background:none}
 button{cursor:pointer}
 [hidden]{display:none!important}
 .app{transition:opacity .35s ease;position:relative;z-index:1;max-width:480px;margin:0 auto;min-height:100dvh;padding:env(safe-area-inset-top) 20px calc(110px + env(safe-area-inset-bottom))}
-/* 앱(Capacitor)은 화면 맨 위 상태 표시줄 · 카메라 구멍 밑까지 그린다 → 그 높이만큼 뒤 배경을 흐리게 비추는 막을 깔고(아래 끝은 스르르 사라짐) 내용은 그 아래부터 */
-body::after{content:"";position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 14px);z-index:59;pointer-events:none;background:linear-gradient(color-mix(in srgb,var(--bg) 55%,transparent),transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent);mask-image:linear-gradient(#000 calc(100% - 14px),transparent)}
+/* 앱(Capacitor)은 화면 맨 위 상태 표시줄 · 카메라 구멍 밑까지 그린다 → 그 높이만큼 바탕 맨 위 하늘빛(--top)과 같은 색 막을 깔고(아래 끝은 스르르 사라짐) 내용은 그 아래부터 */
+body::after{content:"";position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 14px);z-index:59;pointer-events:none;background:linear-gradient(var(--top) calc(100% - 14px),transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent);mask-image:linear-gradient(#000 calc(100% - 14px),transparent)}
 html:not(.native) body::after{display:none}   /* 브라우저는 상태 표시줄을 따로 그려 준다 */
 
 header{display:flex;align-items:center;justify-content:space-between;padding:18px 0 6px}
@@ -697,7 +697,7 @@ html.big .mr .cnt small{display:none}
 html.big .mr::after{display:none}
 html.big .acc .tt small{white-space:normal}
 html.big .route{gap:12px}
-.demobar{position:fixed;left:50%;top:env(safe-area-inset-top);transform:translateX(-50%);z-index:60;width:min(100%,480px);display:flex;align-items:center;justify-content:center;min-height:40px;text-align:center;background:var(--bg);box-shadow:inset 0 -1px 0 var(--hair);color:var(--ink);font-size:.83rem;font-weight:800;text-decoration:none;white-space:nowrap}   /* 주황 띠 대신 차분한 바 · 누르는 높이 40 */
+.demobar{position:fixed;left:50%;top:env(safe-area-inset-top);transform:translateX(-50%);z-index:60;width:min(100%,480px);display:flex;align-items:center;justify-content:center;min-height:40px;text-align:center;background:var(--top);box-shadow:inset 0 -1px 0 var(--hair);color:var(--ink);font-size:.83rem;font-weight:800;text-decoration:none;white-space:nowrap}   /* 주황 띠 대신 차분한 바 · 누르는 높이 40 */
 .demobar[hidden]{display:none}
 html.demo .app{padding-top:40px}
 html.demo .stick{top:40px}
@@ -1097,7 +1097,7 @@ details[open]>summary.srow b::after{transform:rotate(-90deg)}
    맨 위에 있을 땐 투명해서 뒷배경이 그대로 이어지고, 내리기 시작하면 흐린 유리가 서서히 깔린다. 유리의 아래 끝은 선 없이 풀려서 잘려 보이지 않는다. */
 .stick{position:sticky;top:env(safe-area-inset-top);z-index:20;margin:0 -20px;padding-left:20px;padding-right:20px}
 .stick::before{content:"";position:absolute;inset:0 0 -16px;z-index:-1;pointer-events:none;opacity:0;transition:opacity .25s;
-  background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.25);backdrop-filter:blur(18px) saturate(1.25);
+  background:color-mix(in srgb,var(--top) 62%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.25);backdrop-filter:blur(18px) saturate(1.25);
   -webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent);mask-image:linear-gradient(#000 calc(100% - 16px),transparent)}
 html.scrolled .stick::before{opacity:1}
 header.stick{padding-top:10px;padding-bottom:8px}
@@ -2628,7 +2628,7 @@ function render() {
   const hc = document.documentElement.classList, fsz = hc.contains('big') ? 'l' : hc.contains('small') ? 's' : 'm';
   document.querySelectorAll('[data-fs]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fs === fsz));
   document.querySelectorAll('[data-dark]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.dark === '1') === dark));
-  document.querySelector('meta[name=theme-color]').content = dark ? '#04060B' : '#C6D3DB';
+  document.querySelector('meta[name=theme-color]').content = dark ? '#1D2A27' : '#D5DEDD';   // --top 과 같게: 브라우저 상태 표시줄도 하늘빛
 
   const d = dates[sel], day = label(sel);
   // 날짜 줄: 고른 날 칩만 넓어져서 '몇 월 무슨 요일'과 그날 전체 팀 수를 보여 준다. 고른 칩을 한 번 더 누르면 달력이 열린다.
