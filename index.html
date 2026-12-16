@@ -383,7 +383,7 @@ button.route:active,a.route:active{filter:brightness(.95)}
 .dmh .ca{flex:none;padding:6px 10px;border-radius:99px;background:var(--bg);font-size:.75rem;font-weight:700;color:var(--sub)}
 .dmt .cl{display:flex;flex-direction:column;gap:10px;margin-top:16px;max-height:340px;overflow-y:auto;overscroll-behavior:contain}
 .dmt .empty{padding:14px 0;font-size:.85rem}
-/* 채팅 탭: 목록은 틀 없이 화면 폭을 다 쓰고 날짜 소제목 · 가는 줄로만 나눈다 */
+/* 친구 탭: 목록은 틀 없이 화면 폭을 다 쓰고 날짜 소제목 · 가는 줄로만 나눈다 */
 #vTalk .card{background:none;box-shadow:none;border:0;border-radius:0;padding-left:0;padding-right:0;backdrop-filter:none;-webkit-backdrop-filter:none}
 #talkList{padding-top:4px;padding-bottom:4px}
 .tfr{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:none}
@@ -1064,8 +1064,7 @@ details[open]>.psum::after{transform:rotate(90deg)}
 #meQuick{padding-top:0;padding-bottom:0}
 .crw{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 0;border-bottom:1px solid var(--line);text-align:left}
 .crw:active{opacity:.6}
-#meFr{padding-top:0;padding-bottom:0}
-#meFr .cini:not([style]),#talkSch .cini:not([style]){background:#FFD27A}
+#talkSch .cini:not([style]){background:#FFD27A}
 div.crw:active{opacity:1}
 .crw .frx{font-size:1.3rem;color:var(--ph);letter-spacing:1px;padding:8px 4px}
 .crw>span:not(.cini){flex:1;min-width:0}
@@ -1370,7 +1369,7 @@ html.dark .card.prof{background:var(--well);box-shadow:none}
 /* 친구 · 저장된 팀 줄 (화면 다듬기 5단계): 64px 줄, 동그라미 40, 머리글자 한 색, ⋯ 는 줄 끝 48px 칸 */
 .crw{gap:16px;padding:8px 0}
 .crw .cini,.crw .cini.s{width:40px;height:40px;font-size:.95rem}
-#meFr .cini:not([style]),#talkSch .cini:not([style]),.tfr .cini:not([style]){background:var(--ini);color:var(--ink)}
+#talkSch .cini:not([style]),.tfr .cini:not([style]){background:var(--ini);color:var(--ink)}
 .crw>i,.crw .frx{flex:none;display:grid;place-items:center;width:48px;min-width:48px;height:48px;margin-right:-14px;padding:0;letter-spacing:0;color:var(--sub)}
 .crwadd{gap:16px;min-height:64px;font-size:1rem;font-weight:700;color:var(--ink)}
 .crwadd b{background:none;box-shadow:inset 0 0 0 1.5px var(--edge);color:var(--brand-ink);font-weight:700}
@@ -1650,13 +1649,13 @@ html.dark .cchip[aria-current=true]>button:first-child::after{background-image:u
 
   </main>
 
-  <!-- 채팅: 길 채팅방과 1:1 대화를 한 목록에 -->
+  <!-- 친구: 얼굴 · 친구 일정 · 1:1 대화 (코드 이름은 talk 그대로) -->
   <main id="vTalk" hidden>
-    <header class="stick"><h1 class="pg">채팅</h1></header>
+    <header class="stick"><h1 class="pg">친구</h1></header>
     <div class="tfr" id="talkFr" hidden></div>
     <div class="sec" id="talkSchH" hidden><h2>친구 일정</h2><span class="cap">앞으로 2주</span></div>
     <section class="card set" id="talkSch" hidden></section>
-    <div class="sec"><h2>대화</h2></div>
+    <div class="sec" id="talkH"><h2>대화</h2></div>
     <section class="card set" id="talkList"></section>
   </main>
 
@@ -1681,11 +1680,6 @@ html.dark .cchip[aria-current=true]>button:first-child::after{background-image:u
     </div>
 
     <div class="ridge" aria-hidden="true"><svg width="30" height="10" viewBox="0 0 30 10"><path d="M0 9.5h4l6-6 3.5 3L19 .8l8.5 8.7H30"/></svg></div>
-    <div class="blk" id="frBlk" hidden>
-    <div class="sec"><h2>친구</h2><span class="cap" id="meFrCap"></span></div>
-    <section class="card set" id="meFr"></section>
-    </div>
-
     <div class="blk">
     <div class="sec"><h2>저장된 팀</h2><span class="cap" id="meQuickCap"></span></div>
     <section class="card set" id="meQuick"></section>
@@ -1865,7 +1859,7 @@ html.dark .cchip[aria-current=true]>button:first-child::after{background-image:u
   <button id="tabHome" onclick="location.hash=''"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5z"/></svg>홈</button>
   <button id="tabFind" onclick="location.hash='find'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span id="tabFindT">찾기</span></button>
   <button id="tabGo" onclick="location.hash='go'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>내 일정</button>
-  <button id="tabTalk" onclick="location.hash='talk'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>채팅</button>
+  <button id="tabTalk" onclick="location.hash='talk'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M15.5 4.7a3.5 3.5 0 0 1 0 6.6M17.5 14.4c2.3.6 4 2.6 4 5.6"/></svg>친구</button>
   <button id="tabMe" onclick="location.hash='me'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>내 정보</button>
 </div></nav>
 <dialog id="ntcDlg" aria-labelledby="ntcH" tabindex="-1">
@@ -2721,7 +2715,6 @@ function render() {
       : `<div><strong>서버에 연결하지 못했어요</strong><small>인터넷을 확인해 주세요 <button class="retry" data-retry>다시 시도</button></small></div>`;
     const n = mineAll().length;
     drawLog(pastAll());
-    drawFr();
     $('meQuickCap').textContent = crews.length ? `${crews.length} / ${CREWMAX}` : '';
     $('meQuick').innerHTML = crews.map((c, i) => `<button class="crw" data-crewed="${i}" aria-label="${esc(c.name)} 고치기">${crewIni(c)}<span><strong>${esc(c.name)}</strong><small>${crewShort(c)}</small></span><i aria-hidden="true">⋯</i></button>`).join('')
       + (crews.length < CREWMAX ? '<button class="crwadd" data-crewed="new"><b>+</b>새 팀 만들기</button>' : '');
@@ -3119,20 +3112,9 @@ async function favToggle(m, zn) { if (needLogin()) return; const on = isFav(m, z
   if (error) return toast(/limit/.test(error.message) ? '즐겨찾기는 20곳까지예요' : '저장하지 못했어요. 잠시 뒤 다시 해 주세요');
   favs = on ? favs.filter(f => !(f.mountain === m && f.zone === zn)) : [...favs, {mountain: m, zone: zn}];
   toast(on ? `${zn} 즐겨찾기를 뺐어요` : `${zn}을 즐겨찾기했어요. 홈에서 모아 볼 수 있어요`); render(); }
-const frDay = s => { const [, mo, d] = s.split('-').map(Number); return `${mo}월 ${d}일 ${WD[new Date(s + 'T00:00').getDay()]}`; };
 const frAv = f => avatarEl(f.avatar, f.nick, 'cini', phUrl(f.id, f.photo_v));
 const frRegs = () => { const by = new Map(friends.map(f => [f.id, f])), t = iso(today0);
   return regs.filter(r => r.uid && by.has(r.uid) && r.date >= t).map(r => ({...r, f: by.get(r.uid)})).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0); };
-function drawFr() {
-  $('frBlk').hidden = !user || frOff;
-  if ($('frBlk').hidden) return;
-  const rs = frRegs();
-  $('meFrCap').textContent = friends.length ? `${friends.length}명` : '';
-  $('meFr').innerHTML = friends.map(f => { const n = rs.find(r => r.uid === f.id);
-    return `<div class="crw" data-talk="${f.id}">${frAv(f)}<span><strong>${esc(f.nick)}</strong><small>${n ? `${frDay(n.date)} · ${fullOf(n.m, n.route)}` : '2주 안에 올린 일정이 없어요'}</small></span><button class="frx" data-frdel="${f.id}" aria-label="${esc(f.nick)} 친구 끊기">⋯</button></div>`; }).join('')
-    + `<button class="crwadd" id="frInvite"><b>+</b>친구 초대 링크 보내기</button>`
-    + (friends.length ? '' : '<p class="cap" style="padding:0 0 16px">링크를 받은 사람이 「친구 되기」를 누르면 서로 가는 날이 보여요</p>');
-}
 async function frInvite() {
   if (needLogin()) return;
   const {data, error} = await sb.rpc('friend_code'); if (error) return toast('링크를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요');
@@ -3141,7 +3123,7 @@ async function frInvite() {
 async function frDel(id) { const f = friends.find(x => x.id === id); if (!f) return;
   if (!await ask(`${f.nick}님과 친구를 끊을까요?`, '서로 일정이 더는 안 보여요. 다시 맺으려면 초대 링크가 있어야 해요', '아니요', '끊기', true)) return;
   const {error} = await sb.rpc('friend_remove', {f: id}); if (error) return toast('끊지 못했어요. 잠시 뒤 다시 해 주세요');
-  toast('친구를 끊었어요'); load(); }
+  toast('친구를 끊었어요'); if (location.hash === '#room') location.replace('#talk'); load(); }
 // 초대 링크로 들어왔으면 로그인한 뒤 한 번 묻는다
 async function frResume() { const c = localStorage.getItem('frWant'); if (!c || !sb) return;
   if (!user) { if (!frAsked) { frAsked = true; needLogin(); $('loginSub').textContent = '로그인하면 친구 초대를 받을 수 있어요'; } return; }
@@ -3157,7 +3139,7 @@ async function frResume() { const c = localStorage.getItem('frWant'); if (!c || 
   if (r.error) return toast({blocked: '이 사람과는 친구가 될 수 없어요', full: '친구는 300명까지예요', nocode: '바뀌었거나 없는 초대 링크예요'}[r.error.message] || '친구가 되지 못했어요. 잠시 뒤 다시 해 주세요');
   toast(sl ? `${p.nick}님 팀에 들어갔어요. 같이 가는 일정은 내 일정에 있어요` : `${p.nick}님과 친구가 됐어요`); load(); }
 // ── 팀에게 쪽지 ── 같은 날 같은 길에 둘 다 등록한 사람끼리만 (supabase/migrate-dm.sql). 내 일정 카드 아래에 펼친다.
-let dms = [], dmOpen = new Set(), dmSub = null, dmOff = false;   // 1:1 대화는 채팅 탭의 방(room)에서 연다
+let dms = [], dmOpen = new Set(), dmSub = null, dmOff = false;   // 1:1 대화는 친구 탭의 방(room)에서 연다
 const hm = s => { const d = new Date(s); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
 // 말풍선 하나. name = 이름 줄(없으면 ''), cont = 같은 사람이 이어 쓴 글, acts = 눌렀을 때 열리는 버튼들
 const bubble = (body, mine, name, meta, acts, cont, av = '') => `<div class="cm${mine ? ' me' : ''}${cont ? ' cont' : ''}${av && !mine ? ' ha' : ''}">${av && !mine && !cont ? av : ''}${name && !cont && !mine ? `<small>${name}</small>` : ''}<div class="cb"><p>${esc(body)}</p><time>${meta}</time></div>${acts ? `<span class="cx">${acts}</span>` : ''}</div>`;
@@ -3241,7 +3223,7 @@ function dmCard(r) {
     const {label, avh, sub} = info(u), l = last(u), un = msgs.filter(x => x.sender === u && x.recipient === me && !x.read_at).length;
     return `<button class="dmr${un ? ' un' : ''}" data-dmth="${u}" data-dmkey="${esc(key)}">${avh}<span class="dmi"><strong>${label}</strong><small>${l ? esc(l.body) : sub}</small></span><span class="dme">${l ? `<time>${hm(l.created_at)}</time>` : ''}${un ? `<b>${un}</b>` : ''}</span></button>`; }).join('') + '</div>'];
 }
-// ── 채팅 탭 ── 친구가 언제 어디 가는지 모아 보는 곳 + 1:1 대화 (supabase/migrate-friends.sql · migrate-talk.sql).
+// ── 친구 탭 ── 친구가 언제 어디 가는지 모아 보는 곳 + 1:1 대화 (supabase/migrate-friends.sql · migrate-talk.sql).
 // 길 채팅방(그 길에 오는 모두)은 길 화면 안에 그대로 두고, 여기에는 1:1 대화만 모은다. 길 채팅에서 사람을 눌러 1:1 로 넘어온다.
 // 1:1 대화는 사람마다 하나. 친구에게는 길 · 날짜 없이, 친구가 아니면 같은 날 같은 길에 가는 일정에 붙여서 보낸다.
 let room = null;
@@ -3260,29 +3242,30 @@ const kTime = s => { const d = new Date(s), h = d.getHours(); return `${h < 12 ?
 const ago = s => iso(new Date(s)) === iso(new Date()) ? kTime(s) : iso(new Date(s)) === iso(new Date(Date.now() - 864e5)) ? '어제' : `${new Date(s).getMonth() + 1}월 ${new Date(s).getDate()}일`;
 const MSG_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>';
 function drawTalk() {
-  const off = !user;
-  $('talkFr').hidden = off || frOff; $('talkSchH').hidden = $('talkSch').hidden = off || frOff;
-  if (off) { $('talkList').innerHTML = `<p class="empty">로그인하면 친구가 언제 어디 가는지 보고<br>같은 날 가는 팀과 대화할 수 있어요</p><button class="crwadd" id="talkLogin">카카오로 로그인</button>`; return; }
+  const off = !user && !DEMO;   // 예시 모드는 로그인 전에도 예시 친구를 그린다
+  $('talkFr').hidden = off || frOff || !friends.length; $('talkSchH').hidden = $('talkSch').hidden = off || frOff; $('talkH').hidden = off;
+  if (off) { $('talkList').innerHTML = `<p class="empty">친구가 언제 어느 길에 가는지 모아 봐요<br><small>로그인하고 초대 링크를 보내면, 친구의 일정과 1:1 대화가 여기 모여요</small></p><button class="crwadd" id="talkLogin">카카오로 로그인</button>`; return; }
   $('talkFr').innerHTML = friends.map(f => `<button data-room="p|${f.id}">${frAv(f)}<small>${esc(f.nick)}</small></button>`).join('') + `<button class="tfinv" aria-label="친구 초대"><span class="cini tfadd">+</span><small>초대</small></button>`;
   // 친구 일정: 날짜별로. 나도 같은 날 같은 길이면 표시
   const mine = new Set(mineAll().map(rKey)); let d0 = '';
   $('talkSch').innerHTML = frRegs().map(r => { const h = r.date !== d0 ? `<p class="pm">${dayLab(r.date)}${r.date === iso(today0) ? ' · 오늘' : ''}</p>` : ''; d0 = r.date;
     const sub = fullOf(r.m, r.route) + '<br>' + [r.start != null && clock(r.start) + ' 출발', r.people + '명'].filter(Boolean).map(x => `<span>${x}</span>`).join(' · ');   // 길 이름 한 줄, 출발 · 인원 한 줄 (안 잘리게)
     return h + `<div class="crw tsch"><button class="tgo" data-r="${esc(r.m + '/' + r.route)}" data-date="${r.date}">${frAv(r.f)}<span><strong>${esc(r.f.nick)}${mine.has(rKey(r)) ? '<i class="tbadge">나도 가요</i>' : ''}</strong><small>${sub}</small></span></button><button class="frx" data-room="p|${r.f.id}" aria-label="${esc(r.f.nick)}에게 메시지">${MSG_SVG}</button></div>`; }).join('')
-    || `<p class="cap" style="padding:16px 0">${friends.length ? '친구들이 앞으로 2주 안에 올린 일정이 없어요' : '친구를 초대하면 언제 어디 가는지 여기 모여요'}</p>`;
+    || (friends.length ? `<p class="cap" style="padding:16px 0">친구들이 앞으로 2주 안에 올린 일정이 없어요</p>` : `<button class="crwadd" id="frInvite"><b>+</b>친구 초대 링크 보내기</button><p class="cap" style="padding:0 0 16px">링크를 받은 사람이 「친구 되기」를 누르면 서로 가는 날이 보여요</p>`);
+  if (!user) { $('talkList').innerHTML = `<p class="cap" style="padding:16px 0">로그인하면 친구와 1:1 로 대화할 수 있어요</p><button class="crwadd" id="talkLogin">카카오로 로그인</button>`; return; }   // 예시 모드 · 비로그인
   const ppl = [...new Set(dms.map(x => x.sender === user.id ? x.recipient : x.sender))].filter(u => !chatBlocks?.has(u));
   $('talkList').innerHTML = ppl.map(u => { const l = dms.filter(x => x.sender === u || x.recipient === u).at(-1); return [l.created_at, u, l]; }).sort((a, b) => a[0] < b[0] ? 1 : -1).map(([, u, l]) => {
     const w = who(u), un = pUnread(u);
     return `<button class="dmr${un ? ' un' : ''}" data-room="p|${u}">${w.av}<span class="dmi"><strong>${esc(w.nick)}${w.f ? '<i class="tbadge">친구</i>' : ''}</strong><small>${esc(l.body)}</small></span><span class="dme"><time>${ago(l.created_at)}</time>${un ? `<b>${un}</b>` : ''}</span></button>`; }).join('')
-    || `<p class="cap" style="padding:16px 0">친구에게 메시지를 보내거나, 길 채팅에서 사람을 눌러 1:1 로 대화해 보세요</p>`;
+    || `<p class="cap" style="padding:16px 0">친구 일정의 말풍선이나 길 채팅의 사람을 누르면 대화가 여기 모여요</p>`;
 }
-function openRoom(o) { if (needLogin() || !o.u || o.u === user.id) return; room = o; if (location.hash === '#room') render(); else location.hash = 'room'; }
+function openRoom(o) { if (needLogin() || !o.u || o.u === user.id) return; if (String(o.u).startsWith('demo-')) return toast('예시 친구라 대화는 열 수 없어요'); room = o; if (location.hash === '#room') render(); else location.hash = 'room'; }
 // 대화방: 카톡처럼 날짜 줄 · 같은 사람이 같은 분에 보낸 글은 묶고 시각은 마지막에만 · 안 읽은 내 글에 '1' · 눌러서 복사 · 신고
 function drawRoom() {
   const u = room.u, w = who(u), me = user.id, th = dms.filter(x => x.sender === u || x.recipient === u), k = w.f ? '' : sharedKey(u, room.k);
   $('rmAv').innerHTML = w.av; $('rmTitle').textContent = w.nick;
   $('rmSub').textContent = w.f ? '친구' : k ? `${dayLab(k.split('/').pop())} 같은 길에 가는 팀` : '같이 가는 일정이 끝났어요';
-  $('rmAct').innerHTML = `<button class="ca" data-cblk="${u}">차단</button>`;
+  $('rmAct').innerHTML = `${w.f ? `<button class="ca" data-frdel="${u}">친구 끊기</button>` : ''}<button class="ca" data-cblk="${u}">차단</button>`;   // 친구 끊기는 그 사람 방 안에 (친구 2차 회의)
   const same = (a, b) => a && b && a.sender === b.sender && kTime(a.created_at) === kTime(b.created_at) && iso(new Date(a.created_at)) === iso(new Date(b.created_at)) && ctxOf(a) === ctxOf(b);
   let day = '', ctx = null;
   $('rmList').innerHTML = th.map((x, i) => { const d = iso(new Date(x.created_at)), c = ctxOf(x), mine = x.sender === me; let h = '';
@@ -3744,7 +3727,6 @@ document.addEventListener('click', async e => {
     toast(yes ? '승인했어요. 지도 핀이 옮겨 갔어요' : '제보를 지웠어요'); return render(); }
   if (hit('#frInvite,.tfinv,.crinv')) return frInvite();
   if (el = hit('[data-frdel]')) return frDel(el.dataset.frdel);
-  if (el = hit('[data-talk]')) return openRoom({u: el.dataset.talk});
   if (el = hit('[data-crewed]')) return crewOpen(el.dataset.crewed === 'new' ? 'new' : +el.dataset.crewed);
   if (el = hit('[data-opt]')) { const k = $('sheet').dataset.key; setF(k, el.dataset.opt);
     if (k in F) { render(); return drawSheet(k); }                                      // 여러 개 고르는 조건: 창은 그대로 두고 뒤의 목록만 바뀐다
