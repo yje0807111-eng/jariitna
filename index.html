@@ -408,7 +408,7 @@ button.route:active,a.route:active{filter:brightness(.95)}
 .srt .sloc{font-size:.78rem;font-weight:700;color:var(--sub)}
 .srt .sroute{font-size:1.12rem;font-weight:800;margin-top:2px}
 .srt .steam{font-size:.83rem;font-weight:800;color:var(--sub);margin-top:2px}
-.rqpub{margin-top:14px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.seg2{grid-template-columns:1fr 1fr;margin-top:10px}#regPubCap{margin-top:10px}
 .smore{display:block;width:100%;min-height:44px;font-weight:800;font-size:.89rem;color:var(--sub)}
 .smore::after{content:"";display:inline-block;width:7px;height:7px;margin:0 0 3px 8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .smore[aria-expanded=true]::after{transform:rotate(-135deg);margin-bottom:-1px}
@@ -1891,6 +1891,8 @@ html.dark .cchip[aria-current=true]>button:first-child::after{background-image:u
 
     <a class="card ntlink parkn" id="regPark" href="https://www.knps.or.kr/" target="_blank" rel="noopener" hidden><img class="ic" src="img/ic/mt.webp" alt=""><span><b>공단 신청은 따로예요</b><small></small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
 
+    <section class="card" id="regPub" hidden><p class="qcap"><b>팀 정보</b></p>   <!-- 친구에게 팀원을 보일지: 기본 공개, 등록할 때마다 고른다 -->
+      <div class="seg seg2" role="group" aria-label="팀 정보 공개"><button data-rqpub="1">공개</button><button data-rqpub="0">비공개</button></div><p class="cap" id="regPubCap"></p></section>
     <label class="check rtbd" id="tbdRow"><input type="checkbox" id="tbd"><span>날씨 보고 정할래요<small>다른 팀에게 「아직 몰라요」로 보여요</small></span></label>
     <div class="cta" id="regCta"><button id="regGo"></button></div>
   </main>
@@ -2379,7 +2381,7 @@ async function logPut(del) {
   if (got.length && user && !profOff) return toast(`${got.join(', ')} 업적을 받았어요`, ['그림 보기', () => $('profOpen')?.click()]);   // 새 프로필 그림이 열렸으니 바로 고를 수 있게
   toast(got.length ? `${got.join(', ')} 업적을 받았어요` : del ? '기록을 지웠어요' : had ? '저장했어요' : '기록했어요');
 }
-let regStep = 'full', rqCrew = null, rqMem = new Set(), rqPub = false, memOff = false;   // rqPub = 친구에게 팀원 보이기 (처음엔 끔)   // 등록 단계: pick(누구와) → quick(시간만) / full(직접 입력). rqMem = 같이 가는 친구
+let regStep = 'full', rqCrew = null, rqMem = new Set(), rqPub = true, memOff = false;   // rqPub = 친구에게 팀원 보이기 (기본 공개, 등록 칸을 열 때마다 공개로)   // 등록 단계: pick(누구와) → quick(시간만) / full(직접 입력). rqMem = 같이 가는 친구
 const memOn = () => DEMO || (!!user && !memOff && !frOff), isMem = r => !!r.uid && r.uid !== user?.id;
 const DEMOFR = [['f1', '민지', 3], ['f2', '준호', 7], ['f3', '서연', 5], ['f4', '도윤', 9], ['f5', '하은', 2], ['f6', '지호', 11]].map(([id, nick, avatar]) => ({id: 'demo-' + id, nick, avatar}));   // 얼굴은 임시로 기본 그림   // ?demo 에서만: 혼자서도 팀 친구 화면을 볼 수 있게 (서버에는 안 남는다)   // isMem = 친구가 올린 일정에 팀원으로 들어간 것
 let cur = null, f = {}, editing = null;                        // editing = 고치는 중인 내 등록 (없으면 새 등록)
@@ -2802,12 +2804,15 @@ function render() {
       $('hChart').innerHTML = grid; $('rqHours').innerHTML = grid; }
     { const step = editing ? 'full' : regStep; document.querySelectorAll('#vReg .rfull').forEach(e => { e.hidden = step !== 'full'; });
       $('regCrewBox').hidden = step !== 'pick'; $('regQuick').hidden = step !== 'quick'; $('tbdRow').hidden = $('regCta').hidden = step === 'pick';
+      $('regPub').hidden = step === 'pick' || !!editing;   // 고치기는 공개 여부를 안 바꾼다
+      document.querySelectorAll('[data-rqpub]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.rqpub === '1') === rqPub));
+      $('regPubCap').textContent = rqPub ? '친구가 친구 탭에서 같이 가는 사람까지 볼 수 있어요' : '친구에게는 날짜 · 길 · 인원만 보여요';
       { const p = KNPS[cur.m]; if (p && !(step === 'pick' || (step === 'full' && !crews.length && !editing))) $('regPark').hidden = true; }   // 공단 안내는 첫 단계에만
       if (step === 'pick') $('regCrews').innerHTML = crews.map((c, i) => `<span class="cchip"><button data-crewpick="${i}">${crewIni(c, 'cini s')}<span>${esc(c.name)}<small>${[c.people + '명', c.teams + '팀', c.level, memOn() && c.members?.length && `친구 ${c.members.length}명`].filter(Boolean).join(' · ')}</small></span></button></span>`).join('');
       if (step === 'quick') { const c = rqCrew, hc = hourCnt(), auto = crewAuto(c);
         $('rqTeam').innerHTML = `${crewIni(c, 'cini s')}<span><strong>${esc(c.name)}</strong><small>${f.people}명 · ${c.teams}팀 · ${esc(c.level)}</small></span><button id="rqBack">바꾸기</button>`;
         $('rqMem').hidden = !auto;
-        $('rqMem').innerHTML = !auto ? '' : `<p class="qcap"><b>나 포함 ${f.people}명이 가요</b>안 가는 사람은 눌러서 빼요</p>${crewMems(c).map(x => memRow(x, rqMem.has(x.id), `data-rqm="${x.id}"`)).join('')}${(c.tmps || []).map(t => memRow({nick: tmpNick(t)}, rqMem.has('t:' + t.t), `data-rqm="t:${t.t}"`, '아직 가입 안 했어요')).join('')}<div class="rqpub"><button class="chip" data-rqpub aria-pressed="${rqPub}">친구에게 팀원 보이기</button><p class="cap">${rqPub ? '내 친구가 친구 탭 더보기에서 이 팀 사람들을 볼 수 있어요' : '꺼 두면 친구에게는 인원만 보여요'}</p></div>`;
+        $('rqMem').innerHTML = !auto ? '' : `<p class="qcap"><b>나 포함 ${f.people}명이 가요</b>안 가는 사람은 눌러서 빼요</p>${crewMems(c).map(x => memRow(x, rqMem.has(x.id), `data-rqm="${x.id}"`)).join('')}${(c.tmps || []).map(t => memRow({nick: tmpNick(t)}, rqMem.has('t:' + t.t), `data-rqm="t:${t.t}"`, '아직 가입 안 했어요')).join('')}`;
       } }
     $('seg').innerHTML = LEVELS.map(l => `<button aria-pressed="${f.level === l}" data-level="${l}">${l}</button>`).join('');
     $('regH').textContent = editing ? '일정 수정' : '일정 등록';
@@ -3570,7 +3575,7 @@ function openReg(m, name) {
   $('teamName').value = '';                                                            // 이름은 비워 둔다: 채워 두면 직접 입력이 그 저장된 팀을 덮어쓴다
   const o = rainFrom?.date === dkey(sel) && rainFrom.m !== m && rainFrom;                // 비 오는 날 카드에서 왔으면 원래 일정 그대로
   if (o) { f = {people: o.people, teams: o.teams, level: o.level, start: o.start, newbie: o.newbie, edu: o.edu, confirmed: true}; $('teamName').value = o.name || ''; }
-  regStep = crews.length && !o ? 'pick' : 'full'; rqCrew = null;                     // 저장된 팀이 있으면 「누구와 가요?」부터
+  regStep = crews.length && !o ? 'pick' : 'full'; rqCrew = null; rqPub = true;                     // 저장된 팀이 있으면 「누구와 가요?」부터
   location.hash = 'reg';
 }
 
@@ -3838,11 +3843,11 @@ document.addEventListener('click', async e => {
   if (el = hit('[data-crewx]')) { const c = crews.splice(+el.dataset.crewx, 1)[0]; save('crews', crews); toast(`'${c.name}' 팀을 지웠어요`);
     if (!crews.length) { $('sheet').close(); return openReg(pend.m, pend.name); } return startReg(pend.m, pend.name); }
   if (el = hit('[data-crewpick]')) { const c = crews[+el.dataset.crewpick]; f = {...f, people: c.people, teams: c.teams, level: c.level, newbie: c.newbie, edu: c.edu, confirmed: true}; $('teamName').value = c.name === '우리 팀' ? '' : c.name;
-    rqCrew = c; rqPub = false; rqMem = new Set([...crewMems(c).map(x => x.id), ...(c.tmps || []).map(t => 't:' + t.t)]); if (crewAuto(c)) f.people = Math.min(30, 1 + rqMem.size);
+    rqCrew = c; rqMem = new Set([...crewMems(c).map(x => x.id), ...(c.tmps || []).map(t => 't:' + t.t)]); if (crewAuto(c)) f.people = Math.min(30, 1 + rqMem.size);
     regStep = 'quick'; history.pushState({rq: 1}, '', '#reg'); render(); return window.scrollTo(0, 0); }   // 뒤로 가기는 「누구와 가요?」로
   if (hit('#regManual')) { regStep = 'full'; $('teamName').value = ''; history.pushState({rq: 1}, '', '#reg'); return render(); }
   if (hit('#rqBack')) { if (history.state?.rq) return history.back(); regStep = 'pick'; return render(); }
-  if (hit('[data-rqpub]')) { rqPub = !rqPub; return render(); }
+  if (el = hit('[data-rqpub]')) { rqPub = el.dataset.rqpub === '1'; return render(); }
   if (el = hit('[data-rqm]')) { const id = el.dataset.rqm; rqMem.has(id) ? rqMem.delete(id) : rqMem.add(id); f.people = Math.min(30, 1 + rqMem.size); return render(); }   // 안 가는 사람을 빼면 인원도 준다
   if (hit('[data-repgo]')) mapRep = true;
   if (hit('[data-navmap]')) { e.preventDefault(); return navMap(cur); }
@@ -3960,7 +3965,7 @@ document.addEventListener('click', async e => {
     if (busy) return;                       // 연달아 눌러도 한 번만 보낸다
     if (!editing && !dateBlock() && !await rulesOk()) return;
     const r = {date: dkey(sel), m: cur.m, route: cur.name, ...f, name: $('teamName').value.trim(), ...(() => { const q = !editing && regStep === 'quick' && memOn() ? [...rqMem] : [];
-      return {mem: q.filter(x => !x.startsWith('t:')), tmp: q.filter(x => x.startsWith('t:')).map(x => x.slice(2)), pub: rqPub && q.length > 0}; })()};
+      return {mem: q.filter(x => !x.startsWith('t:')), tmp: q.filter(x => x.startsWith('t:')).map(x => x.slice(2)), pub: rqPub}; })()};
     busy = true; const ok = editing ? await editReg(editing, r) : await addReg(r); busy = false;
     if (!ok) return;
     keepCrew(r);                                                                    // 팀 이름으로 저장해 두고 다음 등록 때 쓴다
