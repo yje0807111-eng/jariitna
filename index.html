@@ -1467,20 +1467,19 @@ details.mst{display:block;padding:0 12px}
 .rqteam strong{display:block;font-weight:800}
 .rqteam small{display:block;margin-top:2px;font-size:.83rem;color:var(--sub)}
 .rqteam button{flex:none;min-height:48px;padding:0 8px;color:var(--brand-ink);font-weight:700}
-.rqmem{margin-top:8px}
-#vReg .qcap small,#logMem .qcap small{display:block;margin-top:2px;font-size:.78rem;font-weight:500;color:var(--sub)}
-.rqmem>div,#crewMemL{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.rqmem button,#crewMemL button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--hair);font-weight:700;color:var(--sub)}
-.rqmem button[aria-pressed=true],#crewMemL button[aria-pressed=true]{background:var(--brand-soft);box-shadow:none;color:var(--brand-ink)}
-.rqmem button[aria-pressed=true]::before,#crewMemL button[aria-pressed=true]::before{content:"";width:6px;height:11px;margin:-3px 2px 0 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
-#regQuick>.qcap{margin-top:16px}
-.rqhours{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.rqhours button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;border-radius:12px;background:var(--well);font-weight:700}
-.rqhours button:active{background:var(--press)}
-.rqhours small{min-height:1.1em;font-size:.72rem;font-weight:600;color:var(--sub)}
-.crmem p{margin:16px 0 0;font-weight:700}
-.crmem small{display:block;font-size:.8rem;font-weight:500;color:var(--sub)}
-#logMem{margin:4px 0 12px}
+/* 친구 고르기(등록 · 팀 고치기 · 다녀왔어요): 저장된 팀 고르기와 같은 줄 + 오른쪽 체크. 시각은 시간 시트와 같은 칸 */
+.mpick{margin-top:var(--gap-sec,24px)}
+#crewMem{margin-top:24px}
+#crewMem>p:first-child{font-weight:800}
+#logMem{margin:4px 0 16px}
+.mpick .qcap b,#logMem .qcap b{display:block;margin:0 0 2px}   /* 제목 아래 작은 안내 한 줄 */
+.tinv{flex:none;min-height:48px;padding:0 8px;color:var(--brand-ink);font-size:.88rem;font-weight:800}   /* 덜 중요한 할 일 = 줄 오른쪽 글 단추 (원칙 3 · 7, 연주황 알약 안 씀) */
+.tinv:active{opacity:.6}
+#regQuick .tgrid .opt.hc{min-height:58px}
+#regQuick .tgrid .opt.hc:not(.b-ok,.b-mid,.b-full){background:var(--well);box-shadow:inset 0 0 0 1px var(--hair)}   /* 조작 칸 = --well + 1px (틀 없는 화면 규칙) */
+.mpick .cini,#crewMem .cini,#logMem .cini{background:var(--well)}
+.mpick .cini:not(:has(img)),#crewMem .cini:not(:has(img)),#logMem .cini:not(:has(img)){background:var(--well);color:var(--sub);font-weight:800}   /* 이 화면은 바탕과 같은 색이라 칸이 안 보여서 */
+#regQuick .tgrid .opt.hc:active{background:var(--press)}
 /* 날짜 칸 (산 찾기 · 길 정보 · 등록 공용, 화면 다듬기 8단계): 옅은 선 · 모서리 12, ⌄ 빼기, 제목에 이미 있는 길 이름은 되풀이하지 않기, 안내는 왼쪽 */
 :is(#vReg,#vFind,#vDetail) .days .dfield{padding:4px;border-radius:12px;background:var(--well);box-shadow:inset 0 0 0 1px var(--hair)}
 :is(#vReg,#vFind,#vDetail) .days .dmain{min-height:48px}
@@ -1839,9 +1838,9 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
       <button class="crwadd" id="regManual"><b>+</b>직접 입력하기</button></section>
     <section class="card" id="regQuick" hidden>
       <div class="rqteam" id="rqTeam"></div>
-      <div class="rqmem" id="rqMem"></div>
-      <p class="qcap"><b>몇 시에 시작해요?</b><small>누르면 바로 등록돼요</small></p>
-      <div class="rqhours" id="rqHours" role="group" aria-label="등반 시작 시각"></div>
+      <div class="mpick" id="rqMem"></div>
+      <div class="mpick"><p class="qcap"><b>몇 시에 시작해요?</b>누르면 바로 등록돼요</p>
+      <div id="rqHours" role="group" aria-label="등반 시작 시각"></div></div>
     </section>
 
     <section class="card rfull">
@@ -1929,11 +1928,11 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
   <h2 id="crewH">팀 고치기</h2>
   <div class="crhead"><button id="crewPic" aria-label="팀 사진 고르기"></button><input type="file" id="crewFile" accept="image/*" hidden>
     <label class="pfname"><span>팀 이름</span><input class="field" id="crewName" maxlength="12" autocomplete="off" placeholder="예: 토요 클럽"></label></div>
-  <div class="crf"><span>인원</span><div class="stp"><button data-cst="people:-1" aria-label="인원 줄이기">−</button><b id="crewPpl"></b><button data-cst="people:1" aria-label="인원 늘리기">+</button></div></div>
+  <div class="crf" id="crewPplRow"><span>인원</span><div class="stp"><button data-cst="people:-1" aria-label="인원 줄이기">−</button><b id="crewPpl"></b><button data-cst="people:1" aria-label="인원 늘리기">+</button></div></div>
   <div class="crf"><span>팀 수</span><div class="stp"><button data-cst="teams:-1" aria-label="팀 수 줄이기">−</button><b id="crewTm"></b><button data-cst="teams:1" aria-label="팀 수 늘리기">+</button></div></div>
   <div class="crf"><span>난이도</span><select id="crewLv" class="crsel"></select></div>
   <div class="crchk"><button data-ctg="newbie" aria-pressed="false">처음 오는 사람 있음</button><button data-ctg="edu" aria-pressed="false">교육 팀</button></div>
-  <div class="crmem" id="crewMem" hidden><p>같이 가는 친구<small>이 팀으로 등록하면 친구의 내 일정에도 들어가요</small></p><div id="crewMemL" role="group" aria-label="같이 가는 친구"></div></div>
+  <div id="crewMem" hidden><p id="crewMemH">같이 가는 사람</p><p class="cap">이 팀으로 등록하면 친구의 내 일정에도 들어가요</p><div id="crewMemL" role="group" aria-label="같이 가는 친구"></div></div>
   <button class="close ntsave" id="crewSave">저장하기</button>
   <button class="close" id="crewDel" hidden>팀 지우기</button>
   <button class="close" onclick="this.closest('dialog').close()">닫기</button>
@@ -1942,7 +1941,7 @@ nav button.nxok{flex:none;min-height:40px;padding:0 14px;border-radius:99px;back
   <span class="grab"></span>
   <h2 id="logH">그날 기록</h2>
   <p id="logSub"></p>
-  <div class="rqmem" id="logMem" hidden></div>
+  <div id="logMem" hidden></div>
   <textarea class="field" id="logMemo" maxlength="200" rows="3" placeholder="완등한 루트, 날씨"></textarea>
   <button class="close ntsave" id="logSave">다녀왔어요</button>
   <button class="close" id="logDel" hidden>기록 지우기</button>
@@ -2255,7 +2254,7 @@ const DEMO = new URLSearchParams(location.search).has('demo');
 const demoMine = () => { const D = n => iso(new Date(today0.getFullYear(), today0.getMonth(), today0.getDate() + n));
   const mk = (n, route, o = {}) => ({id: 'demo-mine-' + n, date: D(n), m: 'bukhan', route, people: 4, teams: 1, level: '5.9 이하', start: 8, newbie: false, edu: false, confirmed: true, name: '우리 산악회', mine: true, ...o});
   return [mk(0, '취나드B'), mk(3, '인수A', {confirmed: false, start: 7}), mk(4, '고독길', {people: 6, teams: 2, newbie: true, edu: true, level: '입문', start: 6}), mk(5, '의대길', {level: '5.10', start: 9}),
-    mk(11, '취나드B', {confirmed: false}), mk(18, '인수B', {people: 3, start: 10}),
+    mk(11, '취나드B', {confirmed: false}), mk(8, '고독길', {uid: 'demo-f1', name: '민지네 팀', start: 7}), mk(18, '인수B', {people: 3, start: 10}),
     mk(-3, '취나드B'), mk(-10, '인수A', {people: 5}), mk(-17, '취나드B', {teams: 2, people: 7}), mk(-24, '고독길'), mk(-38, '취나드B'), mk(-45, '의대길', {people: 2}), mk(-59, '인수B')]; };
 function demoFor(k) {
   let a = [...k].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -2328,12 +2327,26 @@ function logOpen(id) { const r = pastAll().find(x => String(x.id) === String(id)
   $('logSub').textContent = `${r.date.replaceAll('-', '.')} · ${fullOf(r.m, r.route)}`;
   $('logMemo').value = lg || ''; $('logSave').textContent = lg == null ? '다녀왔어요' : '저장'; $('logDel').hidden = lg == null;
   logWith = []; $('logMem').hidden = true;
+  if (lg == null && DEMO) { logWith = DEMOFR.map(x => ({...x, on: true})); logMemDraw(); }
   if (lg == null && memOn() && !LOGLOCAL) sb.rpc('reg_people', {reg: r.id}).then(({data}) => { if (logId !== String(r.id)) return;   // 같이 간 사람: 기본 모두 체크, 안 간 사람은 눌러서 뺀다
     logWith = (data || []).filter(x => x.id !== user.id).map(x => ({...x, on: true})); logMemDraw(); });
   $('logDlg').showModal(); $('logDlg').focus(); }
 let logWith = [];
+const memRow = (f, on, attr, sub = '') => `<span class="cchip" aria-current="${on}"><button ${attr} aria-pressed="${on}">${avatarEl(f.avatar, f.nick, 'cini s', phUrl(f.id, f.photo_v))}<span>${esc(f.nick)}${sub ? `<small>${sub}</small>` : ''}</span></button></span>`;
+// 팀 사람: members = 친구 id, tmps = 가입 안 한 친구 자리 [{t: 자리 표시, n: 번호}]. 사람 목록이 있으면 인원 = 나 + 친구 + 임시 자리
+const crewMems = c => (c.members || []).map(id => friends.find(x => x.id === id)).filter(Boolean);
+const crewAuto = c => memOn() && !!(c.members?.length || c.tmps?.length);
+const crewPpl = c => Math.min(30, 1 + crewMems(c).length + (c.tmps || []).length);
+const tmpNick = t => `친구 ${t.n}`, newTok = () => crypto.randomUUID().replace(/-/g, '');
+async function slotInvite(name, t) {   // 「친구 1」 자리 초대: 이 링크로 친구가 되면 그 자리 · 그 자리로 등록한 일정에 저절로 들어온다 (migrate-invite-slots.sql)
+  if (DEMO) return toast('예시라 초대 링크는 만들지 않아요');
+  if (needLogin()) return;
+  const [code, ins] = await Promise.all([sb.rpc('friend_code'), sb.from('invite_slots').upsert({token: t}, {onConflict: 'token', ignoreDuplicates: true})]);
+  if (code.error || ins.error) return toast('링크를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요');
+  shareOut(`${myNick()}님이 「${name}」에 초대했어요. 링크로 들어와 로그인하면 같이 가는 일정이 바로 보여요`, `${location.origin}${location.pathname}?f=${code.data}&s=${t}`, '팀 초대');
+}   // 친구 고르는 줄 (오른쪽 동그라미 체크)
 const logMemDraw = () => { $('logMem').hidden = !logWith.length;
-  $('logMem').innerHTML = `<p class="qcap"><b>같이 간 사람</b><small>안 간 사람은 눌러서 빼요. 체크된 사람도 기록돼요</small></p><div>${logWith.map((x, i) => `<button data-logw="${i}" aria-pressed="${x.on}">${esc(x.nick)}</button>`).join('')}</div>`; };
+  $('logMem').innerHTML = `<p class="qcap"><b>같이 간 사람</b>체크한 사람도 함께 기록돼요</p>${logWith.map((x, i) => memRow(x, x.on, `data-logw="${i}"`)).join('')}`; };
 $('logMem').addEventListener('click', e => { const b = e.target.closest('[data-logw]'); if (b) { logWith[+b.dataset.logw].on = !logWith[+b.dataset.logw].on; logMemDraw(); } });
 async function logPut(del) {
   if (busy) return; const id = logId, memo = $('logMemo').value.trim().slice(0, 200), before = earned(logStat(pastAll()));
@@ -2343,6 +2356,7 @@ async function logPut(del) {
     if (w.length) { const {error: we} = await sb.from('climb_logs').upsert(w.map(x => ({reg_id: id, user_id: x.id})), {onConflict: 'reg_id,user_id', ignoreDuplicates: true});
       toast(we ? '같이 간 사람 기록은 남기지 못했어요' : `${w[0].nick}${w.length > 1 ? ` 외 ${w.length - 1}명` : ''}도 기록했어요`); await new Promise(ok => setTimeout(ok, 1400)); } }
   const had = logs.has(id); del ? logs.delete(id) : logs.set(id, memo); if (LOGLOCAL) save('logs', Object.fromEntries(logs));
+  if (LOGLOCAL && !del) { const w = logWith.filter(x => x.on); logWith = []; if (w.length) { toast(`${w[0].nick}${w.length > 1 ? ` 외 ${w.length - 1}명` : ''}도 기록했어요 (예시)`); await new Promise(ok => setTimeout(ok, 1400)); } }
   const got = earned(logStat(pastAll())).filter(b => !before.includes(b)), r = pastAll().find(x => String(x.id) === id);
   if (!del && !had && r) { logStamp = r.date; logYM = [+r.date.slice(0, 4), +r.date.slice(5, 7) - 1]; }   // 인증한 달로 넘겨서 도장 찍히는 걸 보여 준다
   logPop = got; $('logDlg').close(); render();
@@ -2350,7 +2364,8 @@ async function logPut(del) {
   toast(got.length ? `${got.join(', ')} 업적을 받았어요` : del ? '기록을 지웠어요' : had ? '저장했어요' : '기록했어요');
 }
 let regStep = 'full', rqCrew = null, rqMem = new Set(), memOff = false;   // 등록 단계: pick(누구와) → quick(시간만) / full(직접 입력). rqMem = 같이 가는 친구
-const memOn = () => !!user && !memOff && !frOff, isMem = r => !!(user && r.uid && r.uid !== user.id);   // isMem = 친구가 올린 일정에 팀원으로 들어간 것
+const memOn = () => DEMO || (!!user && !memOff && !frOff), isMem = r => !!r.uid && r.uid !== user?.id;
+const DEMOFR = [{id: 'demo-f1', nick: '민지'}, {id: 'demo-f2', nick: '준호'}];   // ?demo 에서만: 혼자서도 팀 친구 화면을 볼 수 있게 (서버에는 안 남는다)   // isMem = 친구가 올린 일정에 팀원으로 들어간 것
 let cur = null, f = {}, editing = null;                        // editing = 고치는 중인 내 등록 (없으면 새 등록)
 //                                        // 등록 화면: 고른 루트 · 입력값
 const LIMIT = {people:[1, 30], teams:[1, 10]};
@@ -2367,7 +2382,7 @@ let crews = JSON.parse(localStorage.getItem('crews') || 'null') || (() => { cons
   return q ? [{name: q.name || '우리 팀', people: q.people || 4, teams: q.teams || 1, level: q.level, start: q.start, newbie: !!q.newbie, edu: !!q.edu}] : []; })();
 crews.forEach(c => { c.level = OLDLV[c.level] || c.level || '5.9 이하'; delete c.start; });   // 시작 시각은 팀이 아니라 그날마다 정한다
 const keepCrew = r => { const c = {name: r.name || '우리 팀', people: r.people, teams: r.teams, level: r.level, newbie: !!r.newbie, edu: !!r.edu};
-  const old = crews.find(x => x.name === c.name); if (old?.img) c.img = old.img; if (old?.members) c.members = old.members;
+  const old = crews.find(x => x.name === c.name); if (old?.img) c.img = old.img; if (old && (old.members?.length || old.tmps?.length)) Object.assign(c, {members: old.members, tmps: old.tmps, people: old.people});   // 사람 목록이 있는 팀은 그날 뺀 사람 수로 바꾸지 않는다
   crews = [c, ...crews.filter(x => x.name !== c.name)].slice(0, CREWMAX); save('crews', crews); };
 const CREWMAX = 5;
 // 팀 동그라미: 사진이 있으면 사진, 없으면 로프로 이어진 동물 팀 그림 12장 중 하나 (이름으로 정해서 순서가 바뀌어도 그대로)
@@ -2806,10 +2821,12 @@ function render() {
     { const step = editing ? 'full' : regStep; document.querySelectorAll('#vReg .rfull').forEach(e => { e.hidden = step !== 'full'; });
       $('regCrewBox').hidden = step !== 'pick'; $('regQuick').hidden = step !== 'quick';
       if (step === 'pick') $('regCrews').innerHTML = crews.map((c, i) => `<span class="cchip"><button data-crewpick="${i}">${crewIni(c, 'cini s')}<span>${esc(c.name)}<small>${[c.people + '명', c.teams + '팀', c.level, memOn() && c.members?.length && `친구 ${c.members.length}명`].filter(Boolean).join(' · ')}</small></span></button></span>`).join('');
-      if (step === 'quick') { const c = rqCrew, hc = hourCnt(), ms = memOn() ? (c.members || []).map(id => friends.find(x => x.id === id)).filter(Boolean) : [];
-        $('rqTeam').innerHTML = `${crewIni(c, 'cini s')}<span><strong>${esc(c.name)}</strong><small>${c.people}명 · ${c.teams}팀 · ${esc(c.level)}</small></span><button id="rqBack">바꾸기</button>`;
-        $('rqMem').innerHTML = ms.length ? `<p class="qcap"><b>같이 가는 친구</b><small>안 가는 친구는 눌러서 빼요</small></p><div>${ms.map(x => `<button data-rqm="${x.id}" aria-pressed="${rqMem.has(x.id)}">${esc(x.nick)}</button>`).join('')}</div>` : '';
-        $('rqHours').innerHTML = dateBlock() ? `<p class="htip">${dateBlock()}</p>` : Array.from({length: 13}, (_, i) => i + 5).map(h => `<button data-rqh="${h}">${clock(h)}<small>${hc[h] ? hc[h] + '팀' : ''}</small></button>`).join(''); } }
+      if (step === 'quick') { const c = rqCrew, hc = hourCnt(), auto = crewAuto(c);
+        $('rqTeam').innerHTML = `${crewIni(c, 'cini s')}<span><strong>${esc(c.name)}</strong><small>${f.people}명 · ${c.teams}팀 · ${esc(c.level)}</small></span><button id="rqBack">바꾸기</button>`;
+        $('rqMem').hidden = !auto;
+        $('rqMem').innerHTML = !auto ? '' : `<p class="qcap"><b>나 포함 ${f.people}명이 가요</b>안 가는 사람은 눌러서 빼요</p>${crewMems(c).map(x => memRow(x, rqMem.has(x.id), `data-rqm="${x.id}"`)).join('')}${(c.tmps || []).map(t => memRow({nick: tmpNick(t)}, rqMem.has('t:' + t.t), `data-rqm="t:${t.t}"`, '아직 가입 안 했어요')).join('')}`;
+        const cell = h => `<button class="opt hc ${hLv(hc[h])}" data-rqh="${h}" aria-label="${clock(h)}, ${hc[h] || 0}팀">${h > 12 ? h - 12 : h}시<small>${hc[h] || 0}팀</small></button>`;   // 시간 시트와 같은 칸
+        $('rqHours').innerHTML = dateBlock() ? `<p class="htip">${dateBlock()}</p>` : `<p class="tcap">오전</p><div class="tgrid">${[5, 6, 7, 8, 9, 10, 11].map(cell).join('')}</div><p class="tcap">오후</p><div class="tgrid">${[12, 13, 14, 15, 16, 17].map(cell).join('')}</div>`; } }
     document.querySelectorAll('[data-conf]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.conf === '1') === (f.confirmed !== false)));
     $('seg').innerHTML = LEVELS.map(l => `<button aria-pressed="${f.level === l}" data-level="${l}">${l}</button>`).join('');
     $('regH').textContent = editing ? '일정 수정' : '일정 등록';
@@ -3093,6 +3110,13 @@ async function load() {
     if (!error) myProf = data; else if (['PGRST205', '42P01'].includes(error.code)) profOff = true; } else if (!user) myProf = null;
   if (user) { const {data, error} = await sb.rpc('my_friends'); if (old()) return;   // 서버에 친구 기능이 아직 없으면(PGRST202) 칸을 숨긴다
     frOff = ['PGRST202', '42883'].includes(error?.code); if (!error) friends = data || []; } else friends = [];
+  if (DEMO) friends = [...friends, ...DEMOFR];
+  if (user && !frOff && crews.some(c => c.tmps?.length)) { const {data: cl} = await sb.from('invite_slots').select('token,claimed_by').not('claimed_by', 'is', null); if (old()) return;   // 초대한 자리에 친구가 들어왔으면 「친구 1」을 그 친구로
+    if (cl?.length) { let got = '';
+      crews.forEach(c => (c.tmps || []).forEach(t => { const x = cl.find(y => y.token === t.t); if (!x) return;
+        c.tmps = c.tmps.filter(z => z.t !== t.t); c.members = [...new Set([...(c.members || []), x.claimed_by])];
+        got ||= `${friends.find(f => f.id === x.claimed_by)?.nick || '친구'}님이 「${c.name}」 ${tmpNick(t)} 자리에 들어왔어요`; }));
+      save('crews', crews); sb.from('invite_slots').delete().in('token', cl.map(y => y.token)).then(() => {}); if (got) toast(got); } }
   if (user && !favOff) { const {data, error} = await sb.from('favorites').select('mountain,zone').order('created_at'); if (old()) return;   // 표가 없으면 ☆ 단추를 숨긴다
     if (!error) favs = data || []; else if (['PGRST205', '42P01'].includes(error.code)) favOff = true; } else if (!user) favs = [];
   const adm = !!(user && (await sb.from('admins').select('user_id').maybeSingle()).data);
@@ -3149,16 +3173,17 @@ async function frDel(id) { const f = friends.find(x => x.id === id); if (!f) ret
 // 초대 링크로 들어왔으면 로그인한 뒤 한 번 묻는다
 async function frResume() { const c = localStorage.getItem('frWant'); if (!c || !sb) return;
   if (!user) { if (!frAsked) { frAsked = true; needLogin(); $('loginSub').textContent = '로그인하면 친구 초대를 받을 수 있어요'; } return; }
-  localStorage.removeItem('frWant');
+  const sl = localStorage.getItem('frSlot'); localStorage.removeItem('frWant'); localStorage.removeItem('frSlot');   // sl = 팀의 「친구 1」 자리 링크
   const {data, error} = await sb.rpc('friend_peek', {c}), p = data?.[0];
   if (error) return toast('친구 초대를 열지 못했어요. 잠시 뒤 링크를 다시 눌러 주세요');
   if (!p) return toast('바뀌었거나 없는 초대 링크예요. 새 링크를 받아 주세요');
   if (p.id === user.id) return toast('내 초대 링크예요. 친구에게 보내 주세요');
-  if (p.already) return toast(`이미 ${p.nick}님과 친구예요`);
-  if (!await ask(`${p.nick}님과 친구가 될까요?`, '친구끼리는 앞으로 가는 날과 곳이 서로 보여요', '아니요', '친구 되기')) return;
-  const r = await sb.rpc('friend_add', {c});
+  if (p.already && !sl) return toast(`이미 ${p.nick}님과 친구예요`);
+  if (!p.already && !await ask(sl ? `${p.nick}님 팀에 들어갈까요?` : `${p.nick}님과 친구가 될까요?`, sl ? '친구가 되고, 같이 가기로 한 일정이 내 일정에 들어와요' : '친구끼리는 앞으로 가는 날과 곳이 서로 보여요', '아니요', sl ? '들어가기' : '친구 되기')) return;
+  let r = sl ? await sb.rpc('friend_add_slot', {c, s: sl}) : await sb.rpc('friend_add', {c});
+  if (sl && ['PGRST202', '42883'].includes(r.error?.code)) r = await sb.rpc('friend_add', {c});   // 서버에 자리 함수가 아직 없으면 친구만
   if (r.error) return toast({blocked: '이 사람과는 친구가 될 수 없어요', full: '친구는 300명까지예요', nocode: '바뀌었거나 없는 초대 링크예요'}[r.error.message] || '친구가 되지 못했어요. 잠시 뒤 다시 해 주세요');
-  toast(`${p.nick}님과 친구가 됐어요`); load(); }
+  toast(sl ? `${p.nick}님 팀에 들어갔어요. 같이 가는 일정은 내 일정에 있어요` : `${p.nick}님과 친구가 됐어요`); load(); }
 // ── 팀에게 쪽지 ── 같은 날 같은 길에 둘 다 등록한 사람끼리만 (supabase/migrate-dm.sql). 내 일정 카드 아래에 펼친다.
 let dms = [], dmOpen = new Set(), dmSub = null, dmOff = false;   // 1:1 대화는 채팅 탭의 방(room)에서 연다
 const hm = s => { const d = new Date(s); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
@@ -3523,8 +3548,11 @@ async function addReg(r) {
   if (mineAll().some(x => x.date === r.date && x.m === r.m && x.route === r.route)) return toast(dup), false;
   const {data, error} = await sb.from('registrations').insert(payload(r)).select('id').single();
   if (error) return toast(error.code === '23505' ? dup : /start_hour|newbie|'edu'|confirmed|level_check|PGRST204/.test(error.message + error.code) ? '서버 설정을 먼저 바꿔야 해요 (설정안내 참고)' : '알리지 못했어요. 잠시 뒤 다시 눌러 주세요'), false;
+  if (r.mem?.some(u => u.startsWith('demo-'))) { r.mem = r.mem.filter(u => !u.startsWith('demo-')); toast('예시 친구는 실제 일정에 넣지 않아요'); }
   if (r.mem?.length && data?.id) { const {error: me} = await sb.from('reg_members').insert(r.mem.map(u => ({reg_id: data.id, user_id: u})));   // 같이 가는 친구도 이 일정에
     if (me) toast('친구를 일정에 넣지 못했어요. 친구 사이인지 확인해 주세요'); }
+  if (r.tmp?.length && data?.id) { await sb.from('invite_slots').upsert(r.tmp.map(t => ({token: t})), {onConflict: 'token', ignoreDuplicates: true});   // 가입 전 친구 자리: 가입하면 이 일정에 들어온다
+    await sb.from('slot_regs').insert(r.tmp.map(t => ({token: t, reg_id: data.id}))); }
   await load();
   return true;
 }
@@ -3583,14 +3611,19 @@ $('profName').addEventListener('input', profDraw);
 let crewE = null, crewI = null;
 function crewDraw() {
   const c = crewE; $('crewPic').innerHTML = crewIni({...c, name: $('crewName').value.trim() || '팀'});
+  const auto = memOn(); $('crewPplRow').hidden = auto; if (auto) c.people = crewPpl(c);   // 사람 목록이 인원을 정한다
   $('crewPpl').textContent = c.people + '명'; $('crewTm').textContent = c.teams + '팀';
   document.querySelectorAll('[data-ctg]').forEach(b => b.setAttribute('aria-pressed', !!c[b.dataset.ctg]));
-  $('crewMem').hidden = !memOn() || !friends.length;
-  $('crewMemL').innerHTML = friends.map(x => `<button data-cmem="${x.id}" aria-pressed="${(c.members || []).includes(x.id)}">${esc(x.nick)}</button>`).join('');
+  $('crewMem').hidden = !auto; $('crewMemH').textContent = `나 포함 ${c.people}명이 가요`;   // ponytail: 친구가 수백 명이면 긴 목록. 많아지면 검색칸
+  $('crewMemL').innerHTML = friends.map(x => memRow(x, (c.members || []).includes(x.id), `data-cmem="${x.id}"`)).join('')
+    + (c.tmps || []).map(t => `<div class="crw tmp"><span class="cini s">${t.n}</span><span><strong>${tmpNick(t)}</strong><small>아직 가입 안 했어요</small></span><button class="tinv" data-tinv="${t.t}">초대하기</button><button class="frx" data-tdel="${t.t}" aria-label="${tmpNick(t)} 빼기">×</button></div>`).join('')
+    + `<button class="crwadd" data-tadd><b>+</b>가입 안 한 친구 넣기</button>`;
 }
 function crewOpen(i) {
-  crewI = i; const c = i === 'new' ? {name: '', people: 4, teams: 1, level: '5.9 이하', newbie: false, edu: false} : crews[i];
-  crewE = {...c}; $('crewName').value = c.name === '우리 팀' && i === 'new' ? '' : c.name;
+  crewI = i; const c = i === 'new' ? {name: '', people: memOn() ? 1 : 4, teams: 1, level: '5.9 이하', newbie: false, edu: false} : crews[i];
+  crewE = {...c};
+  if (memOn() && !c.members?.length && !c.tmps?.length && c.people > 1) crewE.tmps = Array.from({length: c.people - 1}, (_, k) => ({t: newTok(), n: k + 1}));   // 예전 팀(인원 숫자만)은 나머지를 「친구 1 · 2 …」 자리로
+  $('crewName').value = c.name === '우리 팀' && i === 'new' ? '' : c.name;
   $('crewLv').innerHTML = LEVELS.map(l => `<option${l === c.level ? ' selected' : ''}>${l}</option>`).join('');
   $('crewH').textContent = i === 'new' ? '새 팀 만들기' : '팀 고치기'; $('crewDel').hidden = i === 'new';
   crewDraw(); $('crewDlg').showModal(); $('crewDlg').focus();
@@ -3603,6 +3636,9 @@ $('crewDlg').addEventListener('click', e => {
   const s = e.target.closest('[data-cst]'); if (s) { const [k, d] = s.dataset.cst.split(':'), lim = {people: [1, 30], teams: [1, 9]}[k];
     crewE[k] = Math.max(lim[0], Math.min(lim[1], crewE[k] + +d)); return crewDraw(); }
   const t = e.target.closest('[data-ctg]'); if (t) { crewE[t.dataset.ctg] = !crewE[t.dataset.ctg]; return crewDraw(); }
+  if (e.target.closest('[data-tadd]')) { if (crewPpl(crewE) >= 30) return toast('한 팀은 30명까지예요'); const ts = crewE.tmps || []; crewE.tmps = [...ts, {t: newTok(), n: Math.max(0, ...ts.map(x => x.n)) + 1}]; return crewDraw(); }
+  const td = e.target.closest('[data-tdel]'); if (td) { crewE.tmps = crewE.tmps.filter(x => x.t !== td.dataset.tdel); return crewDraw(); }
+  const ti = e.target.closest('[data-tinv]'); if (ti) return slotInvite($('crewName').value.trim() || '우리 팀', ti.dataset.tinv);
   const mb = e.target.closest('[data-cmem]'); if (mb) { const s = new Set(crewE.members || []), id = mb.dataset.cmem; s.has(id) ? s.delete(id) : s.add(id); crewE.members = [...s]; return crewDraw(); }
 });
 $('crewSave').addEventListener('click', () => {
@@ -3747,10 +3783,11 @@ document.addEventListener('click', async e => {
   if (el = hit('[data-crewx]')) { const c = crews.splice(+el.dataset.crewx, 1)[0]; save('crews', crews); toast(`'${c.name}' 팀을 지웠어요`);
     if (!crews.length) { $('sheet').close(); return openReg(pend.m, pend.name); } return startReg(pend.m, pend.name); }
   if (el = hit('[data-crewpick]')) { const c = crews[+el.dataset.crewpick]; f = {...f, people: c.people, teams: c.teams, level: c.level, newbie: c.newbie, edu: c.edu, confirmed: true}; $('teamName').value = c.name === '우리 팀' ? '' : c.name;
-    rqCrew = c; rqMem = new Set((c.members || []).filter(id => friends.some(x => x.id === id))); regStep = 'quick'; render(); return window.scrollTo(0, 0); }
+    rqCrew = c; rqMem = new Set([...crewMems(c).map(x => x.id), ...(c.tmps || []).map(t => 't:' + t.t)]); if (crewAuto(c)) f.people = Math.min(30, 1 + rqMem.size);
+    regStep = 'quick'; render(); return window.scrollTo(0, 0); }
   if (hit('#regManual')) { regStep = 'full'; return render(); }
   if (hit('#rqBack')) { regStep = 'pick'; return render(); }
-  if (el = hit('[data-rqm]')) { const id = el.dataset.rqm; rqMem.has(id) ? rqMem.delete(id) : rqMem.add(id); return render(); }
+  if (el = hit('[data-rqm]')) { const id = el.dataset.rqm; rqMem.has(id) ? rqMem.delete(id) : rqMem.add(id); f.people = Math.min(30, 1 + rqMem.size); return render(); }   // 안 가는 사람을 빼면 인원도 준다
   if (el = hit('[data-rqh]')) { f.start = +el.dataset.rqh; return $('regGo').click(); }   // 시간을 누르면 바로 등록
   if (hit('[data-repgo]')) mapRep = true;
   if (hit('[data-navmap]')) { e.preventDefault(); return navMap(cur); }
@@ -3762,7 +3799,7 @@ document.addEventListener('click', async e => {
     if (error) return toast('처리하지 못했어요. 잠시 뒤 다시 해 주세요');
     reps = reps.filter(r => r !== x); if (yes) RP.set(x.key, [x.lat, x.lng]);
     toast(yes ? '승인했어요. 지도 핀이 옮겨 갔어요' : '제보를 지웠어요'); return render(); }
-  if (hit('#frInvite,.tfinv')) return frInvite();
+  if (hit('#frInvite,.tfinv,.crinv')) return frInvite();
   if (el = hit('[data-frdel]')) return frDel(el.dataset.frdel);
   if (el = hit('[data-talk]')) return openRoom({u: el.dataset.talk});
   if (el = hit('[data-crewed]')) return crewOpen(el.dataset.crewed === 'new' ? 'new' : +el.dataset.crewed);
@@ -3864,7 +3901,8 @@ document.addEventListener('click', async e => {
   if (hit('#regGo')) {
     if (busy) return;                       // 연달아 눌러도 한 번만 보낸다
     if (!editing && !dateBlock() && !await rulesOk()) return;
-    const r = {date: dkey(sel), m: cur.m, route: cur.name, ...f, name: $('teamName').value.trim(), mem: !editing && regStep === 'quick' && memOn() ? [...rqMem] : []};
+    const r = {date: dkey(sel), m: cur.m, route: cur.name, ...f, name: $('teamName').value.trim(), ...(() => { const q = !editing && regStep === 'quick' && memOn() ? [...rqMem] : [];
+      return {mem: q.filter(x => !x.startsWith('t:')), tmp: q.filter(x => x.startsWith('t:')).map(x => x.slice(2))}; })()};
     busy = true; const ok = editing ? await editReg(editing, r) : await addReg(r); busy = false;
     if (!ok) return;
     keepCrew(r);                                                                    // 팀 이름으로 저장해 두고 다음 등록 때 쓴다
@@ -4574,7 +4612,7 @@ if (sb) {
   if (new URLSearchParams(location.search).get('error')) setTimeout(() => toast('카카오 로그인이 안 됐어요. 다시 눌러 주세요'), 300);
 }
 { const q = new URLSearchParams(location.search), k = q.get('r'), f = q.get('f');
-  if (f) { localStorage.setItem('frWant', f.slice(0, 20)); history.replaceState(null, '', location.pathname); }   // 친구 초대 링크: 로그인을 거쳐도 남게 적어 두고 frResume 에서 묻는다
+  if (f) { localStorage.setItem('frWant', f.slice(0, 20)); q.get('s') ? localStorage.setItem('frSlot', q.get('s').slice(0, 40)) : localStorage.removeItem('frSlot'); history.replaceState(null, '', location.pathname); }   // 친구 초대 링크: 로그인을 거쳐도 남게 적어 두고 frResume 에서 묻는다
   if (k) { const [m, ...n] = k.split('/'), [y, mo, d] = (q.get('d') || '').split('-').map(Number), x = new Date(y, mo - 1, d);
     if (x >= today0) goDate(x);
     cur = routesOn(sel).find(r => r.m === m && r.name === n.join('/')) || null;
