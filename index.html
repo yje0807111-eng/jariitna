@@ -340,10 +340,10 @@ button.route:active,a.route:active{filter:brightness(.95)}
 .hhead b{color:var(--ink)}
 .hbars{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;align-items:end;height:3.5rem}
 .hbars button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%}
-.hbars em{font-style:normal;font-size:.62rem;font-weight:800;color:var(--sub)}
+.hbars em{font-style:normal;font-size:.67rem;font-weight:800;color:var(--sub)}
 .hbars i{display:block;width:100%;min-height:4px;border-radius:6px 6px 3px 3px;background:var(--hair);transition:background-color .2s,height .3s}
 .hbars .on i{background:var(--brand)} .hbars .on em{color:var(--brand-ink)}
-.haxis{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;margin-top:5px;text-align:center;font-size:.62rem;font-weight:700;color:var(--ph)}
+.haxis{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;margin-top:5px;text-align:center;font-size:.67rem;font-weight:700;color:var(--sub)}
 .haxis .on{color:var(--brand-ink);font-weight:800}
 .htip{margin-top:8px;color:var(--sub);font-size:.83rem;font-weight:700;text-align:left}   /* 막대 아래 한 줄: 내가 고른 시각 기준으로 말한다 */
 .htip b{color:var(--ink);font-weight:800}
@@ -598,14 +598,15 @@ html.big #vDetail #dInfo b{white-space:normal}
 .acc summary::after{width:7px;height:7px;border-width:0 2px 2px 0;border-color:var(--ph)}
 .acc .body{padding:0 0 16px}   /* 펼친 내용은 좌우 여백을 같게: 카드 안쪽 끝에서 끝까지 */
 .pitch{background:var(--bg);border-radius:18px;padding:0 14px;margin-bottom:8px}
-.pitch summary{min-height:54px;font-weight:800;font-size:1rem}
-.pitch summary .g{margin-left:auto;color:var(--sub);font-weight:700;font-size:.83rem;white-space:nowrap}
+.pitch summary,.pitch .ps{min-height:54px;font-weight:800;font-size:1rem}
+.pitch .ps{display:flex;align-items:center;gap:8px;box-shadow:inset 0 -1px 0 var(--rule)}
+.pitch :is(summary,.ps) .g{margin-left:auto;color:var(--sub);font-weight:700;font-size:.83rem;white-space:nowrap}
 .pitch summary::after{margin-left:8px}
 .pitch[open]>summary::after{background:var(--card)}
 .pitch dl{padding:2px 0 14px}
 .acc dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:.83rem}
-.acc dt{color:var(--sub);font-weight:700;white-space:nowrap}
-.acc dd{font-weight:500}
+.acc dt{color:var(--sub);font-weight:500;white-space:nowrap}   /* 이름은 가볍게, 값을 먹색으로 (NN/g List Entries) */
+.acc dd{font-weight:600;color:var(--ink)}
 .acc dd.none{color:var(--sub);font-weight:500}
 .prose .lead{background:var(--bg);border-radius:16px;padding:14px 16px;font-size:1rem;font-weight:700;line-height:1.5}
 .prose ul{list-style:none;display:grid;gap:8px;margin-top:16px;padding:0}
@@ -624,9 +625,9 @@ html.big #vDetail #dInfo b{white-space:normal}
 .topo .ts{font-size:12px;font-weight:500;fill:var(--sub)}
 .topo .bl{fill:var(--bg);stroke:var(--ink);stroke-width:2.5}
 .sym{fill:none;stroke:var(--sub);stroke-width:2;stroke-linecap:round}
-.topo .cx{font-size:15px;fill:var(--brand)}
+.topo .tcx{font-size:15px;fill:var(--ink)}   /* 댓글 메뉴의 .cx{display:none} 에 걸려 안 그려지던 것 바로잡음 · 주황은 누를 곳만 */
 .topo .tick{stroke:var(--line);stroke-width:1;stroke-dasharray:2 5}
-.topo .tk{font-size:10px;font-weight:700;fill:var(--ph)}
+.topo .tk{font-size:12px;font-weight:700;fill:var(--sub)}
 .thead{font-weight:800;font-size:.83rem;margin:0 0 8px}
 /* 팀 상태 표시: 확정한 팀의 칸 · 처음 오는 사람 딱지 */
 :is(html,html.dark) .routes .route.okrow{background:color-mix(in srgb,var(--ok) 8%,var(--glass));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ok) 42%,transparent)}
@@ -641,7 +642,7 @@ html.big #vDetail #dInfo b{white-space:normal}
 .tags i{font-style:normal;font-size:.83rem;font-weight:700;line-height:1.5;padding:1px 8px;border-radius:7px;background:var(--dim);color:var(--sub)}
 .tags i.wn{background:var(--full-bg);color:var(--full-ink)}
 .tags i.g{background:color-mix(in srgb,var(--t) 18%,transparent);color:var(--t)}
-.topo .bn{font-size:11px;font-weight:800;fill:var(--ink)}
+.topo .bn{font-size:12px;font-weight:800;fill:var(--ink)}
 .origbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;margin-bottom:10px;border-radius:18px;background:var(--brand-soft);color:var(--brand-ink);font-weight:800;font-size:1rem;text-decoration:none}
 button.origbtn{width:100%;gap:8px;font-size:1rem}
 .xl{display:flex;gap:8px}.xl a{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);color:var(--sub);font-weight:700;font-size:.83rem;text-decoration:none}.xl a:active{background:var(--bg)}
@@ -1530,6 +1531,8 @@ details.mst{display:block;padding:0 12px}
 #vReg .tgrid .opt.hc[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--brand)}
 #vReg .tgrid .opt.hc:active{background:var(--press)}
 #vReg .hc small{min-height:1.1em}
+:is(#vReg .hc small:empty,#_){display:none}   /* 빈 자리 때문에 시각 글이 위로 쏠리던 것 */
+:is(#vReg .tgrid .opt.hc,#_){justify-content:center}
 #vReg #hChart .htip,#vReg #rqHours .htip{margin-top:12px}
 /* 등록 날짜 한 줄 · 더 알려 주기(접힘) · 날씨 보고 정할래요 */
 .rday{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin-top:8px;font-weight:800}
@@ -1863,6 +1866,22 @@ nav button[aria-current] svg{stroke-width:2.8}
 :is(#vDetail .pt small b,#_#_){display:inline;font-size:inherit;font-weight:600;color:var(--ink);margin:0;font-variant-numeric:tabular-nums}
 :is(#vDetail .pt.top small b,#_#_){font-weight:800}
 :is(#vDetail .pts.many .pt:not(.top) small,#_#_){visibility:hidden}
+/* 11단계 길 목록 (KAYA · Vertical-Life: 이름 옆 등급, 같은 값은 머리에 한 번) */
+:is(.route .info strong .rg,#_){margin-left:6px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+:is(.route .info small,#_){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.big .route .info small{white-space:normal}
+/* 지도 묶기: 가린 핀은 숨기고, 대표 핀 오른쪽 위에 묶인 수 (주황 안 씀) */
+#mapc .pin.hid{visibility:hidden;pointer-events:none}
+#mapc .pin[data-more]{position:relative}
+#mapc .pin[data-more]::after{content:attr(data-more);position:absolute;top:-8px;right:-8px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;display:grid;place-items:center;font:800 .67rem/1 inherit;background:var(--ink);color:var(--bg);box-shadow:0 0 0 2px var(--card)}
+/* 11단계 날짜 줄 하나로: 홈 · 찾기 · 길 정보 모두 테 없는 줄 + 아래 선, 날짜 왼쪽 ▾, ‹ › 48칸 둘을 오른쪽에 */
+:is(.days .dfield,#_#_#_){display:flex;align-items:center;gap:0;min-height:56px;padding:0;border-radius:0;background:none;box-shadow:inset 0 -1px 0 var(--rule)}
+:is(.days .dfield .dmain,#_#_#_){order:-1;flex:1;justify-content:flex-start;text-align:left;gap:8px;min-height:48px;padding:0}
+:is(.days .dfield .dmain,#_#_#_)::after{display:block}   /* 누르면 달력: ▾ */
+:is(.days .dfield .dstep,#_#_#_){width:48px;height:48px;flex:none}
+:is(.days .dfield .dstep:last-child,#_#_#_){margin-right:-12px}
+:is(.days .dnote .dcnt,#_){display:block;margin-bottom:2px;font-size:1rem;font-weight:800;color:var(--ink)}
+:is(.days .dnote .dcnt.none,#_){color:var(--sub);font-weight:700}
 #regGo.off{background:var(--dim);box-shadow:none;color:var(--sub)}
 #regWhy{margin:0 0 8px;text-align:center}
 #vReg .rtbd{margin-top:16px}
@@ -2730,8 +2749,8 @@ const routesOn = i => ROUTES.map(r => ({...r, mt: byId(r.m), t: countOn('teams',
 const routeRow = (r, no, more) => `
   <button class="route" data-r="${r.m}/${r.name}">
     ${no ? `<span class="no">${no}</span>` : ''}
-    <span class="info"><strong>${full(r)}</strong>
-      <small>${r.gym ? (r.gym.off ? `<b class="goff">${r.gym.off}</b>` : '') + knownH(...gymBits(r).slice(1)) : knownH(r.grade, ...size(r), r.h && '약 ' + r.h + '시간', more && r.ap && '어프로치 ' + r.ap + '분')}</small>${r.gym ? '' : tags(r)}</span>
+    <span class="info"><strong>${full(r)}${!r.gym && r.grade ? ` <b class="rg">${esc(r.grade)}</b>` : ''}</strong>
+      <small>${r.gym ? (r.gym.off ? `<b class="goff">${r.gym.off}</b>` : '') + knownH(...gymBits(r).slice(1)) : knownH(...size(r), r.h && '약 ' + r.h + '시간', more && r.ap && r.ap !== routeRow.ap && '어프로치 ' + r.ap + '분')}</small>${r.gym ? '' : tags(r)}</span>
     <span class="cnt${r.t ? '' : ' none'}">${r.t ? `${r.t}팀<small>${r.p}명</small>` : gotDay(dkey(sel)) ? '0팀' : `<small>${noTeam()}</small>`}</span>
   </button>`;
 
@@ -2844,7 +2863,7 @@ const mineRows = (max = Infinity, dm = false) => (lastMo = 0, [...mineAll()]).so
       <div class="ttop"><button class="mr" data-r="${r.m}/${r.route}" data-date="${r.date}" aria-label="${mo}월 ${dd}일 ${WD[wd]}요일 ${fullOf(r.m, r.route)}, 그날 ${all}팀. 눌러서 가는 팀 보기">
         ${mtArt(mt)}
         <span class="info"><strong>${fullOf(r.m, r.route)}</strong><small>${[tbd && '<i class="tbdk">미정</i>', r.start != null && clock(r.start), r.people + '명', esc(r.level)].filter(Boolean).join(' · ')}</small></span>
-        <span class="cnt${all >= 10 ? ' hf' : all >= 5 ? ' hm' : ''}">${all}팀<small>전체</small></span>
+        <span class="cnt${all >= 10 ? ' hf' : all >= 5 ? ' hm' : ''}">${all}팀<small>그날 전체</small></span>
       </button><button class="dots" data-more="${r.id}" aria-label="고치기 · 지우기"></button></div>
       ${tags.length ? `<p class="mtags">${tags.join(' · ')}</p>` : ''}
       ${w?.bad ? `<p class="mwx">${w.ic}${w.txt}</p>` : ''}
@@ -2960,7 +2979,8 @@ function render() {
     <div class="dans">${ans}</div>${past ? '<button class="dgo soft" data-gotoday>오늘로 가기</button>' : `<button class="dgo" data-dgo>${goTx}</button>`}</div>`;
   const regDay = `<div class="rday"><span>${d.getMonth() + 1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일에 가요</span><button data-cal>바꾸기</button></div>`;   // 등록 화면은 날짜 한 줄 (판 · 안내 반복 없이)
   const where = sc.m ? (view === 'find' && !artOn() ? '' : byId(sc.m).name + '에 ') : sc.r ? sc.r + '에 ' : '';   // 2층은 머리에 산 이름이 있어서 되풀이하지 않는다   // 찾기: 「전체」라는 말 없이 「23팀이 가요」, 산 · 지역을 골랐으면 「북한산에 12팀이 가요」
-  const findDay = `<div class="dl"><button class="dlx" data-dstep="-1" aria-label="전날">‹</button><button class="dlm" data-cal aria-label="${selInfo} ${d.getDate()}일, ${tSum ? `${where}${tSum}팀이 가요` : noTeam()}. 누르면 달력이 열려요"><strong>${d.getMonth() + 1}월 ${d.getDate()}일 ${hol(d) || WD[d.getDay()] + '요일'}${fromToday(d) === 0 ? ' · 오늘' : ''}</strong><span class="${tSum ? '' : 'none'}">${tSum ? `${where}${tSum}팀이 가요` : noTeam() === '아직 올린 팀이 없어요' ? '0팀' : noTeam()}</span></button><button class="dlx" data-dstep="1" aria-label="다음 날">›</button></div><p class="dnote">${netNote()}</p>`;
+  // 11단계: 세 화면 날짜 줄을 한 모양으로 (날짜 글은 왼쪽 x=20 · ‹ › 는 오른쪽에 묶음, NOL · 코레일 · Google 캘린더). 팀 수는 날짜 줄 아래 안내 줄로
+  const findDay = `<div class="dfield"><button class="dstep" data-dstep="-1" aria-label="전날">‹</button><button class="dmain" data-cal aria-label="${selInfo} ${d.getDate()}일, ${tSum ? `${where}${tSum}팀이 가요` : noTeam()}. 누르면 달력이 열려요"><span><strong>${d.getMonth() + 1}월 ${d.getDate()}일 ${hol(d) || WD[d.getDay()] + '요일'}${fromToday(d) === 0 ? ' · 오늘' : ''}</strong></span></button><button class="dstep" data-dstep="1" aria-label="다음 날">›</button></div><p class="dnote"><b class="dcnt${tSum ? '' : ' none'}">${tSum ? `${where}${tSum}팀이 가요` : noTeam() === '아직 올린 팀이 없어요' ? '0팀' : noTeam()}</b>${netNote()}</p>`;
   // 길 정보: 판 하나에 날짜 줄 + 큰 팀 수 + 「확정 N · 아직 모름 N」 (팀 수는 여기와 팀 줄 두 곳에만)
   const dTbd = view === 'detail' && cur ? regs.filter(x => x.date === dkey(sel) && x.m === cur.m && x.route === cur.name && x.confirmed === false).reduce((t, x) => t + x.teams, 0) : 0;
   const detDay = `<div class="dhero"><div class="dfield"><button class="dstep" data-dstep="-1" aria-label="전날">‹</button><button class="dmain" data-cal aria-label="${selInfo} ${d.getDate()}일. 누르면 달력이 열려요"><span><strong>${d.getMonth() + 1}월 ${d.getDate()}일 ${hol(d) || WD[d.getDay()] + '요일'}${fromToday(d) === 0 ? ' · 오늘' : ''}</strong></span></button><button class="dstep" data-dstep="1" aria-label="다음 날">›</button></div>`
@@ -3148,14 +3168,15 @@ function render() {
       $('mtList').innerHTML = !mts.length && !rts.length ? `<div class="empty">‘${q}’에 맞는 산이나 길이 없어요<button class="morebtn" id="fqClear">검색어 지우기</button></div>`
         : (mts.length ? `<div class="mts">${mts.slice(0, mmax).map(mtRow).join('')}</div>`
           + (mts.length > mmax ? `<button class="morebtn" id="fMtMore">산 ${Math.min(20, mts.length - mmax)}곳 더 보기 (남은 ${mts.length - mmax}곳)</button>` : '') : '')
-        + (rts.length ? `${mts.length ? `<p class="cap fgh">${rH}</p>` : ''}<div>${rts.slice(0, smax).map(r => routeRow(r, 0, true)).join('')}</div>`
+        + (rts.length ? `${mts.length ? `<p class="cap fgh">${rH}</p>` : ''}<div>${(routeRow.ap = null, rts.slice(0, smax)).map(r => routeRow(r, 0, true)).join('')}</div>`
           + (rts.length > smax ? `<button class="morebtn" id="fRtMore">길 ${Math.min(20, rts.length - smax)}개 더 보기 (남은 ${rts.length - smax}개)</button>` : '') : '');
       mapSrc = {fv: 'r', hit: rts, ms};
       return;
     }
     {
       const list = [...hit].sort(SORTS[fs][2]);
-      $('mtTitle').textContent = `${list.length}개`;
+      { const c = {}; list.forEach(r => r.ap && (c[r.ap] = (c[r.ap] || 0) + 1)); const [a, n] = Object.entries(c).sort((x, y) => y[1] - x[1])[0] || []; routeRow.ap = n >= list.length / 2 ? +a : null; }   // 절반 넘게 같은 어프로치면 머리에 한 번, 다른 길만 줄에 (18번 되풀이 → 1번)
+      $('mtTitle').textContent = `${list.length}개${routeRow.ap ? ` · 어프로치 대부분 ${routeRow.ap}분` : ''}`;
       const sig = JSON.stringify(F) + fs + fq; if (sig !== fsig) { fsig = sig; fmax = 30; }
       $('mtList').innerHTML = list.slice(0, fmax).map(r => routeRow(r, 0, true)).join('')
         + (list.length > fmax ? `<button class="morebtn" id="fMoreBtn">${Math.min(30, list.length - fmax)}개 더 보기 (남은 ${list.length - fmax}개)</button>` : '') || none(artOn() ? '암장이' : '길이');
@@ -3208,7 +3229,7 @@ function topo(d) {
     lines += `<path d="M${x} ${y} C${x} ${ym} ${x2} ${ym} ${x2} ${y2}" fill="none" stroke="${tone(grade)}" stroke-width="5" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
     if (kind.includes('침니')) marks += `<path class="sym" d="M${xm - 8} ${ym - 2} v20 M${xm + 8} ${ym - 2} v20"/>`;
     if (kind.includes('오버행')) marks += `<path class="sym" d="M${xm - 13} ${ym - 12} h26 m-23 0 l-4 6 m11 -6 l-4 6 m11 -6 l-4 6 m11 -6 l-4 6"/>`;
-    if (i === crux) marks += `<text class="cx" x="${xm - 15}" y="${ym + 6}" text-anchor="end">★</text>`;
+    if (i === crux) marks += `<text class="tcx" x="${xm - 15}" y="${ym + 6}" text-anchor="end">★</text>`;
     const prot = [protNum(bolt) && `볼트 ${protNum(bolt)}개`, /필요 없/.test(cam || '') ? '캠 없이' : protNum(cam) && `캠 ${protNum(cam)}개`].filter(Boolean).join(' · ');
     const rows = [[kind.join('·'), mid].filter(Boolean).join(' · '), prot].filter(Boolean), y0 = ym + 4 - rows.length * 8;
     marks += `<text class="tb" x="148" y="${y0}">${t} · ${len ? len + 'm' : '길이 ?'}${grade ? ' · ' + grade : ''}</text>`
@@ -3223,7 +3244,7 @@ function topo(d) {
     <div class="lg">
       <b>색</b><span><em><i style="background:var(--ok)"></i>쉬움</em><em><i style="background:var(--mid)"></i>보통</em><em><i style="background:var(--full)"></i>어려움</em></span>
       <b>선</b><span><em><svg width="22" height="8"><path d="M2 4h18" class="ln"/></svg>크랙</em><em><svg width="22" height="8"><path d="M2 4h18" class="ln" stroke-dasharray="7 5"/></svg>슬랩</em><em><svg width="22" height="8"><path d="M2 4h18" class="ln" stroke-dasharray="1 5"/></svg>인공</em></span>
-      <b>기호</b><span><em><svg width="16" height="16"><circle cx="8" cy="8" r="6" class="bl2"/></svg>확보점</em><em><b style="color:var(--brand-ink)">★</b>가장 어려운 곳</em><em><svg width="18" height="14" viewBox="0 0 20 14"><path class="sym" d="M5 1v12M15 1v12"/></svg>침니</em><em><svg width="22" height="14" viewBox="0 0 24 14"><path class="sym" d="M2 3h20m-18 0l-3 6m9 -6l-3 6m9 -6l-3 6"/></svg>오버행</em></span>
+      <b>기호</b><span><em><svg width="16" height="16"><circle cx="8" cy="8" r="6" class="bl2"/></svg>확보점</em><em><b style="color:var(--ink)">★</b>가장 어려운 곳</em><em><svg width="18" height="14" viewBox="0 0 20 14"><path class="sym" d="M5 1v12M15 1v12"/></svg>침니</em><em><svg width="22" height="14" viewBox="0 0 24 14"><path class="sym" d="M2 3h20m-18 0l-3 6m9 -6l-3 6m9 -6l-3 6"/></svg>오버행</em></span>
     </div>
     <p class="cap" style="margin:8px 0 16px">오른쪽 숫자는 바닥에서부터의 높이예요. 길이 비율로 그린 약도라 실제 모양과 달라요.</p>`;
 }
@@ -3288,8 +3309,8 @@ function renderMore(r) {
 
   // 남의 개념도 그림은 앱에 싣지 않고, 그 그림이 있는 원문 글로 바로 보낸다.
   const orig = d?.src?.[0] ? `<a class="origbtn" href="${d.src[0][1]}" target="_blank" rel="noopener">원본 개념도 · 사진 보기</a>` : '';
-  const parts = d?.parts?.length ? orig + (unit === '피치' ? topo(d) : '') + d.parts.map(([t, len, g, bolt, cam, note]) => `<details class="pitch"><summary>${t}<span class="g">${[len && len + 'm', g].filter(Boolean).join(' · ')}</span></summary>${
-      dl([...(unit === '피치' || len ? [['길이', len && len + 'm']] : []), ['난이도', g], ['볼트', bolt], ['캠', cam], ['설명', note]].filter(([, v]) => unit === '피치' || v))}</details>`).join('')
+  const parts = d?.parts?.length ? orig + (unit === '피치' ? topo(d) : '') + d.parts.map(([t, len, g, bolt, cam, note]) => { const head = `${t}<span class="g">${[len && len + 'm', g].filter(Boolean).join(' · ')}</span>`, rows = [['볼트', bolt], ['캠', cam], ['설명', note]].filter(([, v]) => v);   // 11단계: 줄 머리에 있는 길이 · 난이도는 되풀이하지 않고, 「기록 없음」 줄은 빼기 (NN/g)
+        return rows.length ? `<details class="pitch"><summary>${head}</summary>${dl(rows)}</details>` : `<div class="pitch flat"><span class="ps">${head}</span></div>`; }).join('')
       + srcOf(d.src)
     :`<p class="cap">아직 ${unit}별 자료를 찾지 못했어요.</p>`;
   // 개수: '10개 · 2동 · 1조 · 1~2개' 같은 낱말을 뽑는다. 퀵드로우 기록이 없으면 피치별 볼트 수로 어림한다(가장 많은 피치 + 여유 2개).
@@ -4353,7 +4374,23 @@ function mapList() {
     + (vis.slice(0, 40).map(p => `<button class="mli" data-pk="${esc(p.key)}"><span><b>${p.name}</b><small>${[meLL && fmtKm(kmDist(meLL, p.ll)), p.sub || p.m.area, p.m.art ? gymIO(p.rs?.[0]?.gym || {}) : '길 ' + p.n + '개'].filter(Boolean).join(' · ')}</small></span><em${p.t ? ' class="t"' : ''}>${p.t ? p.t + '팀' : noTeam()}</em></button>`).join('')
       || '<p class="cap" style="padding:8px 0 14px">이 화면엔 핀이 없어요. 지도를 움직이거나 줄여 보세요.</p>');
 }
-const mapIdle = () => { if (cardMode === 'list' && !$('mapv').hidden) mapList(); };
+// 11단계 지도 묶기 (카카오 · 네이버 지도 묶음: 화면 60px 안에 모이면 하나로, 누르면 확대). 팀 많은 곳 · 고른 곳이 대표가 된다
+// ponytail: 움직임이 멈출 때마다 전부 다시 셈(O(n²), 핀 150개 안팎이라 충분). 핀이 수천 개가 되면 격자 칸으로 나누기
+function pinCluster() {
+  const on = document.querySelector('#mapc .pin.on'), R = 60;
+  const ps = mapPs.map(p => ({p, el: p.el?.(), xy: toPx(p.ll)})).filter(x => x.el);
+  ps.sort((a, b) => (b.el === on) - (a.el === on) || b.p.t - a.p.t || b.p.n - a.p.n);
+  const lead = [];
+  for (const x of ps) { const L = lead.find(l => Math.hypot(l.xy[0] - x.xy[0], l.xy[1] - x.xy[1]) < R);
+    if (L) { L.more++; x.el.classList.add('hid'); } else { x.more = 0; lead.push(x); x.el.classList.remove('hid'); }
+    const ov = x.p.ov; if (ov && mapKind === 'kakao' && !ov.getMap() !== !L) ov.setMap(L ? null : kmap); }   // 카카오: 가린 표시는 지도에서 빼서 확대할 때 움직일 표시 수를 줄인다 (151 → 10개 안팎)
+  lead.forEach(l => l.more ? l.el.dataset.more = '+' + l.more : delete l.el.dataset.more);
+}
+const kmMove = () => { if (mapKind !== 'kakao' || $('mapv').hidden) return;
+  const by = new Map(mapPins().map(p => [p.key, p.ll])); let n = 0;
+  mapPs.forEach(p => { const ll = by.get(p.key); if (ll && ll.join() !== p.ll.join()) { p.ll = ll; p.ov?.setPosition(new kakao.maps.LatLng(ll[0], ll[1])); n++; } });
+  if (n) mapIdle(); };
+const mapIdle = () => { if ($('mapv').hidden) return; pinCluster(); if (cardMode === 'list') mapList(); };
 const toPx = ll => { if (mapKind === 'kakao') { const q = kmap.getProjection().containerPointFromCoords(new kakao.maps.LatLng(ll[0], ll[1])); return [q.x, q.y]; }
   const q = lmap.latLngToContainerPoint(ll); return [q.x, q.y]; };
 // 목록에서 고르면 그 핀을 아래 칸 위 빈 자리 가운데로 '스르륵' 옮기고 카드를 연다. 아래 칸 높이는 그대로 둔다(화면이 뛰지 않게).
@@ -4380,7 +4417,7 @@ function kmPic(ts) {                                                            
   return {cv, x, y, w, h};
 }
 function kmFly(go, pin) {
-  const el = $('mapc'), box = $('mapZoom'), run = ++kmRun; if (still) return go();
+  const el = $('mapc'), box = $('mapZoom'), run = ++kmRun; if (still || matchMedia('(pointer: coarse)').matches) return go();   // 휴대폰: 중간 지도 여러 장을 받아 그리는 확대는 느려서 바로 옮긴다
   const W = el.clientWidth, H = el.clientHeight, T = [W / 2, aimY()], L0 = kmap.getLevel();
   const at = (x, y) => kmap.getProjection().coordsFromContainerPoint(new kakao.maps.Point(x, y)), xy = (x, y) => { const c = at(x, y).toCoords(); return [c.getX(), c.getY()]; };
   const a = xy(0, 0), b = xy(W, H), first = kmPic(kmTiles(el, L0)); if (!first) return go();
@@ -4482,7 +4519,7 @@ function drawKakao(ps) {
   kmap.relayout(); kover.forEach(o => o.setMap(null));
   kover = ps.map(p => { const el = document.createElement('div'); el.className = 'kpin'; el.innerHTML = pinHtml(p); p.el = () => el.firstChild;
     el.addEventListener('click', e => { e.stopPropagation(); pinGo(p); });
-    return new kakao.maps.CustomOverlay({map: kmap, position: new kakao.maps.LatLng(p.ll[0], p.ll[1]), content: el, xAnchor: .5, yAnchor: .5, zIndex: p.t ? 2 : 1, clickable: true}); });
+    return p.ov = new kakao.maps.CustomOverlay({map: kmap, position: new kakao.maps.LatLng(p.ll[0], p.ll[1]), content: el, xAnchor: .5, yAnchor: .5, zIndex: p.t ? 2 : 1, clickable: true}); });
   if (!ps.length) return toast('조건에 맞는 곳이 없어요');
   const b = new kakao.maps.LatLngBounds(); ps.forEach(p => b.extend(new kakao.maps.LatLng(p.ll[0], p.ll[1])));
   kmap.setBounds(b, 70, 30, 90, 30); if (kmap.getLevel() < 5) kmap.setLevel(5);      // 핀이 하나여도 너무 가까이 가지 않게
@@ -4497,7 +4534,11 @@ function mapPins() {
     const k = zl(zk) ? zk : r.m + '/*'; let p = by.get(k);
     if (!p) by.set(k, p = {ll, key: k, name: !zl(zk) ? r.mt.name : /^(암장|릿지|해벽)$/.test(r.z) ? r.mt.name + ' ' + r.z : r.z, sub: zl(zk) && !/^(암장|릿지|해벽)$/.test(r.z) ? r.mt.name : '', rs: [], t: 0, m: r.mt});
     p.rs.push(r); p.t += r.t; }
-  return [...by.values()].map(p => ({...p, n: p.rs.length}));
+  // 좌표가 똑같은 표시는 하나로 (북한산 · 백운대처럼 확대해도 안 풀리는 겹침). 길이 많은 쪽 이름을 쓴다
+  // ponytail: 좌표가 똑같을 때만 합침. 축소했을 때 가까운 표시 묶기(화면 60px 격자)는 지도가 더 붐비면 넣기
+  const at = new Map(); for (const p of by.values()) { const k = p.ll.join(','), q = at.get(k); if (!q) { at.set(k, p); continue; }
+    const [big, small] = q.rs.length >= p.rs.length ? [q, p] : [p, q]; big.rs.push(...small.rs); big.t += small.t; big.key += '|' + small.key; at.set(k, big); }
+  return [...at.values()].map(p => ({...p, n: p.rs.length}));
 }
 function mapCard(p) {
   const c = $('mapCard'); $('mapSheet').hidden = false; c.scrollTop = 0; aim(false); cardP = p; cardMode = 'card';
@@ -4560,10 +4601,12 @@ const mapCapSet = ps => $('mapCap').textContent = `${artOn() ? '암장' : '길'}
 async function openMap() {
   if (!mapSrc) return;
   $('mapv').hidden = false; $('mapSheet').hidden = true; if ($('mapZoom').style.visibility !== 'hidden') { kmRun++; $('mapZoom').style.visibility = 'hidden'; } aim(false); sheetTo(sheetStops()[1]); history.pushState({map: MAPTOK}, '');
-  await rpFind(); const ps = mapPins();
+  // 빠르게 열기: 제보 위치 · 카카오 지도 코드는 함께 받고, 봉우리 이름 검색(81곳, 최대 4초)은 기다리지 않는다. 검색이 끝나면 그 표시만 옮긴다
+  const rp = rpFind(), kOn = window.JARI?.kakaoMap && mapKind !== 'osm', kl = kOn && loadKakao().then(() => true, () => false);
+  await rp; const ps = mapPins();
   mapCapSet(ps);
-  if (window.JARI?.kakaoMap && mapKind !== 'osm') {
-    try { await loadKakao(); mapKind = 'kakao'; await kmFind(); const kp = mapPs = mapPins(); drawKakao(kp); mapList(); return focusPin(kp); } catch { mapKind = 'osm'; console.warn('카카오맵을 불러오지 못해 OpenStreetMap 으로 보여요 (키 · 사이트 주소 등록을 확인)'); }
+  if (kOn) {
+    try { if (!await kl) throw 0; mapKind = 'kakao'; const kp = mapPs = mapPins(); drawKakao(kp); mapList(); focusPin(kp); kmFind().then(kmMove); return; } catch { mapKind = 'osm'; console.warn('카카오맵을 불러오지 못해 OpenStreetMap 으로 보여요 (키 · 사이트 주소 등록을 확인)'); }
   }
   try { await loadLeaflet(); } catch { $('mapv').hidden = true; return toast('지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요'); }
   if (!lmap) {
@@ -4585,7 +4628,7 @@ const MAPTOK = Date.now();   // 이 페이지에서 연 지도만 뒤로 가기�
 let mapFocus = null, mapRep = false;   // mapRep: 핀 카드 대신 바로 '위치 알려 주기'로
 function focusPin(ps) {
   const k = mapFocus; mapFocus = null;
-  const p = k && (ps.find(x => x.key === k) || ps.find(x => x.key === k.split('/')[0] + '/*') || ps.find(x => x.m.id === k.split('/')[0])); if (!p) return void (mapRep = false);
+  const p = k && (ps.find(x => x.key.split('|').includes(k)) || ps.find(x => x.key === k.split('/')[0] + '/*') || ps.find(x => x.m.id === k.split('/')[0])); if (!p) return void (mapRep = false);
   if (mapKind === 'kakao') kmap.setLevel(5); else lmap.setZoom(15, {animate: false});
   pinGo(p, true); if (mapRep) { mapRep = false; repStart(); }
 }
