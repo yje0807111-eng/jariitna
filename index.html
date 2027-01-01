@@ -1994,7 +1994,7 @@ html.nsm nav button{min-height:44px;font-size:0;gap:0;transition-duration:.175s}
 <script>
 (() => { const el = document.getElementById('intro');
   if (/[?&]r=/.test(location.search)) sessionStorage.setItem('intro', 1);   // 공유 링크로 온 사람에게는 로고 화면 없이 바로 보여 준다
-  if (sessionStorage.getItem('intro') || matchMedia('(prefers-reduced-motion: reduce)').matches || window.Capacitor?.isNativePlatform?.()) return el.remove();   // 한 번 켤 때 한 번만. 플레이 스토어 앱은 시스템 시작 화면이 이미 있어 두 번 나오지 않게 뺀다 (Android 「시작 화면 이전하기」)
+  if (sessionStorage.getItem('intro') || matchMedia('(prefers-reduced-motion: reduce)').matches) return el.remove();   // 한 번 켤 때 한 번만. 플레이 스토어 앱에서도 보인다: 앱의 시스템 시작 화면은 로고 없는 같은 색 바탕(#070A09)이라 이어진다
   sessionStorage.setItem('intro', 1);
   el.addEventListener('animationend', e => { if (e.animationName === 'introOut' || e.animationName === 'introSkip') el.remove(); });
   const H = document.documentElement.classList, go = () => { if (el.dataset.go) return; el.dataset.go = 1; H.add('enter'); setTimeout(() => H.remove('enter'), 700); };
