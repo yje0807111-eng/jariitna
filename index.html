@@ -1138,7 +1138,7 @@ div.crw:active{opacity:1}
 .crhead{display:flex;align-items:flex-end;gap:14px;margin-top:16px}
 #crewPic{position:relative;width:76px;height:76px;flex:none;border-radius:50%;padding:0}
 #crewPic .cini{width:100%;height:100%;font-size:1.8rem}
-#crewPic::after{content:"";position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23101816' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E") center/15px no-repeat;box-shadow:0 0 0 3px var(--card)}
+#crewPic::after{content:"";position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:#F3F1EC url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23101816' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E") center/15px no-repeat;box-shadow:0 0 0 3px var(--card)}
 /* 팀 고치기: 등록 화면(직접 입력)과 같은 64px 줄 · 이어 붙은 스테퍼 · 세그먼트 · 22px 체크 줄 */
 .crf{display:flex;align-items:center;justify-content:space-between;min-height:64px;box-shadow:inset 0 -1px 0 var(--rule);font-weight:700}
 .stp{display:flex;align-items:center;border-radius:12px;background:var(--well);box-shadow:inset 0 0 0 1px var(--hair)}.stp button{width:48px;height:48px;border-radius:12px;color:var(--sub);font-size:1.3rem;font-weight:700}
@@ -1147,7 +1147,7 @@ div.crw:active{opacity:1}
 .crlvh{margin:24px 0 0;font-weight:800}
 #crewDlg .seg,#vReg #seg{grid-template-columns:repeat(2,1fr)}   /* 실력 네 칸은 2×2 (3+1로 갈라지지 않게) */
 #crewDlg .seg{margin-top:8px}
-#crewDlg .check+.check,#crewDlg .seg+.check{margin-top:0}
+#crewDlg .check+.check{margin-top:0}:is(#vReg,#crewDlg) .seg+.check{margin-top:16px}   /* 체크 줄의 윗선이 실력 단추에 붙지 않게 */
 #logDlg textarea.field{height:auto;padding:14px 16px;resize:none;line-height:1.5}
 summary.srow{cursor:pointer}
 summary.srow b::after{content:"›";display:inline-block;color:var(--ph);font-size:1.44rem;font-weight:700;transform:rotate(90deg);transition:transform .2s}
