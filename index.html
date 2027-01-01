@@ -784,6 +784,11 @@ html.dark #mapc .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightnes
 #mapc.km,#mapUnder .km{background:none!important}
 #mapUnder .km>div:not(:first-child),#mapUnder .km>div:first-child>div:not(:first-child){display:none!important}   /* 로고 · 축척은 위 지도에 그대로 보인다 */
 #mapc.km .kpin{animation:kpin .22s ease-out}@keyframes kpin{from{opacity:0}}   /* 확대가 끝나고 표시가 다시 나올 때 툭 튀지 않게 */
+/* 카카오 로고 · 축척, OSM 출처: 아래 창에 가리지 않게 창 바로 위에 붙인다 (지도사 규정). 창을 높이 올리면 중간 높이에서 멈춤. 로고 색은 바꾸지 않고 밝은 판을 깔아 핀 · 어두운 지도 위에서도 읽히게 */
+#mapc.km>div:nth-child(2),#mapc .leaflet-bottom{bottom:calc(var(--msh,0px) + 18px + env(safe-area-inset-bottom))!important;transition:bottom .3s cubic-bezier(.2,.8,.2,1)}
+#mapc.km>div:nth-child(2){left:6px!important;box-sizing:content-box;padding-top:3px;border-radius:6px;background:rgba(255,255,255,.82);pointer-events:none}#mapc.km>div:nth-child(2) a{pointer-events:auto}
+#mapc .leaflet-bottom{left:8px;right:auto}
+#mapv:has(#mapSheet.drag) :is(#mapc.km>div:nth-child(2),.leaflet-bottom){transition:none}
 /* 지도 열기: 화면이 살짝 떠오르며 나오고, 지도 그림은 다 온 뒤 스르르 */
 #mapv:not([hidden]){animation:mapin .26s cubic-bezier(.2,.8,.2,1)}@keyframes mapin{from{opacity:0;translate:0 24px}}
 #mapc{transition:opacity .28s ease-out}#mapv.wait #mapc{opacity:0;transition:none}
@@ -4631,10 +4636,11 @@ function pinGo(p, now) {
 // 아래 칸 높이: 낮게(목록 한 줄) · 중간 · 높게. 끌다 놓으면 가까운 자리로, 빠르게 튕기면 그 방향 자리로 간다.
 let sheetH = 0;
 const sheetStops = () => { const H = $('mapv').clientHeight; return [150, Math.round(H * .45), H - 84]; };
+const logoUp = () => $('mapv').style.setProperty('--msh', Math.min(sheetH, sheetStops()[1]) + 'px');   // 지도 로고가 창을 따라온다
 function sheetTo(h, snap) {
   const st = sheetStops(), cur = sheetH;
   if (snap) h = st.reduce((a, b) => Math.abs(b - h) < Math.abs(a - h) ? b : a);
-  sheetH = Math.max(st[0], Math.min(st[2], h)); $('mapSheet').style.height = sheetH + 'px';
+  sheetH = Math.max(st[0], Math.min(st[2], h)); $('mapSheet').style.height = sheetH + 'px'; logoUp();
   if (snap && sheetH !== cur) { const ll = aimOn() && aimLL(cur);
     setTimeout(() => { if (ll) aimAt(ll); else if (cardMode === 'list') mapList(); }, 320); }   // 빈 자리가 바뀌었으니 + 자리 · 목록을 다시 맞춘다
 }
@@ -4647,7 +4653,7 @@ function sheetTo(h, snap) {
       mode = grab || (dy < 0 && sheetH < sheetStops()[2] - 1) || (dy > 0 && c.scrollTop <= 0) ? 'sheet' : 'scroll'; if (mode === 'sheet') sh.classList.add('drag'); }
     if (mode !== 'sheet') return; e.cancelable && e.preventDefault();
     const now = performance.now(); v = (y - ly) / Math.max(1, now - lt); ly = y; lt = now;
-    sheetH = Math.max(110, Math.min(sheetStops()[2], h0 - dy)); sh.style.height = sheetH + 'px';
+    sheetH = Math.max(110, Math.min(sheetStops()[2], h0 - dy)); sh.style.height = sheetH + 'px'; logoUp();
   };
   const end = () => { if (mode !== 'sheet') return void (mode = null); mode = null; sh.classList.remove('drag');
     const st = sheetStops(); let to = sheetH;
