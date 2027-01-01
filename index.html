@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#D5DEDD">
+<meta name="theme-color" content="#F0ECE3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.png">
@@ -30,26 +30,26 @@
 <style>
 :root{
   /* 밝은 화면: 새하얀 색 대신 따뜻한 종이 빛(미색). 카드도 순백이 아니라 한 단계 밝은 미색. */
-  --bg:#E9E5DC; --top:#D5DEDD; --top2:#E3E2DA; --card:#F4F1E9;   /* --top · --top2: 화면 맨 위(카메라 구역까지) 하늘빛, 아래로 --bg 에 녹는다 */ --ink:#191F1C; --sub:#52564D; --line:#DBD6CB;
+  --bg:#F0ECE3; --top:var(--bg); --card:#FDFBF6;   /* 20단계 나 · 밝은 종이 단색(komoot · Hipcamp 종이색, 판과 밝기 차 +4~5). --top: 머리 줄 · 상태 표시줄 뒤 막 */ --ink:#191F1C; --sub:#52564D; --line:#E2DDD2;
   --brand:#B9500A; --brand-soft:#F1DDCA;
-  --ok:#147A55; --ok-bg:#D8E9DE; --mid:#7A6400; --mid-bg:#F3E4C6; --full:#C7352B; --full-bg:#F2D9D4;
-  --press:#DCD7CC; --hair:#C8C2B6; --ph:#646860; --dim:rgba(40,32,10,.06); --out:#D2CDC2; --glass:#F4F1E9;
+  --ok:#147A55; --ok-bg:#D8E9DE; --mid:#705C00; --mid-bg:#F3E4C6; --full:#C0322A; --full-bg:#F2D9D4;
+  --press:#E4DFD4; --hair:#C8C2B6; --ph:#646860; --dim:rgba(40,32,10,.06); --out:#DAD5CA; --glass:#FDFBF6;
   --sky:linear-gradient(180deg,#C6D3DB 0%,#D6DCDB 20%,#E3DACD 31%,#EBD3BC 39.5%,#E4E1D8 41%,#E9E5DC 100%);
-  --r2:#AEBDC6; --r1:#C0C8C2; --sun:.7; --mist:1; --sh0:rgba(233,229,220,.25); --sh1:rgba(233,229,220,.5); --sh2:rgba(233,229,220,.86); --nav:rgba(244,241,233,.93); --art-end:#E6E2D8;
-  --inv-bg:#1E2622; --inv-fg:#F4F1E9; --inv-sub:#B4BDB7; --on-brand:#FFF7EE; --on-full:#FFFFFF; --scrim:rgba(23,32,28,.45); --fill:#E0DACE; --fill-press:#D2CCBF; --r-s:12px; --r-xs:6px;   /* --r-s 단추 · 칸 · 입력, --r-xs 꼬리표 */
+  --r2:#AEBDC6; --r1:#C0C8C2; --sun:.7; --mist:1; --sh0:rgba(233,229,220,.25); --sh1:rgba(233,229,220,.5); --sh2:rgba(233,229,220,.86); --nav:rgba(253,251,246,.93); --art-end:#E6E2D8;
+  --inv-bg:#1E2622; --inv-fg:#F4F1E9; --inv-sub:#B4BDB7; --on-brand:#FFF7EE; --on-full:#FFFFFF; --scrim:rgba(23,32,28,.45); --fill:#E7E1D5; --fill-press:#D9D3C6; --r-s:12px; --r-xs:6px;   /* --r-s 단추 · 칸 · 입력, --r-xs 꼬리표 */
   --r:16px; --rain:#2F6EA8; --rain-bg:#D6E2EC;
   /* 틀 없는 화면용: 누르는 칸 바탕(--well) · 빈 입력 칸 테두리(--edge, 바탕 위 3:1 이상) · 항목 사이 줄(--rule) · 간격 */
   --brand-ink:#7F3505; --full-ink:#A82A21; --ini:#DED4C3;   /* --ini: 사진 없는 머리글자 동그라미 바탕 */   /* 주황 · 빨강 글 전용: 크림 바탕에서도 4.5:1 넘게 */
-  --well:#FBF9F4; --edge:#857F73; --rule:var(--hair); --gap-sec:24px; --gap-first:16px;   /* 여백은 8 · 16 · 24 만: 묶음 안 8, 묶음 사이 24 */ --bleed:12px;
+  --well:#F6F3EB; --edge:#857F73; --rule:var(--hair); --gap-sec:24px; --gap-first:16px;   /* 여백은 8 · 16 · 24 만: 묶음 안 8, 묶음 사이 24 */ --bleed:12px;
 }
 /* 다크 화면: 색 이름은 그대로 두고 값만 바꾼다 */
 html.dark{
   --brand-ink:var(--brand); --full-ink:var(--full); --ini:rgba(243,241,236,.14);
   color-scheme:dark;
-  --bg:#070A09; --top:#1D2A27; --top2:#0F1715; --card:#161E1B; --glass:rgba(24,33,29,.9); --ink:#F3F1EC; --sub:#B9C2BD; --line:rgba(255,255,255,.09);
+  --bg:#121917; --card:#202A27; --glass:rgba(34,44,41,.92); --ink:#F3F1EC; --sub:#B9C2BD; --line:rgba(255,255,255,.09);
   --brand:#FFB86B; --brand-soft:rgba(255,184,107,.14);
   --ok:#8FE3BD; --ok-bg:rgba(122,220,170,.14); --mid:#EBCF5A; --mid-bg:rgba(255,200,100,.14); --full:#FF8A7E; --full-bg:rgba(255,120,110,.16);
-  --press:#232D29; --hair:rgba(255,255,255,.16); --ph:#8E9994; --dim:rgba(255,255,255,.08); --out:#020403; --nav:rgba(14,20,18,.78); --art-end:#161E1B;
+  --press:#2C3834; --hair:rgba(255,255,255,.16); --ph:#8E9994; --dim:rgba(255,255,255,.08); --out:#0A0E0D; --nav:rgba(32,42,39,.9); --art-end:#161E1B;
   --inv-bg:#F3F1EC; --inv-fg:#101816; --inv-sub:#5B6762; --on-brand:#2A1A08; --on-full:#2A0B08; --scrim:rgba(0,0,0,.6); --fill:rgba(243,241,236,.1); --fill-press:rgba(243,241,236,.16); --rain:#8EC3F2; --rain-bg:rgba(120,180,240,.15);
   --sky:linear-gradient(180deg,#04060B 0%,#08101A 20%,#141624 31%,#3B2A2A 39.5%,#0A100E 41%,#070A09 100%);
   --r2:#1A2530; --r1:#0B110F; --sun:.5; --mist:.6; --sh0:rgba(7,10,9,.5); --sh1:rgba(7,10,9,.62); --sh2:rgba(7,10,9,.86);
@@ -70,7 +70,6 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic
    배경: 해 뜨기 전 하늘, 멀고 가까운 능선 두 겹, 그 사이로 지나가는 안개. 모두 아주 느리게 움직인다.
    글씨와 카드가 먼저 보이도록 그림 전체에 어두운 막(.shade)을 덮어 흐리게 눌러 둔다. */
 /* 하늘·능선·막의 색은 밝은 화면과 어두운 화면이 따로 가진다 (아래 --sky, --r1, --r2, --sh0~2, --sun). */
-.bg{background:linear-gradient(180deg,var(--top) 0,var(--top2) 280px,var(--bg) 520px)}   /* 위쪽만 하늘빛, 아래는 단색 (바탕 비교 가 안). .bg 는 화면에 붙어 있어 상태 표시줄 · 카메라 구역부터 칠해진다 */
 .scene{position:absolute;inset:0;display:none}
 .scene .sun{position:absolute;left:50%;top:39%;width:240px;height:240px;margin:-120px;border-radius:50%;opacity:var(--sun);
   background:radial-gradient(circle,#FFD9A0 0%,rgba(255,170,110,.5) 28%,transparent 66%);filter:blur(8px);animation:sun 11s ease-in-out infinite alternate}
@@ -97,30 +96,38 @@ button,input{font:inherit;color:inherit;border:0;background:none}
 button{cursor:pointer}
 [hidden]{display:none!important}
 .app{transition:opacity .35s ease;position:relative;z-index:1;max-width:480px;margin:0 auto;min-height:100dvh;padding:env(safe-area-inset-top) 20px calc(110px + env(safe-area-inset-bottom))}
-/* 앱(Capacitor)은 화면 맨 위 상태 표시줄 · 카메라 구멍 밑까지 그린다 → 그 높이만큼 바탕 맨 위 하늘빛(--top)과 같은 색 막을 깔고(아래 끝은 스르르 사라짐) 내용은 그 아래부터 */
+/* 앱(Capacitor)은 화면 맨 위 상태 표시줄 · 카메라 구멍 밑까지 그린다 → 그 높이만큼 바탕(--top)과 같은 색 막을 깔고(아래 끝은 스르르 사라짐) 내용은 그 아래부터 */
 body::after{content:"";position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 14px);z-index:59;pointer-events:none;background:linear-gradient(var(--top) calc(100% - 14px),transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent);mask-image:linear-gradient(#000 calc(100% - 14px),transparent)}
 html:not(.native) body::after{display:none}   /* 브라우저는 상태 표시줄을 따로 그려 준다 */
 
 header{display:flex;align-items:center;justify-content:space-between;padding:18px 0 6px}
 /* 인트로: 늘 어두운 새벽 그림 위 (화면 밝기 설정과 상관없이) */
-#intro{position:fixed;inset:0;z-index:999;overflow:hidden;background:#070A09;color:#F3F1EC;animation:introOut .4s ease-in 2.3s forwards}
-#intro .ibg{position:absolute;inset:0;background:url(img/intro.jpg) center 72%/cover;animation:introBg 2.7s cubic-bezier(.2,.7,.2,1) both}
+#intro{position:fixed;inset:0;z-index:999;overflow:hidden;background:#070A09;color:#F3F1EC;animation:introOut .25s cubic-bezier(.3,0,.8,.15) 1s forwards}   /* 19단계 나 · 막 걷힘: 1초에 화면 전체가 위로 밀려 걷힌다 (Android 1000ms · Material 가속 곡선) */
+#intro .ibg{position:absolute;inset:0;background:url(img/intro.jpg) center 72%/cover;animation:introBgO .5s cubic-bezier(0,0,.3,1) both,introBg 1.25s cubic-bezier(.2,0,0,1) both}   /* 투명도는 빨리, 크기는 걷힐 때까지 멈추지 않고 (Carbon expressive) */
 #intro .ibg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,10,9,.45),rgba(7,10,9,0) 50%,rgba(7,10,9,.5))}
 #intro .iw{position:absolute;left:0;right:0;top:31%;text-align:center}          /* 가운데보다 살짝 위 (눈으로 볼 때 가운데) */
 @font-face{font-family:PaperlogyIntro;src:url(font/paperlogy-intro.woff2) format('woff2');font-weight:800;font-display:block}   /* 페이퍼로지(OFL) '자리있나' 네 글자만 */
-#intro .in{font-family:PaperlogyIntro,'Pretendard Variable',sans-serif;font-size:3rem;font-weight:800;letter-spacing:-.04em;line-height:1.15;text-shadow:0 4px 28px rgba(0,0,0,.4)}
-#intro .in>*{display:inline-block;font-style:normal;animation:introCh .5s cubic-bezier(.2,.8,.2,1) both}
+#intro .in{font-family:PaperlogyIntro,'Pretendard Variable',sans-serif;font-size:3rem;font-weight:800;letter-spacing:-.04em;line-height:1.15;overflow:hidden;padding:0 .04em .06em}   /* 글자는 이 줄 안에서 밀려 올라온다 (잘린 칸 · transform 만) */
+#intro .in>*{display:inline-block;font-style:normal;animation:introCh .6s cubic-bezier(.05,.7,.1,1) both}
+@supports (animation-timing-function:linear(0,1)){#intro .in>*{animation-timing-function:linear(0,.118,.329,.527,.682,.793,.868,.917,.949,.969,.981,.989,.993,.996,.998,.999,1)}}   /* 튀지 않는 스프링: 끝이 천천히 가라앉는다 */
 #intro .in em{color:#FFB86B}
-#intro .in>*{animation-delay:.2s} #intro .in>:nth-child(2){animation-delay:.3s} #intro .in>:nth-child(3){animation-delay:.4s} #intro .in>:nth-child(4){animation-delay:.5s}
-#intro .im{animation:introIn .6s cubic-bezier(.2,.8,.2,1) .7s both;margin-top:16px;font-size:1rem;font-weight:500;letter-spacing:.01em;color:rgba(243,241,236,.7)}
+#intro .in>*{animation-delay:.15s} #intro .in>:nth-child(2){animation-delay:.19s} #intro .in>:nth-child(3){animation-delay:.23s} #intro .in>:nth-child(4){animation-delay:.27s}   /* 한 자씩 40ms: 타자 치듯 끊기지 않고 한 덩어리로 */
+#intro .im{animation:introIn .4s cubic-bezier(0,0,.3,1) .45s both;margin-top:16px;font-size:1rem;font-weight:500;letter-spacing:.01em;color:rgba(243,241,236,.7)}
 #intro .im b,#intro .im i{display:inline-block}
 #intro .im b{font-weight:800;color:#F3F1EC}
 #intro .im b.o{color:#FFB86B}
 #intro .im i{font-style:normal}
-@keyframes introBg{from{transform:scale(1.12);filter:brightness(.4)}to{transform:none;filter:none}}
-@keyframes introCh{from{opacity:0;transform:translateY(14px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
-@keyframes introIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-@keyframes introOut{to{opacity:0;visibility:hidden}}
+@keyframes introBg{from{transform:scale(1.05)}to{transform:none}}
+@keyframes introBgO{from{opacity:0}to{opacity:1}}   /* filter 대신 opacity: 저가 폰에서도 매끄럽게 */
+@keyframes introCh{from{transform:translateY(105%)}to{transform:none}}   /* 흐림(blur) 빼고 투명도 · 이동만 (Chrome: blur 는 매 프레임 다시 그림) */
+@keyframes introIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes introOut{to{transform:translateY(-100%);visibility:hidden}}
+@keyframes introSkip{to{transform:translateY(-100%);visibility:hidden}}   /* 이름이 달라야 누른 순간 처음부터 다시 돈다 */
+#intro.skip{animation:introSkip .2s cubic-bezier(.3,0,.8,.15) forwards}
+/* 걷힐 때 본 화면 첫 줄 몇 개가 뒤따라 올라온다 (40ms 간격, 300ms) */
+html.enter main:not([hidden])>:nth-child(-n+4){animation:enterUp .3s cubic-bezier(0,0,.3,1) both}
+html.enter main:not([hidden])>:nth-child(2){animation-delay:.04s} html.enter main:not([hidden])>:nth-child(3){animation-delay:.08s} html.enter main:not([hidden])>:nth-child(4){animation-delay:.12s}
+@keyframes enterUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}   /* 누르면 바로 걷힘 */
 html:has(#intro){overflow:hidden}   /* 인트로가 떠 있는 동안 뒤 화면은 스크롤 · 조작이 안 된다 */
 #intro{touch-action:none;user-select:none}
 .logo{font-size:1.11rem;font-weight:800;letter-spacing:-.04em}
@@ -1647,10 +1654,10 @@ html.dark .cchip[aria-current=true]>button:first-child::after{background-image:u
    ④A 주 단추 · ④B 보조 단추 · ④C 글자 단추 · ④D 위험 */
 :is(.cta button,#mapCard .mgo,#askYes,dialog .ntsave,#profSave,.quick .go,.calf #calOk){min-height:56px;height:auto;border-radius:var(--r-s);background:var(--brand);color:var(--on-brand);font-size:1rem;font-weight:800}
 :is(dialog .ntsave,.calf #calOk):disabled{background:var(--dim);box-shadow:none;color:var(--sub)}
-:is(.tmore,.morebtn,.origbtn,.repask,.xl a,#mapCard .mrep,dialog .close:not(.ntsave),#moreDlg .two button:not(.red),#askDlg .two button:not(#askYes),.logout,.calf button:not(#calOk)){height:auto;min-height:52px;border-radius:var(--r-s);background:var(--fill);box-shadow:none;color:var(--ink);font-size:1rem;font-weight:700}
+:is(.tmore,.morebtn,.origbtn,.repask,#mapCard .mrep,dialog .close:not(.ntsave),#moreDlg .two button:not(.red),#askDlg .two button:not(#askYes),.logout,.calf button:not(#calOk)){height:auto;min-height:48px;border-radius:var(--r-s);background:var(--fill);box-shadow:none;color:var(--ink);font-size:1rem;font-weight:700}
 :is(#vHome button.nxok,.pfedit:not(.has),.sact button,#vTalk .sact .sgo){min-height:48px;border-radius:var(--r-s);background:var(--fill);box-shadow:none;color:var(--ink);font-size:1rem;font-weight:700}
-:is(.xl a,#vHome button.nxok,#_){font-size:.83rem}   /* 여러 개가 한 줄에 서는 보조 단추는 한 단계 작게 */
-:is(.tmore,.morebtn,.origbtn,.repask,.xl a,#mapCard .mrep,dialog .close,.logout,.pfedit,.sact button,#vHome button.nxok):active{background:var(--fill-press)}
+:is(#vHome button.nxok,#_){font-size:.83rem}   /* 여러 개가 한 줄에 서는 보조 단추는 한 단계 작게 */
+:is(.tmore,.morebtn,.origbtn,.repask,#mapCard .mrep,dialog .close,.logout,.pfedit,.sact button,#vHome button.nxok):active{background:var(--fill-press)}
 :is(.retry,.quit,.plog,#_){text-decoration:none;font-size:.83rem;font-weight:700;color:var(--sub)}
 :is(.retry,#_){color:var(--brand-ink)}   /* 다시 시도는 그 자리에서 하나뿐인 행동 */
 :is(.plog.go,#_){color:var(--brand-ink);font-weight:800}
@@ -1936,6 +1943,24 @@ html.nsm nav button{min-height:44px;font-size:0;gap:0;transition-duration:.175s}
 :is(.pts,#_)::before{inset:-9px 0}
 :is(.segc button,#_)::before{inset:-3px 0}
 :is(.mok,#_)::before{inset:-2px 0}
+/* 20단계 라 · 단추 크기 (토스 TDS 56/16 · 48, 당근 SEED): 주 단추 56 · 둥글기 16, 보조 48 · 12. 주 단추와 나란하면 보조도 56 · 16 */
+:root{--brand-press:#A34608} html.dark{--brand-press:#EFA353}
+:is(.cta button,#mapCard .mgo,#askYes,dialog .ntsave,#profSave,.quick .go,.calf #calOk,#vHome .dgo,.ebtn,#_){min-height:56px;border-radius:var(--r)}
+:is(.cta button,#mapCard .mgo,#askYes,dialog .ntsave,#profSave,.quick .go,.calf #calOk,#vHome .dgo,.ebtn,#_):active{background:var(--brand-press);filter:none}
+:is(#askYes.red,.two .red,#_#_):active{background:var(--full);filter:brightness(.93)}
+:is(.mok,#_){min-height:48px}
+:is(.two button,.calf button,.crbar .close,#_#_#_){min-height:56px;border-radius:var(--r)}
+:is(.ntsave,#profSave,#rptSend,#calOk,#_#_):disabled{opacity:1;background:var(--dim);color:var(--sub)}   /* 꺼진 모양은 하나: 흐리게 하지 않고 회색 바탕에 읽히는 글 */
+:is(#cForm,.dmf,#_):has(input:placeholder-shown) button,:is(#cForm button,#_):disabled{opacity:1;color:var(--sub)}
+:is(.kakao,#_){height:auto;min-height:56px}   /* 둥글기 12 는 카카오 공식 규칙 */
+:is(.segc,.logc .lseg,#_){border-radius:var(--r)}
+:is(.ntpill,#_){border-radius:999px}
+:is(.xl,#_){display:block;margin-bottom:16px;border-top:1px solid var(--rule)}
+:is(.xl a,#_){justify-content:space-between;min-height:56px;border-radius:0;border-bottom:1px solid var(--rule);background:none;color:var(--ink);font-size:1rem;font-weight:700}
+:is(.xl a,#_) i{font-style:normal;color:var(--sub)}
+:is(.xl a,#_):active{background:var(--press);transform:none}
+:is(.cta,#_){padding:12px 20px max(20px,calc(8px + env(safe-area-inset-bottom)))}
+:is(.mok,#_#_)::before{content:none}
 #regGo.off{background:var(--dim);box-shadow:none;color:var(--sub)}
 #regWhy{margin:0 0 8px;text-align:center}
 #vReg .rtbd{margin-top:16px}
@@ -1954,10 +1979,13 @@ html.nsm nav button{min-height:44px;font-size:0;gap:0;transition-duration:.175s}
 <script>
 (() => { const el = document.getElementById('intro');
   if (/[?&]r=/.test(location.search)) sessionStorage.setItem('intro', 1);   // 공유 링크로 온 사람에게는 로고 화면 없이 바로 보여 준다
-  if (sessionStorage.getItem('intro') || matchMedia('(prefers-reduced-motion: reduce)').matches) return el.remove();   // 한 번 켤 때 한 번만
+  if (sessionStorage.getItem('intro') || matchMedia('(prefers-reduced-motion: reduce)').matches || window.Capacitor?.isNativePlatform?.()) return el.remove();   // 한 번 켤 때 한 번만. 플레이 스토어 앱은 시스템 시작 화면이 이미 있어 두 번 나오지 않게 뺀다 (Android 「시작 화면 이전하기」)
   sessionStorage.setItem('intro', 1);
-  el.addEventListener('animationend', e => { if (e.animationName === 'introOut') el.remove(); });
-  setTimeout(() => el.remove(), 3500);   // 화면이 멈춰 애니메이션 끝 신호가 안 와도 인트로에 갇히지 않게
+  el.addEventListener('animationend', e => { if (e.animationName === 'introOut' || e.animationName === 'introSkip') el.remove(); });
+  const H = document.documentElement.classList, go = () => { if (el.dataset.go) return; el.dataset.go = 1; H.add('enter'); setTimeout(() => H.remove('enter'), 700); };
+  setTimeout(go, 1000);   // 막이 걷히기 시작할 때 본 화면이 따라 올라온다
+  el.addEventListener('pointerdown', e => { e.preventDefault(); el.classList.add('skip'); go(); });   // 첫 누름은 인트로가 받는다 (뒤 단추로 새지 않게)
+  setTimeout(() => el.remove(), 2000);   // 화면이 멈춰 애니메이션 끝 신호가 안 와도 인트로에 갇히지 않게
 })();
 </script>
 <div class="bg" aria-hidden="true">
@@ -3001,7 +3029,7 @@ function render() {
   const hc = document.documentElement.classList, fsz = hc.contains('big') ? 'l' : hc.contains('small') ? 's' : 'm';
   document.querySelectorAll('[data-fs]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fs === fsz));
   document.querySelectorAll('[data-dark]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.dark === '1') === dark));
-  document.querySelector('meta[name=theme-color]').content = dark ? '#1D2A27' : '#D5DEDD';   // --top 과 같게: 브라우저 상태 표시줄도 하늘빛
+  document.querySelector('meta[name=theme-color]').content = dark ? '#121917' : '#F0ECE3';   // --bg 와 같게
 
   const d = dates[sel], day = label(sel);
   // 날짜 줄: 고른 날 칩만 넓어져서 '몇 월 무슨 요일'과 그날 전체 팀 수를 보여 준다. 고른 칩을 한 번 더 누르면 달력이 열린다.
@@ -3362,11 +3390,10 @@ function renderMore(r) {
   // 다녀온 사람들의 GPS 기록(렘블러)이 있으면 가는 길 맨 위에 큰 단추로: 들머리 · 어프로치 · 바위 위치를 지도 선으로 볼 수 있다.
   // 렘블러 기록이 없으면 네이버 블로그 후기 검색과 유튜브 등반 영상 검색으로.
   const rt = ramblrTrip(r), rq = encodeURIComponent(`${r.mt.name.replace(/\(.*?\)/g, '').split(/ · | /)[0]}${/^(암장|릿지|해벽)$/.test(r.z) ? '' : ' ' + r.z} ${r.name}`);
-  // 차례: 가는 길 단계 → 큰 단추(램블러 기록, 없으면 지도) → 작은 테두리 단추(지도 · 블로그 후기 · 유튜브) → 출처. 지도는 휴대폰의 네이버 → 카카오 지도 앱으로 연다.
-  const ext = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t} ↗</a>`;
+  // 차례: 가는 길 단계 → 바깥으로 나가는 곳 목록 줄(램블러 · 지도 · 블로그 후기 · 유튜브) → 출처. 지도는 휴대폰의 네이버 → 카카오 지도 앱으로 연다.
+  const ext = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}<i aria-hidden="true">↗</i></a>`;
   const way = (a ? `<ol class="steps">${a.steps.map(x => `<li>${x}</li>`).join('')}</ol>` : `<p class="cap" style="margin-bottom:16px">가는 길 자료가 아직 없어요.</p>`)
-    + (rt ? `<a class="origbtn" href="${rt[1]}" target="_blank" rel="noopener">램블러로 보기 ↗</a>` : `<button class="origbtn" data-navmap><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>지도에서 보기 · 길찾기</button>`)
-    + `<div class="xl">${rt ? '<a href="#" data-navmap>지도에서 보기 ↗</a>' : ext(`https://m.search.naver.com/search.naver?where=m_blog&query=${rq}%20%EC%95%94%EB%B2%BD`, '블로그 후기')}${ext(`https://www.youtube.com/results?search_query=${rq}%20%EC%95%94%EB%B2%BD`, '유튜브 영상')}</div>`
+    + `<div class="xl">${rt ? ext(rt[1], '램블러로 보기') : ''}<a href="#" data-navmap>지도에서 보기<i aria-hidden="true">↗</i></a>${rt ? '' : ext(`https://m.search.naver.com/search.naver?where=m_blog&query=${rq}%20%EC%95%94%EB%B2%BD`, '블로그 후기')}${ext(`https://www.youtube.com/results?search_query=${rq}%20%EC%95%94%EB%B2%BD`, '유튜브 영상')}</div>`
     + ((window.GEO?.a || []).includes(r.m) ? `<button class="repask" data-repgo>정확한 위치를 아시나요? 알려 주기</button>` : '')   // 핀이 대략적인 자리인 산만
     + (a ? srcOf(a.src) : '') + adLocal(r);
 
