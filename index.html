@@ -1993,6 +1993,19 @@ html.big :is(.routes,#dTeams):has([data-trep]) .route:not(:has(.dots)) .cnt{marg
 /* 부르기 · 전할 말 */
 #callDlg .field{margin-top:8px} #callDlg .askb{margin-top:24px} #callDlg .ntsave{background:var(--brand);color:var(--on-brand)} #callDlg .cap{margin:8px 0 0} .ivlog{margin:12px 0 0;text-align:center}
 .wkn{position:relative;display:block;width:100%;min-height:64px;padding:10px 24px 10px 0;text-align:left;box-shadow:inset 0 -1px 0 var(--rule)} .wkn b{display:block;font-weight:700;color:var(--mid);word-break:keep-all} .wkn small{font-size:.83rem;color:var(--sub)} .wkn .go{position:absolute;right:0;top:50%;margin-top:-5px}
+/* 내 일정 줄 맞추기 */
+:is(#goMine,#_) .myreg{grid-template-columns:2.6rem 1fr;gap:16px;padding:12px 0;box-shadow:inset 0 -1px 0 var(--rule)} html.big :is(#goMine,#_) .myreg{gap:8px}
+:is(#goMine,#_) .tcd{padding:0;box-shadow:none} :is(#goMine,#_) .tdt{width:2rem;padding:0;white-space:nowrap}
+:is(#goMine,#_) .tdt small{font-size:.83rem;font-weight:700;line-height:1.4rem;color:var(--sub)} :is(#goMine,#_) .tdt b{font-size:1.22rem;font-weight:800;line-height:1.6rem;letter-spacing:-.02em;font-variant-numeric:normal;color:var(--ink)} #goMine .soon .tdt small{color:var(--brand-ink)}   /* 달력처럼 요일 위, 숫자 아래 (2027-01 사용자 확인) */
+:is(#goMine,#_) .ttop{align-items:center} :is(#goMine,#_) .dots{margin:0 -10px 0 0}   /* 팀 수와 ⋯ 는 두 줄의 한가운데 높이 */
+:is(#goMine,#_) .mr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-content:center}
+#goMine .mr strong{font-size:1rem;font-weight:800;line-height:1.57rem;word-break:keep-all;overflow-wrap:anywhere} :is(#goMine,#_) .mr .cnt{grid-area:1/2/3;align-self:center;font-size:1.22rem;line-height:1.57rem;font-variant-numeric:normal}
+#goMine .mr .mt{grid-row:2;font-size:.89rem;font-weight:500;line-height:1.5;color:var(--ink)}
+.msub{margin:4px 0 0;font-size:.89rem;font-weight:500;line-height:1.5;color:var(--sub)} .msub em{font-style:normal;color:var(--mid)} .mnote{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .msub .mt{overflow:clip visible}
+.msub .dmb{min-height:48px;margin:-12px 0;color:var(--ink);font-weight:700}
+.mcol{display:flex;justify-content:space-between;padding:0 46px 8px 0;font-size:.83rem;color:var(--sub);box-shadow:inset 0 -1px 0 var(--rule)}
+:is(#goMine,#_) .mmon{margin:0;padding:24px 0 8px;font-weight:500;box-shadow:inset 0 -1px 0 var(--rule)}
+:is(#mePast,#_) .ptx small{font-size:.89rem;font-weight:500} :is(#mePast,#_)>.empty{padding:0 0 12px;text-align:left;font-size:.89rem}
 /* 이번 주말 바위 */
 .wkr{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;text-align:left;box-shadow:inset 0 -1px 0 var(--rule)} .wkr:active{opacity:.6}
 .wkr b{flex:none;display:flex;align-items:baseline;gap:6px;min-width:3.8em;font-size:1rem;font-weight:800} .wkr b small{font-size:.83rem;font-weight:500;color:var(--sub);font-variant-numeric:tabular-nums}
@@ -2181,7 +2194,7 @@ html.big :is(.routes,#dTeams):has([data-trep]) .route:not(:has(.dots)) .cnt{marg
   <!-- 등록: 갈 길을 이미 정한 사람이 바로 올리는 곳 -->
   <main id="vGo" hidden>
     <div class="fhead stick">
-      <header><h1 class="pg">내 일정</h1><span class="cap" id="goMineCap" style="margin-left:auto"></span></header>   <!-- 제목이 곧 「다가오는 일정」: 따로 소제목을 두지 않고 개수만 오른쪽에 -->
+      <header><h1 class="pg">내 일정</h1></header>
     </div>
     <div class="askc" data-askbox aria-live="polite" hidden></div>
     <!-- 내가 올린 등록을 한곳에서 보고 고치고 취소한다 -->
@@ -2337,7 +2350,7 @@ html.big :is(.routes,#dTeams):has([data-trep]) .route:not(:has(.dots)) .cnt{marg
   <h2 id="moreH"></h2>
   <p id="moreSub"></p>
   <dl class="ivl" id="moreP"></dl>
-  <div id="moreA" class="mrow"><button class="srow" id="moreInv"><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M18 8v6M15 11h6"/></svg></i>같이 갈 사람 부르기</button><button class="srow" id="moreOff"><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7L12 7M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7L12 17M3 3l18 18"/></svg></i>보낸 링크 멈추기</button><button class="srow" id="moreEdit"><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></i>일정 고치기</button><button class="srow red" id="moreDel"><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></i>일정 지우기</button>
+  <div id="moreA" class="mrow"><button class="srow" id="moreOk"><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i>가기로 했어요</button><button class="srow" id="moreDm"><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></i><span></span></button><button class="srow" id="moreInv"><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M18 8v6M15 11h6"/></svg></i>같이 갈 사람 부르기</button><button class="srow" id="moreOff"><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7L12 7M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7L12 17M3 3l18 18"/></svg></i>보낸 링크 멈추기</button><button class="srow" id="moreEdit"><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></i>일정 고치기</button><button class="srow red" id="moreDel"><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></i>일정 지우기</button>
     <button class="close" onclick="this.closest('dialog').close()">닫기</button></div>
   <div id="moreB" class="two" hidden><button id="moreNo">닫기</button><button class="red" id="moreYes">지우기</button></div>
 </dialog>
@@ -2730,7 +2743,7 @@ const mineAll = () => myRegs.filter(r => !finT(r)), pastAll = () => [...myRegs.f
 // 답이 없어도 팀 수에서 빼지 않는다. 실제로 오는 팀을 빼는 쪽이 더 위험하다.
 let sureCol = true;
 const near = k => k === iso(today0) || k === iso(addDay(today0, 1));
-const sureNext = () => sureCol && mineAll().filter(r => !isMem(r) && !r.sure && near(r.date) && (r.date > iso(today0) || new Date().getHours() < (r.start ?? 9))).sort((a, b) => a.date < b.date ? -1 : 1)[0];
+const sureNext = () => sureCol && mineAll().filter(r => !isMem(r) && !r.sure && near(r.date) && (r.date > iso(today0) || new Date().getHours() < (r.start ?? 9))).sort(byDay)[0];
 const sureSum = (k, ok) => near(k) ? regs.filter(r => r.date === k && r.sure && ok(r)).reduce((s, r) => s + r.teams, 0) : 0;   // 확인한 팀 수: 오늘 · 내일만
 async function sureYes(id) { const r = mineAll().find(x => String(x.id) === String(id)); if (!r || busy) return;
   if (!DEMO) { busy = true; const {data, error} = await sb.from('registrations').update({sure: true, confirmed: true}).eq('id', r.id).select('id'); busy = false; if (error || !data.length) return toast('저장하지 못했어요. 잠시 뒤 다시 눌러 주세요'); }
@@ -3182,33 +3195,32 @@ const gymImg = m => `img/gen-gym${window.GYMS.find(g => g.id === m.id)?.indoor =
 const mtArt = m => m.art ? `<span class="ball" style="background-image:url(img/gym/${m.id}.jpg),url(${gymImg(m)})"></span>` : `<span class="ball" style="background-image:url(${PHOTO[m.id] ? `img/${m.id}-icon.jpg` : genImg(m)})"></span>`;
 // 내 등록 줄들 (홈과 내 정보에서 함께 쓴다). 날짜 순.
 let lastMo = 0;
-const mineRows = (max = Infinity, dm = false) => (lastMo = 0, [...mineAll()]).sort((a, b) => a.date < b.date ? -1 : 1).slice(0, max).map(r => { const [y, mo, dd] = r.date.split('-').map(Number), dt = new Date(y, mo - 1, dd);
+// 내 일정 줄(reports/26단계 조사/회의록.md): 모든 줄이 「길 이름 + 팀 수 / 시각 · 인원」 두 줄. 알릴 것(나쁜 날씨 · 새 쪽지 · 답)이 있을 때만 셋째 줄 하나.
+// 가장 가까운 일정 하나(lead)만 전할 말과 「가기로 했어요」를 더 보여 준다. 난이도 · 꼬리표 · 먼 일정의 확정 · 쪽지는 ⋯ 창에.
+const byDay = (a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.start ?? 99) - (b.start ?? 99);   // 같은 날은 이른 시각부터
+const mineRows = (max = Infinity) => { lastMo = 0; const list = [...mineAll()].sort(byDay), over = r => r.date === iso(today0) && new Date().getHours() >= 18, lead = list.find(r => !over(r));   // over: 「다녀오셨어요?」가 묻는 때
+  return list.slice(0, max).map(r => { const [y, mo, dd] = r.date.split('-').map(Number), dt = new Date(y, mo - 1, dd);
   const all = dayRegs.filter(x => x.date === r.date && x.m === r.m && x.route === r.route).reduce((t, x) => t + x.teams, 0) || r.teams;
-  const n = fromToday(dt), mt = byId(r.m), [dmHead, dmBody] = dm ? dmCard(r) : ['', ''];
-  const tags = [r.newbie && '처음 오는 사람이 있어요', r.edu && '교육 팀이에요'].filter(Boolean), tbd = r.confirmed === false;
-  const w = wxOf(r.m, r.date), rn = !tbd && adRain(r);
+  const n = fromToday(dt), top = r === lead, tbd = r.confirmed === false, [dmHead, dmBody] = dmCard(r), w = !over(r) && wxOf(r.m, r.date), rn = top && !tbd && adRain(r), nt = top && notes.get(String(r.id));
   const wd = dt.getDay(), mon = lastMo && mo !== lastMo ? `<p class="mmon">${mo}월</p>` : ''; lastMo = mo;   // 첫 달은 머리 없이: 바뀌는 곳에만
-  // 타임라인: 왼쪽 줄에 요일 · 날짜 숫자 · 남은 날, 오른쪽 카드에 길 · 한 줄 요약 · 날씨 · 채팅방/쪽지. 고치기 · 지우기는 ⋯ 를 누르면 아래에서 올라온다.
+  const sub = [w?.bad && w.txt, dmHead].filter(Boolean), x = !over(r) && !isMem(r) && replies.get(String(r.id)), g = x?.going || [], no = x?.declined?.length;
+  if (sub.length < 2 && (g.length || no)) { const yes = g.length && (top && !sub.length ? `${esc(hname(g.slice(0, 2)))}${g.length > 2 ? ` 외 ${g.length - 2}명` : ''}이 같이 가요` : `${g.length}명이 같이 가요`);
+    sub.push(...(sub.length ? [yes || `못 가요 ${no}명`] : [yes, no && `못 가요 ${no}명`]).filter(Boolean)); }
+  const name = fullOf(r.m, r.route), at = [tbd && '미정', r.start != null && clock(r.start), r.people + '명'];
   return `${mon}
-  <div class="myreg${n <= 1 ? ' soon' : ''}${wd === 0 || hol(dt) ? ' sun' : wd === 6 ? ' sat' : ''}">
-    <div class="tdt" aria-hidden="true">${n <= 1 ? `<em>${n ? '내일' : '오늘'}</em>` : `<small>${WD[wd]}</small>`}<b>${dd}</b></div>
+  <div class="myreg${n ? '' : ' soon'}">
+    <div class="tdt" aria-hidden="true"><small>${n > 1 ? WD[wd] : n ? '내일' : '오늘'}</small><b>${dd}</b></div>
     <div class="tcd">
-      <div class="ttop"><button class="mr" data-r="${r.m}/${r.route}" data-date="${r.date}" aria-label="${mo}월 ${dd}일 ${WD[wd]}요일 ${fullOf(r.m, r.route)}, 그날 ${all}팀. 눌러서 가는 팀 보기">
-        ${mtArt(mt)}
-        <span class="info"><strong>${fullOf(r.m, r.route)}</strong>${dotRow([tbd && '<i class="tbdk">미정</i>', r.start != null && clock(r.start), r.people + '명', esc(r.level)])}</span>
-        <span class="cnt${all >= 10 ? ' hf' : all >= 5 ? ' hm' : ''}">${all}팀<small>그날 전체</small></span>
-      </button><button class="dots" data-more="${r.id}" aria-label="고치기 · 지우기"></button></div>
-      ${tags.length ? `<div class="mtags">${dotRow(tags)}</div>` : ''}
-      ${(x => x && (x.going.length || x.declined.length) ? `<p class="mwx mrp">${[x.going.length && `<b>${esc(hname(x.going.slice(0, 2)))}${x.going.length > 2 ? ` 외 ${x.going.length - 2}명` : ''}이 같이 가요</b>`, x.declined.length && `못 가요 ${x.declined.length}명`].filter(Boolean).join(' · ')}</p>` : '')(!isMem(r) && replies.get(String(r.id)))}
-      ${notes.get(String(r.id)) ? `<p class="mwx mrp">전할 말 · ${esc(notes.get(String(r.id)))}</p>` : ''}
-      ${w?.bad ? `<p class="mwx">${w.ic}${w.txt}</p>` : ''}
-      ${tbd && !isMem(r) ? `<button class="mok" data-confirm="${r.id}">가기로 했어요</button>` : ''}
-      ${tbd ? ''
-        : rn ? `<details class="mst"><summary><b><img class="ic" src="img/ic/wet.webp" alt="">${rn.why === '날씨' ? '날씨가 나쁘면 가까운 실내 암장' : rn.why}</b><span>${rn.n}</span></summary>${rn.list}</details>`
-        : ''}
-      ${dmHead ? `<div class="mact">${dmHead}</div>` : ''}${dmBody}
+      <div class="ttop"><button class="mr" data-r="${r.m}/${r.route}" data-date="${r.date}" aria-label="${mo}월 ${dd}일 ${WD[wd]}요일 ${name}, ${at.filter(Boolean).join(', ')}, 그날 ${all}팀. 눌러서 가는 팀 보기">
+        <strong>${name}</strong><span class="cnt${all >= 10 ? ' hf' : all >= 5 ? ' hm' : ''}">${all}팀</span>${dotRow(at)}
+      </button><button class="dots" data-more="${r.id}" aria-label="${name} 일정 더 보기"></button></div>
+      ${sub.length ? `<div class="msub">${dotRow(sub)}</div>` : ''}
+      ${nt ? `<p class="msub mnote">전할 말 · ${esc(nt)}</p>` : ''}
+      ${top && tbd && !isMem(r) && sureNext()?.id !== r.id ? `<button class="mok" data-confirm="${r.id}">가기로 했어요</button>` : ''}
+      ${rn ? `<details class="mst"><summary><b><img class="ic" src="img/ic/wet.webp" alt="">${rn.why === '날씨' ? '날씨가 나쁘면 가까운 실내 암장' : rn.why}</b><span>${rn.n}</span></summary>${rn.list}</details>` : ''}
+      ${dmBody}
     </div>
-  </div>`; }).join('');
+  </div>`; }).join(''); };
 // 그 산 그날 날씨 한 칸: 비 · 눈이 오면 확률, 아니면 맑음/흐림 그림과 최저 · 최고 기온. 예보(16일)가 없으면 안 보인다.
 // ── 광고 · 후원 자리 (아직 숨김) ── 계획: reports/광고 수익 구조 회의.md. 팀 수가 나오는 곳에는 두지 않는다.
 // on 을 켜기 전에 privacy.html 「광고나 분석 도구를 쓰지 않아요」 문장과 플레이 콘솔 「광고 포함」부터 고친다.
@@ -3261,7 +3273,7 @@ function render() {
   if (view === 'room') { if (!room || !user) return location.replace('#talk'); return drawRoom(); }
   $('tabTalk').classList.toggle('dot', talkUnread() > 0);
   if (view === 'home' || view === 'go') drawAsk();
-  { const r = view === 'home' && [...mineAll()].sort((a, b) => a.date < b.date ? -1 : 1)[0], el = $('nextChip'); el.hidden = !r;   // 홈 판 아래 '다음 일정' 한 줄
+  { const r = view === 'home' && [...mineAll()].sort(byDay)[0], el = $('nextChip'); el.hidden = !r;   // 홈 판 아래 '다음 일정' 한 줄
     if (r) { const [, mo, dd] = r.date.split('-').map(Number), dt = new Date(+r.date.slice(0, 4), mo - 1, dd), name = fullOf(r.m, r.route);
       const today = r.date === iso(today0), go = `data-r="${r.m}/${r.route}" data-date="${r.date}"`;
       el.classList.toggle('today', today);
@@ -3523,18 +3535,16 @@ function render() {
 
   // 내 일정: 다가오는 일정 · 지난 일정
   if (view === 'go') {
-    $('goMineCap').textContent = mineAll().length ? `${mineAll().length}개` : '';
-    $('goMine').innerHTML = mineRows(mineOpen ? Infinity : 6, true) + (mineAll().length > 6 ? `<button class="tmore" id="mineFold" aria-expanded="${mineOpen}">${mineOpen ? '접기' : `${mineAll().length - 6}개 더 보기`}</button>` : '') || (!myOk && (user || !sb) ? `<p class="empty">${netBad ? '내 일정을 못 불러왔어요<br><button class="retry" data-retry>다시 시도</button>' : '내 일정을 불러오는 중'}</p>` : `<p class="empty">아직 올린 일정이 없어요<br><small>가는 날을 올리면 그날 몇 팀 가는지와 날씨가 여기 모여요</small></p><button class="crwadd" onclick="location.hash='find'"><b>+</b>일정 올리기</button>`);
+    $('goMine').innerHTML = (mineAll().length ? `<p class="mcol"><span>다가오는 일정 ${mineAll().length}개</span><span>그날 전체</span></p>` : '') + mineRows(mineOpen ? Infinity : 6) + (mineAll().length > 6 ? `<button class="tmore" id="mineFold" aria-expanded="${mineOpen}">${mineOpen ? '접기' : `${mineAll().length - 6}개 더 보기`}</button>` : '') || (!myOk && (user || !sb) ? `<p class="empty">${netBad ? '내 일정을 못 불러왔어요<br><button class="retry" data-retry>다시 시도</button>' : '내 일정을 불러오는 중'}</p>` : `<p class="empty">아직 올린 일정이 없어요<br><small>가는 날을 올리면 그날 몇 팀 가는지와 날씨가 여기 모여요</small></p><button class="crwadd" onclick="location.hash='find'"><b>+</b>일정 올리기</button>`);
     const past = pastAll();
     // 지난 일정: 평소엔 한 줄로 접어 두고, 누르면 달별 글 목록이 펼쳐진다. 줄을 누르면 그 길 정보로.
     const pastRow = r => { const [, mo, dd] = r.date.split('-').map(Number), lg = logs.get(String(r.id)), sk = lg == null && skips.has(String(r.id));
       return `<div class="prow"><button class="pgo" ${routeOf(r.m, r.route) ? `data-r="${r.m}/${r.route}"` : `data-log="${r.id}"`}><em>${r.late === 2 ? `${mo}월쯤` : `${dd}일 ${WD[new Date(r.date + 'T00:00').getDay()]}`}</em><span>${fullOf(r.m, r.route)}${lg != null ? `<small>${esc(lg) || '다녀왔어요'}</small>` : sk ? '<small>못 갔어요</small>' : ''}</span></button>${sk ? `<button class="plog" data-log="${r.id}">고치기</button>` : !routeOf(r.m, r.route) ? `<button class="plog" data-log="${r.id}">보기</button>` : logOff || lg != null ? `<button class="plog" data-go="${r.m}/${r.route}">또 가기</button>` : `<button class="plog rec" data-log="${r.id}">기록하기</button>`}</div>`; };   // 기록 전 = 할 일(주황 단추 글), 기록 후 = 다 한 표시(회색)
     const todo = logOff ? 0 : past.filter(r => noAns(r) && r.date >= iso(addDay(today0, -30))).length, wasOpen = pastWant || $('mePast').querySelector('details')?.open; pastWant = false;
-    const pics = [...new Set(past.map(r => r.m))].slice(0, 3).map(m => `<i style="background-image:${artBg(byId(m) || {id: m})}"></i>`).join('');
     let ym = '';
     $('mePastCount').textContent = past.length ? `${past.length}번` : '';
     $('mePast').innerHTML = past.length
-      ? `<details${wasOpen ? ' open' : ''}><summary class="psum"><span class="pstk">${pics}</span><span class="ptx">${fullOf(past[0].m, past[0].route)}${past.length > 1 ? ` 외 ${past.length - 1}번` : ''}<small>${todo ? `<b></b>기록 전 ${todo}번` : `최근 ${past[0].date.slice(5).replace('-', '.').replace(/^0/, '')}`}</small></span></summary>
+      ? `<details${wasOpen ? ' open' : ''}><summary class="psum"><span class="ptx">${fullOf(past[0].m, past[0].route)}${past.length > 1 ? ` 외 ${past.length - 1}번` : ''}<small>${todo ? `기록 전 ${todo}번` : `최근 ${past[0].date.slice(5).replace('-', '.').replace(/^0/, '')}`}</small></span></summary>
         <div class="plist">${past.map(r => { const m = r.date.slice(0, 7), h = m !== ym ? `<p class="pm">${+m.slice(5)}월${m.slice(0, 4) != today0.getFullYear() ? ` ${m.slice(0, 4)}` : ''}</p>` : ''; ym = m; return h + pastRow(r); }).join('')}${logOff ? '' : '<p class="cap" style="padding:12px 0 16px">기록한 날은 내 정보 캘린더에 쌓여요</p>'}</div></details>`
       : '';
     if (!logOff && (user || DEMO)) $('mePast').insertAdjacentHTML('beforeend', `${past.length ? '' : '<p class="empty">앱을 쓰기 전에 다닌 등반도 적을 수 있어요</p>'}<button class="tmore" data-pastadd="">지난 등반 적기</button>`);
@@ -3935,15 +3945,15 @@ async function dmRead(from) {
   await sb.from('direct_messages').update({read_at: now}).in('id', ids);
 }
 function dmCard(r) {
-  if (!sb || !user || dmOff) return ['', ''];
+  if (!sb || !user || dmOff) return ['', '', 0];
   const key = r.m + '/' + r.route + '/' + r.date, me = user.id;
   const teams = new Map(dayRegs.filter(x => x.date === r.date && x.m === r.m && x.route === r.route && x.uid && x.uid !== me).map(x => [x.uid, x]));
   const msgs = dms.filter(x => x.mountain + '/' + x.route + '/' + x.climb_date === key);
   const who = [...new Set([...teams.keys(), ...msgs.map(x => x.sender === me ? x.recipient : x.sender)])].filter(u => !chatBlocks?.has(u));
-  if (!who.length) return ['', ''];
+  if (!who.length) return ['', '', 0];
   const nw = msgs.filter(x => x.recipient === me && !x.read_at && !chatBlocks?.has(x.sender)).length, open = dmOpen.has(key);
-  const head = `<button class="dmb" data-dmk="${esc(key)}" aria-expanded="${open}" aria-label="같은 날 ${teams.size}팀과 1:1 쪽지${nw ? `, 새 쪽지 ${nw}개` : ''}">쪽지${nw ? `<span class="nw">${nw}</span>` : ''}</button>`;
-  if (!open) return [head, ''];
+  const head = `<button class="dmb" data-dmk="${esc(key)}" aria-expanded="${open}" aria-label="같은 날 ${teams.size}팀과 1:1 쪽지${nw ? `, 새 쪽지 ${nw}개` : ''}">${nw ? `새 쪽지 ${nw}개` : '쪽지 닫기'}</button>`;   // 새 쪽지가 있거나 펼쳐 둔 때만 줄에 보인다. 평소 입구는 ⋯ 창
+  if (!open) return [nw ? head : '', '', who.length, nw];
   const info = u => { const t = teams.get(u), raw = t?.name || msgs.find(x => x.sender === u)?.sender_nick || '';
     const lm = msgs.filter(x => x.sender === u).at(-1), an = lm?.sender_avatar || 0;
     return {t, raw, label: raw ? esc(raw) : '이름 없는 팀', avh: avatarEl(an, raw || '팀', 'av', phUrl(u, lm?.sender_photo_v)),
@@ -3952,7 +3962,7 @@ function dmCard(r) {
   const last = u => thread(u).at(-1);   // 목록: 최근에 주고받은 팀이 위로
   return [head, `<div class="dmp"><p class="dmn">같은 날 오는 팀이에요. 쪽지는 받는 팀만 볼 수 있어요</p>` + who.sort((a, b) => (last(b)?.created_at || '') < (last(a)?.created_at || '') ? -1 : 1).map(u => {
     const {label, avh, sub} = info(u), l = last(u), un = msgs.filter(x => x.sender === u && x.recipient === me && !x.read_at).length;
-    return `<button class="dmr${un ? ' un' : ''}" data-dmth="${u}" data-dmkey="${esc(key)}">${avh}<span class="dmi"><strong>${label}</strong><small>${l ? esc(l.body) : sub}</small></span><span class="dme">${l ? `<time>${hm(l.created_at)}</time>` : ''}${un ? `<b>${un}</b>` : ''}</span></button>`; }).join('') + '</div>'];
+    return `<button class="dmr${un ? ' un' : ''}" data-dmth="${u}" data-dmkey="${esc(key)}">${avh}<span class="dmi"><strong>${label}</strong><small>${l ? esc(l.body) : sub}</small></span><span class="dme">${l ? `<time>${hm(l.created_at)}</time>` : ''}${un ? `<b>${un}</b>` : ''}</span></button>`; }).join('') + '</div>', who.length, nw];
 }
 // ── 친구 탭 ── 친구가 언제 어디 가는지 모아 보는 곳 + 1:1 대화 (supabase/migrate-friends.sql · migrate-talk.sql).
 // 길 채팅방(그 길에 오는 모두)은 길 화면 안에 그대로 두고, 여기에는 1:1 대화만 모은다. 길 채팅에서 사람을 눌러 1:1 로 넘어온다.
@@ -4262,7 +4272,7 @@ const payload = r => ({climb_date: r.date, mountain: r.m, route: r.route, people
   teams: r.teams, level: r.level, start_hour: r.start, team_name: r.name || '', ...(r.newbie ? {newbie: true} : {}), ...(r.edu ? {edu: true} : {}), ...(r.confirmed === false ? {confirmed: false} : {})});   // 표를 바꾸기 전에도 되게, 기본값과 다를 때만 칸을 보낸다
 // 내 등록 고치기: 서버에서 한 번에 바꾼다 (supabase/migrate-edit.sql). 실패해도 원래 일정은 그대로 남는다.
 async function editReg(old, r) {
-  if (dateBlock()) return toast(dateBlock()), false;
+  if (old.date !== r.date && dateBlock()) return toast(dateBlock()), false;   // 날짜를 안 바꾸면 다른 화면에서 고른 날은 상관없다
   if (mineAll().some(x => x.id !== old.id && x.date === r.date && x.m === r.m && x.route === r.route)) return toast('그날 이 길은 이미 올렸어요'), false;
   const {data, error} = await sb.from('registrations').update({...payload(r), newbie: !!r.newbie, edu: !!r.edu, confirmed: r.confirmed !== false}).eq('id', old.id).select('id');
   if (error || !data.length) return toast(error?.code === '23505' ? '그날 이 길은 이미 올렸어요' : error?.code === 'JR429' ? '하루 3곳, 앞으로 20개까지 올릴 수 있어요'
@@ -4315,13 +4325,14 @@ $('moreNo').addEventListener('click', () => $('moreDlg').close());
 $('moreYes').addEventListener('click', () => { $('moreDlg').close(); delReg(moreId); });
 const editOpen = id => { const b = document.createElement('button'); b.dataset.edit = id; b.hidden = true; document.body.append(b); b.click(); b.remove(); };
 $('moreEdit').addEventListener('click', () => { $('moreDlg').close(); editOpen(moreId); });
+$('moreDm').addEventListener('click', () => { $('moreDlg').close(); const r = mineAll().find(x => x.id === moreId), k = r.m + '/' + r.route + '/' + r.date; if (!dmOpen.has(k)) dmToggle(k); });
 $('moreInv').addEventListener('click', () => { $('moreDlg').close(); regCall(moreId); });
 $('moreOff').addEventListener('click', async () => { $('moreDlg').close(); if (DEMO) return toast('예시라 바뀌지 않아요');
   if (!await ask('보낸 링크를 멈출까요?', '이미 답한 사람은 그대로 있어요. 다시 부르면 새 링크가 생겨요', '닫기', '멈추기')) return;
   const {error} = await sb.rpc('reg_link', {reg: moreId, off: true}); if (error) return toast('멈추지 못했어요. 잠시 뒤 다시 해 주세요');
   const x = replies.get(String(moreId)); if (x) x.linked = false; toast('링크를 멈췄어요'); });
 // ⋯ 창의 사람들: 올린 사람은 답을 모두, 같이 가는 사람은 누가 가는지만 본다
-const morePpl = (g, d = []) => { const nt = notes.get(String(moreId)); $('moreP').innerHTML = [['같이 가요', g], ['못 가요', d], ['전할 말', nt ? [nt] : []]].filter(x => x[1].length).map(([k, l]) => `<div><dt>${k}</dt><dd>${esc(l.join(', '))}</dd></div>`).join(''); };
+const morePpl = (g, d = []) => { const nt = notes.get(String(moreId)), r = mineAll().find(x => x.id === moreId) || {}; $('moreP').innerHTML = [['난이도', r.level ? [r.level] : []], ['우리 팀', r.newbie || r.edu ? [[r.newbie && '처음 오는 사람', r.edu && '교육 팀'].filter(Boolean).join(' · ')] : []], ['같이 가요', g], ['못 가요', d], ['전할 말', nt ? [nt] : []]].filter(x => x[1].length).map(([k, l]) => `<div><dt>${k}</dt><dd>${esc(l.join(', '))}</dd></div>`).join(''); };
 // ── 내 프로필: 채팅 · 쪽지에 보일 이름(2~12자)과 그림 ──
 const myNick = () => { const m = user?.user_metadata || {}; return myProf?.nick || m.name || m.nickname || '회원'; };
 // 이름 규칙: 한글 · 영문 · 숫자 · 띄어쓰기 · . _ - 만. 운영자 사칭 · 욕설 · 전화번호는 막는다. 서버(migrate-nick-rule.sql)도 같은 규칙으로 한 번 더 막는다.
@@ -4636,6 +4647,7 @@ document.addEventListener('click', async e => {
   if (el = hit('[data-del]')) return delReg(el.dataset.del);
   if (el = hit('[data-more]')) { const r = mineAll().find(x => String(x.id) === el.dataset.more); if (!r) return;
     const [, mo, dd] = r.date.split('-').map(Number); moreId = r.id; moreStep(false);
+    { const [, , who, nw] = dmCard(r); $('moreOk').hidden = r.confirmed !== false || isMem(r); $('moreOk').dataset.confirm = r.id; $('moreDm').hidden = !who; $('moreDm').lastChild.textContent = nw ? `쪽지 보기 · 새 쪽지 ${nw}개` : '쪽지 보기'; }
     $('moreH').textContent = fullOf(r.m, r.route); $('moreSub').textContent = `${mo}월 ${dd}일 ${WD[new Date(r.date + 'T00:00').getDay()]}요일 · ${byId(r.m).name}`;
     { const x = replies.get(String(r.id)); morePpl(x?.going || [], x?.declined); }
     if (isMem(r) && !DEMO) sb.rpc('reg_people', {reg: r.id}).then(({data}) => { if (moreId === r.id && data) morePpl(data.map(p => p.nick)); });
@@ -4687,7 +4699,7 @@ document.addEventListener('click', async e => {
     return location.hash = '';
   }
   if (hit('#quickGo')) return pickMountain('');                                       // 길을 고르러 산 찾기로. 길에서 '등록'을 누르면 팀을 고른다
-  if (el = hit('[data-confirm]')) { const r = mineAll().find(x => String(x.id) === el.dataset.confirm); if (!r || busy) return;
+  if (el = hit('[data-confirm]')) { $('moreDlg').close(); const r = mineAll().find(x => String(x.id) === el.dataset.confirm); if (!r || busy) return;
     busy = true; const ok = await editReg(r, {...r, confirmed: true}); busy = false;
     if (ok) { toast('가는 걸로 바꿨어요'); render(); } return; }
   if (el = hit('[data-soon]')) toast(`'${el.dataset.soon}' 화면은 다음 단계에서 만들어요`);
