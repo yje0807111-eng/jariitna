@@ -910,7 +910,7 @@ dialog[open]{animation:sheet .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes fade{from{opacity:0}}
 dialog h2{font-size:1.44rem}
 dialog p{color:var(--sub);margin-top:8px;font-weight:500}
-.kakao{width:100%;height:60px;border-radius:18px;background:#FEE500;color:#191600;font-weight:800;font-size:1rem;margin-top:24px}
+.kakao{width:100%;height:60px;border-radius:12px;background:#FEE500;color:rgba(0,0,0,.85);font-weight:800;font-size:1rem;margin-top:24px}
 .grab{display:block;width:40px;height:5px;border-radius:99px;background:var(--hair);margin:-14px auto 20px}
 /* 내 정보 화면 */
 .pg{font-size:1.44rem;font-weight:800;letter-spacing:-.04em;padding:6px 0 4px}
@@ -1414,7 +1414,7 @@ html.dark .card.prof{background:var(--well);box-shadow:none}
 /* 길 정보 ☆: 카드 오른쪽 위 작은 별. 즐겨찾으면 주황 ★ */
 #vDetail .hero-card{position:relative}
 .favst{position:absolute;top:4px;right:4px;z-index:1;width:48px;height:48px;border-radius:12px;font-size:1.3rem;line-height:1;color:var(--sub)}
-.favst[aria-pressed=true]{color:var(--brand)}
+.favst[aria-pressed=true]{color:var(--ink)}   /* 켠 별은 먹색 (주황은 누를 곳 · 오늘만) */
 .favst:active{background:var(--press)}
 #vDetail .hero-card .cap,#vDetail .hero-card h2{padding-right:36px}
 /* 광고 · 후원 자리 (ADS.on 일 때만 그려진다): 본문과 같은 모양, 옆에 회색 「광고」 */
@@ -1638,6 +1638,7 @@ html.dark .cchip[aria-current=true]>button:first-child::after{background-image:u
 /* 주황 큰 버튼: 유리 광택 (위 절반에 옅은 빛 + 위아래 얇은 선). 색은 테마의 --brand 그대로 */
 :is(.quick .go,.cta button,#mapCard .mgo,#askYes,dialog .ntsave,#profSave){background-image:none;box-shadow:none;border-radius:12px}   /* 주 단추는 광택 없이 단색 */
 .kakao{display:flex;align-items:center;justify-content:center;gap:8px}
+.kakao svg{color:#000}   /* 카카오 로그인 단추 규정: 노랑 #FEE500 · 심볼 #000 · 글 #000 85% · 모서리 12 · 글 「카카오 로그인」 */
 /* ==== 기반 블록 (화면 정돈 개편 1단계) ====
    같은 뜻은 같은 모양. 종류마다 여기 한 곳에서만 모양을 정한다. :is() 는 가장 센 선택자의 세기를 따라가서 앞의 화면별 규칙을 이긴다.
    ④A 주 단추 · ④B 보조 단추 · ④C 글자 단추 · ④D 위험 */
@@ -1776,6 +1777,65 @@ html.dark #rulesDlg .check input:checked{background-image:url("data:image/svg+xm
 /* 달 머리는 달이 바뀌는 곳에만, x=20 */
 .mmon{width:auto;text-align:left;margin:16px 0 8px}
 #goMine .info small{white-space:normal;text-overflow:clip}   /* 요약 줄은 잘라 숨기지 않고 넘김 */
+/* ==== 5단계 (조사 반영: stage5-screens · principles) · 친구 ==== */
+/* 머리 아이콘: 바탕 · 테 없는 선 아이콘 (카카오 · 인스타 · 밴드), 누르는 칸 48 유지 */
+#vTalk .fhead .ibtn{background:none;box-shadow:none}
+/* 얼굴 줄: 스크롤 막대 없음 (잘려 보이는 마지막 얼굴이 단서), 안 본 새 일정은 테 + 오른쪽 위 먹색 점 */
+:is(.tfr,#_){scrollbar-width:none} .tfr::-webkit-scrollbar{display:none}
+.tfr button{position:relative}
+.tfr .ring:not(.seen)::after{content:"";position:absolute;top:0;right:4px;width:12px;height:12px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--bg)}
+/* 티켓 장식 걷기: 주황 날짜 덩어리 → 먹색 큰 숫자, 점선 → 보통 선 (누를 수 없는 판이 가장 센 색을 갖지 않게) */
+:is(.sdl,#_){background:none;color:var(--ink)}
+.sdl small{color:var(--sub);opacity:1}
+:is(.srt,#_){border-left:1px solid var(--rule)}
+:is(.steamL,#_){border-top:1px solid var(--rule)}
+/* 꼬리표 3개 → 회색 한 줄 (가운뎃점으로 잇기) */
+:is(.stkt .spills,#_){gap:0;margin-top:6px}
+:is(.stkt .spills span,#_){background:none;padding:0;font-size:.89rem;color:var(--sub);font-weight:500}
+.stkt .spills span+span::before{content:" · ";white-space:pre}
+.stkt .spills .me{color:var(--ink);font-weight:700}
+/* 꽉 찬 폭 단추는 「이 길 보기」 하나: 메시지는 글자 단추 */
+#vTalk .sact button:not(.sgo){flex:none;padding:0 16px;background:none;color:var(--sub)}
+/* ==== 6단계 (조사 반영: stage6-screens · principles) · 홈 · 찾기 ==== */
+/* 「가장 많이 가요」: 한 줄에 다 넣지 않고 이름표 줄 + 순위 줄 두 줄 (네이버지도 「많이 찾는 장소」) */
+#vHome .hotm{flex-direction:column;align-items:stretch;gap:2px;padding:10px 0}
+:is(#vHome .hotm>small,#_){background:none;padding:0;border-radius:0;color:var(--sub);font-weight:500}
+/* 홈 「내 바위」 줄은 이름 + 한 줄 + 오른쪽 팀 수: 성격 꼬리표는 길 정보 · 찾기에서 */
+#vHome .hot.open .hotm .hr{display:none}   /* 펼치면 1위 미리보기 줄 자리를 비우지 않게 */
+#seenList .route .tags{display:none}
+/* 0팀은 회색 보통 굵기: 1팀 이상만 먹색 굵게 (캐치테이블 · KAYA) */
+:is(.route .cnt.none,#_){color:var(--sub);font-weight:500}
+/* 찾기 검색창은 늘 보이게 (NN/g: 아이콘 대신 입력창을 드러내면 검색 사용이 크게 는다 · AllTrails · 캐치테이블) */
+#fhead header{flex-wrap:wrap}
+:is(#fhead .fsearch,#_){position:static;order:10;flex-basis:100%;width:100%;opacity:1;visibility:visible;margin:4px 0 0;transition:none}
+#fhead .sbtn{display:none}
+#fhead .fsearch:has(input:placeholder-shown) .scancel{display:none}   /* 닫기는 글을 쓴 뒤에만 */
+:is(#fhead.q .pg,#fhead.q #mapBtn,#_){opacity:1;transform:none;pointer-events:auto}
+/* ==== 7단계 (조사 반영: stage7-screens · principles) · 내 정보 · 시트 ==== */
+/* 판은 등반 캘린더 하나만: 나머지 묶음은 소제목 + 줄 (토스 전체 · 애플 설정) */
+:is(html,html.dark) #vMe .card.set{background:none;box-shadow:none;border:0;border-radius:0;padding-left:0;padding-right:0}
+/* 로그아웃은 되돌릴 수 있어 위험 색이 아님 (HIG): 먹색 */
+:is(.logout,#_){color:var(--ink)}
+/* 맨 아래(로그아웃 · 탈퇴)가 아래 탭에 가리지 않게 */
+#vMe{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+/* ⋯ 시트: 수정과 지우기 사이를 띄움 (잘못 누르지 않게) */
+/* 확인 창의 위험 단추는 빨강 채움 (HIG 위험 스타일 · SEED Critical) */
+:is(#askDlg #askYes.red,#askDlg #askNo.red){background:var(--full);color:var(--on-full);box-shadow:none}
+#moreDlg #moreDel{margin-top:12px;box-shadow:inset 0 1px 0 var(--rule)}
+/* 8단계 아이콘: 고른 탭만 채움 · 먹색 (당근 · Strava · Material · HIG) */
+nav button[aria-current] svg{stroke-width:2.8}
+:is(#tabHome,#tabMe)[aria-current] svg,#tabTalk[aria-current] svg circle{fill:currentColor}
+#moreDlg .srow i svg{display:block}
+/* 글자 기호(‹ › × − +)를 같은 굵기 선 아이콘으로 (폰트마다 굵기 · 위치가 달라서) */
+:is(.back,[data-dstep],[data-cm],[data-logm],.ntx,[data-d],[data-cst],#_){font-size:0!important;display:inline-grid;place-items:center}
+:is(.back,[data-dstep],[data-cm],[data-logm],.ntx,[data-d],[data-cst])::before{content:'';width:var(--icz,24px);height:var(--icz,24px);background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+:is(.back,[data-dstep="-1"],[data-cm="-1"],[data-logm="-1"]){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E")}
+:is([data-dstep="1"],[data-cm="1"],[data-logm="1"]){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E")}
+.ntx{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E");--icz:20px}
+:is([data-d="-1"],[data-cst$=":-1"]){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");--icz:20px}
+:is([data-d="1"],[data-cst$=":1"]){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M12 5v14'/%3E%3C/svg%3E");--icz:20px}
+:is(.back,#_){width:48px;padding:0}
+.favst svg{display:block;margin:auto}
 #regGo.off{background:var(--dim);box-shadow:none;color:var(--sub)}
 #regWhy{margin:0 0 8px;text-align:center}
 #vReg .rtbd{margin-top:16px}
@@ -1838,8 +1898,8 @@ html.dark #rulesDlg .check input:checked{background-image:url("data:image/svg+xm
 
   <!-- 친구: 얼굴 · 친구 일정 · 1:1 대화 (코드 이름은 talk 그대로) -->
   <main id="vTalk" hidden>
-    <div class="fhead stick" id="talkHd"><header><h1 class="pg">친구</h1><span class="hbtn"><button class="ibtn sbtn" id="talkQBtn" aria-label="친구 · 대화 이름으로 찾기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="ibtn tfinv" aria-label="친구 초대 링크 보내기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M19 7v6M16 10h6"/></svg></button></span>   <!-- 찾기는 찾기 탭처럼 머리줄 안에서 왼쪽으로 펼쳐진다 -->
-      <div class="fsearch"><label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="talkQ" type="search" placeholder="이름으로 찾기" aria-label="친구 · 대화 이름으로 찾기" autocomplete="off" enterkeyhint="search"></label><button class="scancel">닫기</button></div></header></div>
+    <div class="fhead stick" id="talkHd"><header><h1 class="pg">친구</h1><span class="hbtn"><button class="ibtn sbtn" id="talkQBtn" aria-label="친구 · 대화 이름으로 찾기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="ibtn tfinv" aria-label="친구 초대 링크 보내기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M19 7v6M16 10h6"/></svg></button></span>   <!-- 찾기는 찾기 탭처럼 머리줄 안에서 왼쪽으로 펼쳐진다 -->
+      <div class="fsearch"><label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="talkQ" type="search" placeholder="이름으로 찾기" aria-label="친구 · 대화 이름으로 찾기" autocomplete="off" enterkeyhint="search"></label><button class="scancel">닫기</button></div></header></div>
     <!-- 친구 일정: 머리줄 바로 아래 얼굴 줄(인스타그램 맨 위 줄처럼). 한 달 안에 가는 친구만 보인다. 빨간 테 · 가까운 날 순, 누르면 그 친구 일정이 아래에 펼쳐진다 -->
     <div class="tfr" id="talkFr" hidden></div>
     <section class="card set" id="talkSch" hidden></section>
@@ -1894,7 +1954,7 @@ html.dark #rulesDlg .check input:checked{background-image:url("data:image/svg+xm
     <div class="blk" id="instBlk">
     <div class="sec"><h2>앱으로 쓰기</h2></div>
     <section class="card set">
-      <div class="srow"><span><strong>홈 화면에 설치</strong><small style="text-align:left" id="instHint">휴대폰 홈 화면에 아이콘이 생겨요</small></span><button class="chip" id="instGo" style="background:var(--well);box-shadow:inset 0 0 0 1px var(--edge);min-height:48px">설치</button></div>
+      <div class="srow"><span><strong>홈 화면에 설치</strong><small style="text-align:left" id="instHint">휴대폰 홈 화면에 아이콘이 생겨요</small></span><button class="chip" id="instGo" style="background:var(--fill);box-shadow:none;min-height:48px;border-radius:var(--r-s)">설치</button></div>
     </section>
     </div>
 
@@ -1921,13 +1981,13 @@ html.dark #rulesDlg .check input:checked{background-image:url("data:image/svg+xm
       <header><button class="back" id="fBack" aria-label="산 목록으로" hidden>‹</button><div class="fttl" id="fTtl" hidden></div><h1 class="pg" id="fPg">산 찾기</h1><div class="mtab" role="group" aria-label="자연 바위 또는 인공 암장"><button data-mode="n">자연</button><button data-mode="a">인공</button></div>
         <div class="fsearch">
           <label class="search">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input id="fq" type="search" placeholder="산 · 길 이름이나 지역" autocomplete="off" enterkeyhint="search">
           </label>
           <button class="scancel">닫기</button>
         </div>
-        <button class="ibtn" id="mapBtn" aria-label="지도로 보기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg></button>   <!-- 지도 입구는 여기 하나 (찾기 2차 회의) -->
-        <button class="ibtn sbtn" aria-label="이름으로 검색"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+        <button class="ibtn" id="mapBtn" aria-label="지도로 보기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg></button>   <!-- 지도 입구는 여기 하나 (찾기 2차 회의) -->
+        <button class="ibtn sbtn" aria-label="이름으로 검색"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
       </header>
     </div>
     <div class="days" role="group" aria-label="날짜 선택"></div>   <!-- 내리면 같이 올라가고, 위에는 첫 줄만 남는다 (찾기 다안) -->
@@ -2006,7 +2066,7 @@ html.dark #rulesDlg .check input:checked{background-image:url("data:image/svg+xm
   <main id="vReg" hidden>
     <header class="sub stick">
       <button class="back" onclick="goBack()" aria-label="뒤로">‹</button>
-      <h1 id="regH">일정 등록</h1>
+      <h1 id="regH">일정 올리기</h1>
       <button class="ntpill" id="rPill" aria-controls="rNtc" aria-expanded="false" hidden></button>
       <div class="ntc" id="rNtc" data-pill="rPill" hidden></div>
     </header>
@@ -2018,7 +2078,7 @@ html.dark #rulesDlg .check input:checked{background-image:url("data:image/svg+xm
       <div class="days" role="group" aria-label="날짜 선택"></div>
     </section>
 
-    <a class="card ntlink parkn" id="regPark" href="https://www.knps.or.kr/" target="_blank" rel="noopener" hidden><img class="ic" src="img/ic/mt.webp" alt=""><span><b>공단 신청은 따로예요</b><small></small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+    <a class="card ntlink parkn" id="regPark" href="https://www.knps.or.kr/" target="_blank" rel="noopener" hidden><img class="ic" src="img/ic/mt.webp" alt=""><span><b>공단 신청은 따로예요</b><small></small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
 
     <section class="card" id="regCrewBox" hidden><p class="qcap"><b>누구와 가요?</b></p><div class="crewbar" id="regCrews" role="group" aria-label="저장된 팀"></div>
       <button class="crwadd" id="regManual"><b>+</b>직접 입력하기</button></section>
@@ -2057,11 +2117,11 @@ html.dark #rulesDlg .check input:checked{background-image:url("data:image/svg+xm
 </div>
 
 <nav id="nav"><div class="in">
-  <button id="tabHome" onclick="location.hash=''"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5z"/></svg>홈</button>
-  <button id="tabFind" onclick="location.hash='find'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span id="tabFindT">찾기</span></button>
-  <button id="tabGo" onclick="location.hash='go'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>내 일정</button>
-  <button id="tabTalk" onclick="location.hash='talk'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M15.5 4.7a3.5 3.5 0 0 1 0 6.6M17.5 14.4c2.3.6 4 2.6 4 5.6"/></svg>친구</button>
-  <button id="tabMe" onclick="location.hash='me'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>내 정보</button>
+  <button id="tabHome" onclick="location.hash=''"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 3.5 10.5V20.5h5.5v-5.5h6v5.5h5.5V10.5z"/></svg>홈</button>
+  <button id="tabFind" onclick="location.hash='find'"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span id="tabFindT">찾기</span></button>
+  <button id="tabGo" onclick="location.hash='go'"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>내 일정</button>
+  <button id="tabTalk" onclick="location.hash='talk'"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M15.5 4.7a3.5 3.5 0 0 1 0 6.6M17.5 14.4c2.3.6 4 2.6 4 5.6"/></svg>친구</button>
+  <button id="tabMe" onclick="location.hash='me'"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>내 정보</button>
 </div></nav>
 <dialog id="ntcDlg" aria-labelledby="ntcH" tabindex="-1">
   <span class="grab"></span>
@@ -2094,7 +2154,7 @@ html.dark #rulesDlg .check input:checked{background-image:url("data:image/svg+xm
   <span class="grab"></span>
   <h2 id="moreH"></h2>
   <p id="moreSub"></p>
-  <div id="moreA" class="mrow"><button class="srow" id="moreEdit"><i aria-hidden="true"><img class="ic" src="img/ic/edit.webp" alt=""></i>일정 수정하기</button><button class="srow red" id="moreDel"><i aria-hidden="true"><img class="ic" src="img/ic/del.webp" alt=""></i>일정 지우기</button>
+  <div id="moreA" class="mrow"><button class="srow" id="moreEdit"><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></i>일정 고치기</button><button class="srow red" id="moreDel"><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></i>일정 지우기</button>
     <button class="close" onclick="this.closest('dialog').close()">닫기</button></div>
   <div id="moreB" class="two" hidden><button id="moreNo">아니요</button><button class="red" id="moreYes">지울게요</button></div>
 </dialog>
@@ -2163,7 +2223,7 @@ html.dark #rulesDlg .check input:checked{background-image:url("data:image/svg+xm
   <span class="grab"></span>
   <h2 id="loginTitle">가는 팀끼리 미리 알려요</h2>
   <p id="loginSub">카카오로 한 번만 로그인하면 돼요</p>
-  <button class="kakao"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.6.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>카카오로 시작하기</button>
+  <button class="kakao"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.6.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>카카오 로그인</button>
   <button class="close" onclick="this.closest('dialog').close()">닫기</button>
 </dialog>
 <dialog id="sheet" aria-labelledby="sheetTitle" tabindex="-1">
@@ -2185,9 +2245,9 @@ html.dark #rulesDlg .check input:checked{background-image:url("data:image/svg+xm
 </dialog>
 <div id="mapv" hidden role="dialog" aria-label="지도">
   <div id="mapc"></div><div id="mapZoom" aria-hidden="true"></div>
-  <div class="maptop"><button class="ibtn" id="mapX" aria-label="지도 닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mapcap" id="mapCap"></span></div>
+  <div class="maptop"><button class="ibtn" id="mapX" aria-label="지도 닫기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mapcap" id="mapCap"></span></div>
   <svg id="mapAim" hidden width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M22 4v12M22 28v12M4 22h12M28 22h12"/><circle cx="22" cy="22" r="2.5" fill="currentColor"/></svg>
-  <div id="mapSheet" hidden><button class="ibtn mapme" id="mapMe" aria-label="내 위치 근처 보기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><div class="mgrab" id="mapGrab" aria-hidden="true"></div><div id="mapCard"></div></div>
+  <div id="mapSheet" hidden><button class="ibtn mapme" id="mapMe" aria-label="내 위치 근처 보기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><div class="mgrab" id="mapGrab" aria-hidden="true"></div><div id="mapCard"></div></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
 <a class="demobar" id="demoBar" href="./" hidden>지금 보이는 팀 · 친구는 예시예요 · 진짜로 보기</a>
@@ -2749,7 +2809,7 @@ const mineRows = (max = Infinity, dm = false) => (lastMo = 0, [...mineAll()]).so
   const tags = [r.newbie && '처음 오는 사람이 있어요', r.edu && '교육 팀이에요'].filter(Boolean), tbd = r.confirmed === false;
   const w = wxOf(r.m, r.date), rn = !tbd && adRain(r);
   const wd = dt.getDay(), mon = lastMo && mo !== lastMo ? `<p class="mmon">${mo}월</p>` : ''; lastMo = mo;   // 첫 달은 머리 없이: 바뀌는 곳에만
-  // 타임라인: 왼쪽 줄에 요일 · 날짜 숫자 · 남은 날, 오른쪽 카드에 길 · 한 줄 요약 · 날씨 · 채팅방/쪽지. 수정 · 지우기는 ⋯ 를 누르면 아래에서 올라온다.
+  // 타임라인: 왼쪽 줄에 요일 · 날짜 숫자 · 남은 날, 오른쪽 카드에 길 · 한 줄 요약 · 날씨 · 채팅방/쪽지. 고치기 · 지우기는 ⋯ 를 누르면 아래에서 올라온다.
   return `${mon}
   <div class="myreg${n <= 1 ? ' soon' : ''}${wd === 0 || hol(dt) ? ' sun' : wd === 6 ? ' sat' : ''}">
     <div class="tdt" aria-hidden="true">${n <= 1 ? `<em>${n ? '내일' : '오늘'}</em>` : `<small>${WD[wd]}</small>`}<b>${dd}</b></div>
@@ -2758,7 +2818,7 @@ const mineRows = (max = Infinity, dm = false) => (lastMo = 0, [...mineAll()]).so
         ${mtArt(mt)}
         <span class="info"><strong>${fullOf(r.m, r.route)}</strong><small>${[tbd && '<i class="tbdk">미정</i>', r.start != null && clock(r.start), r.people + '명', esc(r.level)].filter(Boolean).join(' · ')}</small></span>
         <span class="cnt${all >= 10 ? ' hf' : all >= 5 ? ' hm' : ''}">${all}팀<small>전체</small></span>
-      </button><button class="dots" data-more="${r.id}" aria-label="수정 · 지우기"></button></div>
+      </button><button class="dots" data-more="${r.id}" aria-label="고치기 · 지우기"></button></div>
       ${tags.length ? `<p class="mtags">${tags.join(' · ')}</p>` : ''}
       ${w?.bad ? `<p class="mwx">${w.ic}${w.txt}</p>` : ''}
       ${tbd && !isMem(r) ? `<button class="mok" data-confirm="${r.id}">가기로 했어요</button>` : ''}
@@ -2865,7 +2925,7 @@ function render() {
     ? `<b class="dnum">${tSum}<small>팀</small></b><span class="dlvs">${one ? `<em class="dlv ${lv[1]}">${lv[0]}</em>` : `<em class="dmany">${nOn === 1 ? `${mts[tOn(sel).findIndex(Boolean)]?.name || (art ? '암장 1곳' : '산 1곳')}에 가요` : `${art ? '암장' : '산'} ${nOn}곳에 나눠 가요`}</em>`}<span class="dbasis">${why}</span></span>`
     : `<b class="dnone">${past ? '지난 날이에요' : noTeam() === '아직 올린 팀이 없어요' ? '0팀' : noTeam()}</b><span class="dbasis">${why}</span>`;
   // 단추는 적힌 일을 바로 한다: 길까지 골랐으면 등록, 산이면 그 산의 길 목록, 지역 · 전체면 산 목록
-  const goTx = `${now ? '오늘' : '이날'} ${sc.rt ? '일정 등록하기' : sc.m ? '갈 길 고르기' : '갈 곳 고르기'}`;
+  const goTx = `${now ? '오늘' : '이날'} ${sc.rt ? '일정 올리기' : sc.m ? '갈 길 고르기' : '갈 곳 고르기'}`;
   const homeHtml = `<div class="dhero">${fresh ? `<p class="dscope">${scopeTx}</p>` : ''}
     <div class="dfield"><button class="dstep" data-dstep="-1" aria-label="전날">‹</button>
     <button class="dmain" data-cal aria-label="${selInfo} ${d.getDate()}일, ${tSum ? `앱에 올린 팀 ${tSum}팀` : noTeam()}. 누르면 달력이 열려요"><span><strong>${dayTx}</strong></span></button>
@@ -2894,7 +2954,7 @@ function render() {
     $('dName').textContent = r.gym ? r.mt.name : r.name;
     $('dMeta').textContent = r.gym ? known(r.mt.area, gymIO(r.gym), '인공 리드') : known(r.mt.name, r.z, r.ap && `어프로치 ${r.ap}분`);
     { const zn = zoneName(r.m, r.z), on = isFav(r.m, zn); $('dFav').hidden = favOff || !zn; $('dFav').dataset.fav = r.m + '|' + zn; $('dFav').setAttribute('aria-pressed', on);
-      $('dFav').textContent = on ? '★' : '☆'; $('dFav').setAttribute('aria-label', `${zn} 즐겨찾기${on ? ' 빼기' : ''}`); }
+      $('dFav').innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>`; $('dFav').setAttribute('aria-label', `${zn} 즐겨찾기${on ? ' 빼기' : ''}`); }
     if (r.gym?.off) $('dMeta').insertAdjacentHTML('afterbegin', `<b class="goff" style="display:block">${esc(r.gym.off)}</b>`);   // 휴장 안내는 따로 한 줄
     $('dInfo').innerHTML = (r.gym ? [['벽 높이', r.gym.h && r.gym.h + 'm'], ['종목', r.gym.kinds], ['이용료', r.gym.fee && r.gym.fee.length <= 12 ? r.gym.fee : '']] : [['난이도', r.grade], [r.n ? '길' : '길이', size(r).filter(Boolean).join(' · ')], ['소요 시간', r.h && `약 ${r.h}시간`]])
       .filter(([, v]) => v).map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('');
@@ -2912,11 +2972,11 @@ function render() {
     $('dTeams').innerHTML = list.slice(0, 6).map(teamRow).join('')                         // 여섯 팀까지만. 나머지는 '전체 보기' 창에서 시각별로
       + (list.length > 6 ? `<button class="tmore" id="teamsAll">전체 ${list.reduce((t, x) => t + x.teams, 0)}팀 시각별로 보기 ›</button>` : '')
       + (list.some(x => x.confirmed === false) && list.some(x => x.confirmed !== false) ? `<p class="okkey"><i></i>초록 점은 확정한 팀, 나머지는 아직 미정이에요</p>` : '')
-      || `<p class="empty">${dkey(sel) < iso(today0) ? '지난 날의 다른 팀은 보여 주지 않아요' : gotDay(dkey(sel)) ? '아직 등록한 팀이 없어요' : noTeam()}</p>`;
+      || `<p class="empty">${dkey(sel) < iso(today0) ? '지난 날의 다른 팀은 보여 주지 않아요' : gotDay(dkey(sel)) ? '아직 올린 팀이 없어요' : noTeam()}</p>`;
     $('dShare').innerHTML = SHARE_SVG;
     $('dRpt').lastElementChild.textContent = r.gym ? '사고나 시설 문제를 봤다면 알려 주세요' : '낙석이나 사고를 봤다면 알려 주세요';
     renderMore(r); chatShow(r, day);
-    $('dGo').textContent = `${day} 일정 등록하기`;
+    $('dGo').textContent = `${day} 일정 올리기`;
     return;
   }
 
@@ -2924,11 +2984,11 @@ function render() {
     const nick = myNick();
     $('meProf').innerHTML = user
       ? `${profOff ? avatarEl(myProf?.avatar || 0, nick, 'avatar') : `<button class="pfav" id="profOpen2" aria-label="프로필 바꾸기">${avatarEl(myProf?.avatar || 0, nick, 'avatar', phUrl(user.id, myProf?.photo_v))}</button>`}<div class="pfx"><strong>${esc(nick)}</strong><small>${myProf ? '채팅 · 쪽지에 이렇게 보여요' : profOff ? '카카오로 로그인했어요' : '카카오 이름으로 보이고 있어요'}</small></div>${profOff ? '' : `<button class="pfedit${myProf ? ' has' : ''}" id="profOpen">${myProf ? '바꾸기' : '프로필 만들기'}</button>`}`
-      : sb ? `<div style="flex:1 1 100%"><strong>로그인하면 가는 날을 알릴 수 있어요</strong><small>카카오로 한 번만 로그인하면 돼요</small></div><button class="kakao"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.6.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>카카오로 시작하기</button>`
+      : sb ? `<div style="flex:1 1 100%"><strong>로그인하면 가는 날을 알릴 수 있어요</strong><small>카카오로 한 번만 로그인하면 돼요</small></div><button class="kakao"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.6.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>카카오 로그인</button>`
       : `<div><strong>서버에 연결하지 못했어요</strong><small>인터넷을 확인해 주세요 <button class="retry" data-retry>다시 시도</button></small></div>`;
     drawLog(pastAll());
     $('meQuickCap').textContent = crews.length ? `${crews.length} / ${CREWMAX}` : '';
-    $('meQuick').innerHTML = crews.map((c, i) => `<button class="crw" data-crewed="${i}" aria-label="${esc(c.name)} 고치기">${crewIni(c)}<span><strong>${esc(c.name)}</strong><small>${crewShort(c)}</small></span><i aria-hidden="true">⋯</i></button>`).join('')
+    $('meQuick').innerHTML = crews.map((c, i) => `<button class="crw" data-crewed="${i}" aria-label="${esc(c.name)} 고치기">${crewIni(c)}<span><strong>${esc(c.name)}</strong><small>${crewShort(c)}</small></span><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></i></button>`).join('')
       + (crews.length < CREWMAX ? '<button class="crwadd" data-crewed="new"><b>+</b>새 팀 만들기</button>' : '');
     $('credits').innerHTML = '모두 위키미디어 공용의 사진을 잘라 썼어요.<br>' + MOUNTAINS.filter(m => PHOTO[m.id]).map(m => `${m.name}: ${PHOTO[m.id]}`).join('<br>') + '<br>북한산 숨은벽: ' + HCRED.sumeun + '<br>북한산 노적봉: ' + HCRED.nojeok + '<br>도봉산 오봉: ' + HCRED.obong
       + (window.GYMS?.length ? '<br><br>인공 암장의 높이 · 요금 일부는 전국 인공암벽 목록(haebyeok.app · heenoaerock.kr, CC BY-NC 4.0)과 맞춰 보았어요.' : '');
@@ -2982,7 +3042,7 @@ function render() {
         $('rqMem').innerHTML = !auto ? '' : `<p class="qcap"><b>나 포함 ${f.people}명이 가요</b>안 가는 사람은 눌러서 빼요</p>${crewMems(c).map(x => memRow(x, rqMem.has(x.id), `data-rqm="${x.id}"`)).join('')}${(c.tmps || []).map(t => memRow({nick: tmpNick(t)}, rqMem.has('t:' + t.t), `data-rqm="t:${t.t}"`, '아직 가입 안 했어요')).join('')}`;
       } }
     $('seg').innerHTML = LEVELS.map(l => `<button aria-pressed="${f.level === l}" data-level="${l}">${l}</button>`).join('');
-    $('regH').textContent = editing ? '일정 수정' : '일정 등록';
+    $('regH').textContent = editing ? '일정 고치기' : '일정 올리기';
     $('regGo').textContent = dateBlock() || (editing ? `${day} 이대로 수정하기` : `${day} ${clock(f.start)}로 올리기`);   // 누르면 무엇이 올라가는지 단추에 다 적는다
     { const why = dateBlock(); $('regGo').classList.toggle('off', !!why); $('regGo').setAttribute('aria-disabled', !!why); $('regWhy').hidden = !why; $('regWhy').textContent = why; }   // 흐리게 하지 않고: 꺼진 모양 + 이유 한 줄
     return;
@@ -3077,7 +3137,7 @@ function render() {
   // 내 일정: 다가오는 일정 · 지난 일정
   if (view === 'go') {
     $('goMineCap').textContent = mineAll().length ? `${mineAll().length}개` : '';
-    $('goMine').innerHTML = mineRows(mineOpen ? Infinity : 6, true) + (mineAll().length > 6 ? `<button class="tmore" id="mineFold" aria-expanded="${mineOpen}">${mineOpen ? '접기' : `${mineAll().length - 6}개 더 보기`}</button>` : '') || (!myOk && (user || !sb) ? `<p class="empty">${netBad ? '내 일정을 못 불러왔어요<br><button class="retry" data-retry>다시 시도</button>' : '내 일정을 불러오는 중'}</p>` : `<p class="empty">아직 올린 일정이 없어요<br><small>가는 날을 올리면 그날 몇 팀 가는지와 날씨가 여기 모여요</small></p><button class="crwadd" onclick="location.hash='find'"><b>+</b>일정 추가하기</button>`);
+    $('goMine').innerHTML = mineRows(mineOpen ? Infinity : 6, true) + (mineAll().length > 6 ? `<button class="tmore" id="mineFold" aria-expanded="${mineOpen}">${mineOpen ? '접기' : `${mineAll().length - 6}개 더 보기`}</button>` : '') || (!myOk && (user || !sb) ? `<p class="empty">${netBad ? '내 일정을 못 불러왔어요<br><button class="retry" data-retry>다시 시도</button>' : '내 일정을 불러오는 중'}</p>` : `<p class="empty">아직 올린 일정이 없어요<br><small>가는 날을 올리면 그날 몇 팀 가는지와 날씨가 여기 모여요</small></p><button class="crwadd" onclick="location.hash='find'"><b>+</b>일정 올리기</button>`);
     const past = pastAll();
     // 지난 일정: 평소엔 한 줄로 접어 두고, 누르면 달별 글 목록이 펼쳐진다. 줄을 누르면 그 길 정보로.
     const pastRow = r => { const [, mo, dd] = r.date.split('-').map(Number), lg = logs.get(String(r.id));
@@ -3162,7 +3222,7 @@ function renderMore(r) {
   box.dataset.name = id;
   const d = window.DETAIL?.[id] || window.DETAIL?.[r.name], unit = d?.unit || '피치';
   const dl = rows => `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd${v ? '' : ' class="none"'}>${v || '기록 없음'}</dd>`).join('')}</dl>`;
-  const icon = path => `<span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${path}</svg></span>`;
+  const icon = path => `<span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${path}</svg></span>`;
   const sect = (path, title, sub, body) => `<details><summary>${icon(path)}<span class="tt">${title}${sub ? `<small>${sub}</small>` : ''}</span></summary><div class="body">${body}</div></details>`;
   const link = ([k, u, note]) => `<a class="lnk" href="${u}" target="_blank" rel="noopener"><span><strong>${k}</strong>${note ? `<small>${note}</small>` : ''}</span></a>`;
   // 칸 아래에 붙는 곁가지 링크(출처 · 지도 · 더 찾기)는 작은 글씨 한 줄로. 참고 글 칸의 본문 링크만 큰 줄(link)로 둔다.
@@ -3192,7 +3252,7 @@ function renderMore(r) {
   // 차례: 가는 길 단계 → 큰 단추(램블러 기록, 없으면 지도) → 작은 테두리 단추(지도 · 블로그 후기 · 유튜브) → 출처. 지도는 휴대폰의 네이버 → 카카오 지도 앱으로 연다.
   const ext = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t} ↗</a>`;
   const way = (a ? `<ol class="steps">${a.steps.map(x => `<li>${x}</li>`).join('')}</ol>` : `<p class="cap" style="margin-bottom:16px">가는 길 자료가 아직 없어요.</p>`)
-    + (rt ? `<a class="origbtn" href="${rt[1]}" target="_blank" rel="noopener">램블러로 보기 ↗</a>` : `<button class="origbtn" data-navmap><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>지도에서 보기 · 길찾기</button>`)
+    + (rt ? `<a class="origbtn" href="${rt[1]}" target="_blank" rel="noopener">램블러로 보기 ↗</a>` : `<button class="origbtn" data-navmap><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>지도에서 보기 · 길찾기</button>`)
     + `<div class="xl">${rt ? '<a href="#" data-navmap>지도에서 보기 ↗</a>' : ext(`https://m.search.naver.com/search.naver?where=m_blog&query=${rq}%20%EC%95%94%EB%B2%BD`, '블로그 후기')}${ext(`https://www.youtube.com/results?search_query=${rq}%20%EC%95%94%EB%B2%BD`, '유튜브 영상')}</div>`
     + ((window.GEO?.a || []).includes(r.m) ? `<button class="repask" data-repgo>정확한 위치를 아시나요? 알려 주기</button>` : '')   // 핀이 대략적인 자리인 산만
     + (a ? srcOf(a.src) : '') + adLocal(r);
@@ -3341,7 +3401,7 @@ async function frInvite() {
   shareOut(`${myNick()}님이 자리있나 친구 초대를 보냈어요. 친구가 되면 서로 언제 어디 가는지 보여요`, `${location.origin}${location.pathname}?f=${data}`, '친구 초대');
 }
 async function frDel(id) { const f = friends.find(x => x.id === id); if (!f) return;
-  if (!await ask(`${f.nick}님과 친구를 끊을까요?`, '서로 일정이 더는 안 보여요. 다시 맺으려면 초대 링크가 있어야 해요', '아니요', '끊기', true)) return;
+  if (!await ask(`${f.nick}님과 친구를 끊을까요?`, '서로 일정이 더는 안 보여요. 다시 맺으려면 초대 링크가 있어야 해요', '아니요', '끊기', 'yes')) return;
   const {error} = await sb.rpc('friend_remove', {f: id}); if (error) return toast('끊지 못했어요. 잠시 뒤 다시 해 주세요');
   toast('친구를 끊었어요'); if (location.hash === '#room') location.replace('#talk'); load(); }
 // 초대 링크로 들어왔으면 로그인한 뒤 한 번 묻는다
@@ -3475,7 +3535,7 @@ function drawTalk() {
   story = ord.filter(f => nx.has(f.id)).flatMap(f => fr.filter(r => r.f === f));
   if (pf) { const i = story.findIndex(r => r.id === cur?.id && r.f === pf); stI = i >= 0 ? i : story.findIndex(r => r.f === pf); }   // 다시 그려도 보던 일정 그대로
   $('talkFr').hidden ||= !nx.size;   // 한 달 안에 가는 친구가 없으면 줄을 숨긴다
-  $('talkFr').innerHTML = ord.filter(f => nx.has(f.id) && hitQ(f.nick)).map(f => `<button data-frpick="${f.id}"${nx.has(f.id) ? ` class="ring${frSeen(f) ? ' seen' : ''}"` : ''} aria-pressed="${f === pf}" aria-label="${esc(f.nick)}${nx.has(f.id) ? ` · ${dayLab(nx.get(f.id))} 가요` : ''}">${frAv(f)}<small>${esc(f.nick)}</small></button>`).join('');
+  $('talkFr').innerHTML = ord.filter(f => nx.has(f.id) && hitQ(f.nick)).map(f => `<button data-frpick="${f.id}"${nx.has(f.id) ? ` class="ring${frSeen(f) ? ' seen' : ''}"` : ''} aria-pressed="${f === pf}" aria-label="${esc(f.nick)}${nx.has(f.id) ? ` · ${dayLab(nx.get(f.id))} 가요${frSeen(f) ? '' : ' · 새 일정'}` : ''}">${frAv(f)}<small>${esc(f.nick)}</small></button>`).join('');
   $('talkSch').hidden = off || frOff || (friends.length && !pf);
   // 친구 일정: 날짜별로. 나도 같은 날 같은 길이면 표시
   const mine = new Set(mineAll().map(rKey)); let d0 = '';
@@ -3484,7 +3544,7 @@ function drawTalk() {
     const sub = fullOf(r.m, r.route) + '<br>' + [r.start != null && clock(r.start) + ' 출발', (r.name ? esc(r.name) + ' ' : '') + r.people + '명'].filter(Boolean).map(x => `<span>${x}</span>`).join(' · ');   // 길 이름 한 줄, 출발 · 인원 한 줄 (안 잘리게)
     return h + `<div class="crw tsch"><button class="tgo" data-r="${esc(r.m + '/' + r.route)}" data-date="${r.date}">${frAv(r.f)}<span><strong>${esc(r.f.nick)}${mine.has(rKey(r)) ? '<i class="tbadge">나도 가요</i>' : ''}</strong><small>${sub}</small></span></button><button class="frx" data-room="p|${r.f.id}" aria-label="${esc(r.f.nick)}에게 메시지">${MSG_SVG}</button></div>`; }).join('')
     || `<p class="cap" style="padding:16px 0">${esc(pf.nick)}님은 앞으로 한 달 안에 올린 일정이 없어요</p><button class="crwadd" data-room="p|${pf.id}"><b>›</b>${esc(pf.nick)}님과 대화하기</button>`;
-  if (!user) { $('talkList').innerHTML = `<p class="cap" style="padding:16px 0">로그인하면 친구와 1:1 로 대화할 수 있어요</p><button class="kakao" id="talkLogin"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.6.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>카카오로 시작하기</button>`; $('talkH').hidden = true; return; }   // 내 정보와 같은 노란 단추, 「대화」 제목은 숨김   // 예시 모드 · 비로그인
+  if (!user) { $('talkList').innerHTML = `<p class="cap" style="padding:16px 0">로그인하면 친구와 1:1 로 대화할 수 있어요</p><button class="kakao" id="talkLogin"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.6.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>카카오 로그인</button>`; $('talkH').hidden = true; return; }   // 내 정보와 같은 노란 단추, 「대화」 제목은 숨김   // 예시 모드 · 비로그인
   const ppl = [...new Set(dms.map(x => x.sender === user.id ? x.recipient : x.sender))].filter(u => !chatBlocks?.has(u) && hitQ(who(u).nick));
   $('talkList').innerHTML = ppl.map(u => { const l = dms.filter(x => x.sender === u || x.recipient === u).at(-1); return [l.created_at, u, l]; }).sort((a, b) => a[0] < b[0] ? 1 : -1).map(([, u, l]) => {
     const w = who(u), un = pUnread(u);
@@ -3773,7 +3833,7 @@ async function addReg(r) {
   if (dateBlock()) return toast(dateBlock()), false;
   if (mineAll().some(x => x.date === r.date && x.m === r.m && x.route === r.route)) return toast(dup), false;
   const {data, error} = await sb.from('registrations').insert(payload(r)).select('id').single();
-  if (error) return toast(error.code === '23505' ? dup : /start_hour|newbie|'edu'|confirmed|level_check|PGRST204/.test(error.message + error.code) ? '서버 설정을 먼저 바꿔야 해요 (설정안내 참고)' : '알리지 못했어요. 잠시 뒤 다시 눌러 주세요'), false;
+  if (error) return toast(error.code === '23505' ? dup : /start_hour|newbie|'edu'|confirmed|level_check|PGRST204/.test(error.message + error.code) ? '지금은 올릴 수 없어요. 잠시 뒤 다시 해 주세요' : '일정을 올리지 못했어요. 잠시 뒤 다시 해 주세요'), false;
   if (r.mem?.some(u => u.startsWith('demo-'))) { r.mem = r.mem.filter(u => !u.startsWith('demo-')); toast('예시 친구는 실제 일정에 넣지 않아요'); }
   if (r.mem?.length && data?.id) { const {error: me} = await sb.from('reg_members').insert(r.mem.map(u => ({reg_id: data.id, user_id: u})));   // 같이 가는 친구도 이 일정에
     if (me) toast('친구를 일정에 넣지 못했어요. 친구 사이인지 확인해 주세요'); }
@@ -3821,7 +3881,7 @@ function profDraw() {
   $('profPrev').outerHTML = avatarEl(profPick === 'ph' ? 0 : profPick, name, 'avatar big" id="profPrev', profPick === 'ph' ? myPh : '');
   $('profGrid').innerHTML = `<button class="phb" id="profPh" aria-pressed="${profPick === 'ph'}" aria-label="내 사진 ${myPh ? '바꾸기' : '올리기'}">${myPh ? avatarEl(0, name, 'av', myPh) : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'}</button>` + Array.from({length: AVN}, (_, i) => `<button data-av="${i + 1}" aria-pressed="${i + 1 === profPick}" aria-label="그림 ${i + 1}">${avatarEl(i + 1, name, 'av')}</button>`).join('');
   $('profGrid2').innerHTML = AVTIER.map(i => [BADGES[i], i]).map(([b, i]) => avOpen(i) ? `<button data-av="${13 + i}" aria-pressed="${13 + i === profPick}" aria-label="${b[0]} 그림">${avatarEl(13 + i, name, 'av')}</button>`
-    : `<button class="lk" data-avlk="${i}" aria-label="${b[0]} 그림, 잠김">${avatarEl(13 + i, name, 'av')}<svg class="lki" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>`).join('');
+    : `<button class="lk" data-avlk="${i}" aria-label="${b[0]} 그림, 잠김">${avatarEl(13 + i, name, 'av')}<svg class="lki" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>`).join('');
   $('profNone').setAttribute('aria-pressed', !profPick);
   const v = $('profName').value.trim(), bad = nickBad(v);
   $('profSave').disabled = !!bad; $('profCnt').textContent = `${[...v].length}/12`;
@@ -3844,7 +3904,7 @@ function crewDraw() {
   $('crewLv').innerHTML = LEVELS.map(l => `<button aria-pressed="${c.level === l}" data-clv="${l}">${l}</button>`).join('');   // 등록 화면과 같은 세그먼트
   $('crewMem').hidden = !auto; $('crewMemH').textContent = `나 포함 ${c.people}명이 가요`;   // ponytail: 친구가 수백 명이면 긴 목록. 많아지면 검색칸
   $('crewMemL').innerHTML = friends.map(x => memRow(x, (c.members || []).includes(x.id), `data-cmem="${x.id}"`)).join('')
-    + (c.tmps || []).map(t => `<div class="crw tmp"><span class="cini s">${t.n}</span><span><strong>${tmpNick(t)}</strong><small>아직 가입 안 했어요</small></span><button class="tinv" data-tinv="${t.t}">초대하기</button><button class="frx" data-tdel="${t.t}" aria-label="${tmpNick(t)} 자리 더 보기">⋯</button></div>`).join('')
+    + (c.tmps || []).map(t => `<div class="crw tmp"><span class="cini s">${t.n}</span><span><strong>${tmpNick(t)}</strong><small>아직 가입 안 했어요</small></span><button class="tinv" data-tinv="${t.t}">초대하기</button><button class="frx" data-tdel="${t.t}" aria-label="${tmpNick(t)} 자리 더 보기"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>`).join('')
     + `<button class="crwadd" data-tadd><b>+</b>가입 안 한 친구 넣기</button>`;
 }
 function crewOpen(i) {
@@ -3866,7 +3926,7 @@ $('crewDlg').addEventListener('click', e => {
   const lv = e.target.closest('[data-clv]'); if (lv) { crewE.level = lv.dataset.clv; return crewDraw(); }
   if (e.target.closest('[data-tadd]')) { if (crewPpl(crewE) >= 30) return toast('한 팀은 30명까지예요'); const ts = crewE.tmps || []; crewE.tmps = [...ts, {t: newTok(), n: Math.max(0, ...ts.map(x => x.n)) + 1}]; return crewDraw(); }
   const td = e.target.closest('[data-tdel]'); if (td) { const t = crewE.tmps.find(x => x.t === td.dataset.tdel);   // 초대하기 바로 옆 ✕ 는 잘못 눌리기 쉬워서 한 번 묻는다
-    return void ask(`${tmpNick(t)} 자리를 뺄까요?`, '이미 보낸 초대 링크로는 이 팀에 들어오지 않아요', '아니요', '뺄게요').then(y => { if (y) { crewE.tmps = crewE.tmps.filter(x => x !== t); crewDraw(); } }); }
+    return void ask(`${tmpNick(t)} 자리를 뺄까요?`, '이미 보낸 초대 링크로는 이 팀에 들어오지 않아요', '아니요', '뺄게요', 'yes').then(y => { if (y) { crewE.tmps = crewE.tmps.filter(x => x !== t); crewDraw(); } }); }
   const ti = e.target.closest('[data-tinv]'); if (ti) return slotInvite($('crewName').value.trim() || '우리 팀', ti.dataset.tinv);
   const mb = e.target.closest('[data-cmem]'); if (mb) { const s = new Set(crewE.members || []), id = mb.dataset.cmem; s.has(id) ? s.delete(id) : s.add(id); crewE.members = [...s]; return crewDraw(); }
 });
@@ -3911,7 +3971,7 @@ async function delReg(id) {
   if (isMem(mineAll().find(x => x.id === id) || {})) { const {error} = await sb.from('reg_members').delete().match({reg_id: id, user_id: user.id});   // 팀원은 나만 빠진다
     if (error) return toast('빠지지 못했어요. 잠시 뒤 다시 눌러 주세요'); await load(); toast('일정에서 빠졌어요'); return render(); }
   const {error} = await sb.from('registrations').delete().eq('id', id);
-  if (error) return toast('취소하지 못했어요. 잠시 뒤 다시 눌러 주세요');
+  if (error) return toast('지우지 못했어요. 잠시 뒤 다시 해 주세요');
   await load();
   toast('가는 일정을 지웠어요'); render();
 }
@@ -3938,7 +3998,7 @@ const SHARE_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" s
 async function shareDay(m, name, day, t) {
   const [y, mo, d] = day.split('-').map(Number), x = new Date(y, mo - 1, d);
   const url = `${location.origin}${location.pathname}?r=${encodeURIComponent(m + '/' + name)}&d=${day}`;
-  const text = `${mo}월 ${d}일(${WD[x.getDay()]}) ${fullOf(m, name)} · ${t ? `지금 앱 등록 ${t}팀이에요. ` : t == null ? '' : '아직 등록한 팀이 없어요. '}가는 팀은 자리있나에 올려 주세요`;
+  const text = `${mo}월 ${d}일(${WD[x.getDay()]}) ${fullOf(m, name)} · ${t ? `지금 ${t}팀이 올렸어요. ` : t == null ? '' : '아직 올린 팀이 없어요. '}가는 팀은 자리있나에 올려 주세요`;
   return shareOut(text, url, '현황 공유');
 }
 async function shareOut(text, url, title) {
@@ -4139,7 +4199,7 @@ document.addEventListener('click', async e => {
     keepCrew(r);                                                                    // 팀 이름으로 저장해 두고 다음 등록 때 쓴다
     location.hash = '';
     { const o = !editing && rainFrom?.date === r.date && rainFrom.m !== r.m && rainFrom; rainFrom = null;   // 비 오는 날 카드로 옮겨 왔으면 원래 일정을 지울지 묻는다
-      if (o && await ask(`${fullOf(o.m, o.route)} 일정은 지울까요?`, '같은 날 두 곳에 올라가 있으면 다른 팀이 보는 숫자가 틀려져요', '그대로 둘게요', '지울게요')) await delReg(o.id); }
+      if (o && await ask(`${fullOf(o.m, o.route)} 일정은 지울까요?`, '같은 날 두 곳에 올라가 있으면 다른 팀이 보는 숫자가 틀려져요', '그대로 둘게요', '지울게요', 'yes')) await delReg(o.id); }
     // 알림 허락은 첫 등록을 마친 바로 뒤에 한 번만 묻는다 (이유를 먼저 보여 주고, 좋다고 하면 휴대폰의 허락 창을 띄운다)
     if (!editing && PUSH && !localStorage.getItem('pushAsked') && !pushOk) { localStorage.setItem('pushAsked', 1);
       if (await ask('전날 저녁에 알려 드릴까요?', '가기 전날 7시에 「그대로 가시나요?」 하고 한 번, 등록한 산에 낙석 · 통제 공지가 뜨면 바로 알려 드려요', '괜찮아요', '알림 받기')) pushOn(true); }
@@ -4580,7 +4640,7 @@ const KNPS = {bukhan: '북한산', dobong: '북한산', sapae: '북한산', seor
 function drawNtcFor(id, r) {
   const gone = ntcGone(), list = [...rainNotes(r), ...(r.gym ? [] : fireNotes(r).filter(n => !gone.includes(ntcKey(n)))), ...ntcLive().filter(n => n.mountain === r.m && (!n.zone || n.zone === r.z))].sort(ntcSort), el = $(id);
   const park = id === 'dNtc' && KNPS[r.m];
-  ntcFill(el, list, false, park ? `<a class="ntlink" href="https://www.knps.or.kr/front/portal/safe/acsCtrList.do?menuNo=8000340" target="_blank" rel="noopener"><img class="ic" src="img/ic/mt.webp" alt=""><span><b>탐방로 통제 확인하기</b><small>${park}국립공원 · 국립공원공단</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>` : '');
+  ntcFill(el, list, false, park ? `<a class="ntlink" href="https://www.knps.or.kr/front/portal/safe/acsCtrList.do?menuNo=8000340" target="_blank" rel="noopener"><img class="ic" src="img/ic/mt.webp" alt=""><span><b>탐방로 통제 확인하기</b><small>${park}국립공원 · 국립공원공단</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>` : '');
 }
 async function loadNotices() {
   if (!sb) return;
@@ -4810,7 +4870,7 @@ let pushTok = localStorage.getItem('pushTok') || '', pushOk = false, pushPref = 
 const pushSave = () => { if (pushTok && user) sb.from('push_tokens').upsert({user_id: user.id, token: pushTok, ...pushPref, updated_at: new Date().toISOString()}).then(() => {}); };
 // 묻는 창: 왼쪽(아니요) = false, 오른쪽(예) = true, 그냥 닫으면 null
 function ask(title, sub, no, yes, red) { return new Promise(res => { const d = $('askDlg'); let v = null;
-  $('askH').textContent = title; $('askSub').textContent = sub; $('askNo').textContent = no; $('askYes').textContent = yes; $('askNo').classList.toggle('red', !!red);
+  $('askH').textContent = title; $('askSub').textContent = sub; $('askNo').textContent = no; $('askYes').textContent = yes; $('askNo').classList.toggle('red', red === true); $('askYes').classList.toggle('red', red === 'yes');   // 'yes' = 오른쪽 「예」가 지우기 · 끊기 같은 위험 행동
   $('askNo').onclick = () => { v = false; d.close(); }; $('askYes').onclick = () => { v = true; d.close(); }; d.onclose = () => res(v); d.showModal(); d.focus(); }); }
 // 허락된 기기면 토큰을 (새로) 받아 서버에 적는다. ask = true 일 때만 휴대폰의 허락 창을 띄운다.
 async function pushOn(ask) { if (!PUSH) return false;   // 로그인 전이면 토큰만 받아 두고, 로그인하면 서버에 적는다 (pushSave)
@@ -4826,7 +4886,7 @@ async function pushOpen(d) { if (d?.kind === 'admin') { location.hash = 'me'; re
   const r = routesOn(sel).find(v => v.m === m && v.name === name); if (!r) return;
   cur = r; if (location.hash === '#detail') render(); else location.hash = 'detail';
   const mine = d.kind === 'remind' && mineAll().find(v => v.date === d.d && v.m === m && v.route === name); if (!mine) return;
-  if (await ask(`${label(sel)} ${full(r)}, 그대로 가시나요?`, `지금 앱 등록 ${r.t}팀이에요. 못 가게 됐으면 취소해 주세요. 다른 팀이 보는 숫자가 정확해져요`, '취소할게요', '그대로 가요', true) === false) delReg(mine.id);
+  if (await ask(`${label(sel)} ${full(r)}, 그대로 가시나요?`, `못 가게 됐다면 일정을 지워 주세요. 그날 가는 팀 수가 맞게 보여요 · 지금 ${r.t}팀`, '일정 지우기', '그대로 가요', true) === false) delReg(mine.id);
 }
 if (PUSH) {
   PUSH.addListener('registration', t => { pushTok = t.value; localStorage.setItem('pushTok', pushTok); pushSave(); });
