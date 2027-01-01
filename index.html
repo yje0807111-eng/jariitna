@@ -777,7 +777,17 @@ html.dark #mapc .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightnes
 .kpin .pin{transform:none;cursor:pointer}
 /* 바탕 지도 그림은 타일마다 따로가 아니라 타일 층(img 를 담은 div) 하나에 한 번만 뒤집는다 → 덜 깜빡인다.
    카카오가 타일을 0.2초 동안 흐렸다 밝히는 것도 끈다(이동 · 확대 때 번쩍이는 원인). ponytail: 카카오 내부 div 구조에 기댄다. 바뀌면 지도가 밝게 나올 뿐 깨지지는 않는다 */
-#mapc.km img,#mapZoom img,#mapc .leaflet-tile{transition:none!important}
+.km img,#mapZoom img,#mapc .leaflet-tile{transition:none!important}
+/* 주변 지도: #mapc 밑에 두 단계 넓은 카카오 지도를 깔아, 줄이거나 밀 때 드러나는 바깥을 채운다 (kmUnder). 카카오가 까는 흰 바탕은 지운다 */
+#mapUnder{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#mapUnder>div{position:absolute;left:0;top:0;transform-origin:0 0;visibility:hidden}
+#mapc.km,#mapUnder .km{background:none!important}
+#mapUnder .km>div:not(:first-child),#mapUnder .km>div:first-child>div:not(:first-child){display:none!important}   /* 로고 · 축척은 위 지도에 그대로 보인다 */
+#mapc.km .kpin{animation:kpin .22s ease-out}@keyframes kpin{from{opacity:0}}   /* 확대가 끝나고 표시가 다시 나올 때 툭 튀지 않게 */
+/* 지도 열기: 화면이 살짝 떠오르며 나오고, 지도 그림은 다 온 뒤 스르르 */
+#mapv:not([hidden]){animation:mapin .26s cubic-bezier(.2,.8,.2,1)}@keyframes mapin{from{opacity:0;translate:0 24px}}
+#mapc{transition:opacity .28s ease-out}#mapv.wait #mapc{opacity:0;transition:none}
+@media (prefers-reduced-motion:reduce){#mapv:not([hidden]),#mapc.km .kpin{animation:none}#mapc{transition:none}}
 .km>div:first-child>div:first-child>div>img{transform:scale(1.008)}   /* 타일을 1px쯤 겹쳐 이음매 줄을 없앤다 */
 html.dark .km>div:first-child>div:first-child>div:has(>img){filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
 /* 아래 칸: 손잡이를 끌거나, 목록 맨 위에서 위아래로 밀면 높이가 바뀐다 (낮게 · 중간 · 높게 세 자리에 멈춤) */
@@ -2371,7 +2381,7 @@ html.nsm nav button{min-height:44px;font-size:0;gap:0;transition-duration:.175s}
   <div class="calf"><button onclick="this.closest('dialog').close()">닫기</button><button id="calOk">확인하기</button></div>
 </dialog>
 <div id="mapv" hidden role="dialog" aria-label="지도">
-  <div id="mapc"></div><div id="mapZoom" aria-hidden="true"></div>
+  <div id="mapUnder" aria-hidden="true"><div></div></div><div id="mapc"></div><div id="mapZoom" aria-hidden="true"></div>
   <div class="maptop"><button class="ibtn" id="mapX" aria-label="지도 닫기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mapcap" id="mapCap"></span></div>
   <svg id="mapAim" hidden width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M22 4v12M22 28v12M4 22h12M28 22h12"/><circle cx="22" cy="22" r="2.5" fill="currentColor"/></svg>
   <div id="mapSheet" hidden><button class="ibtn mapme" id="mapMe" aria-label="내 위치 근처 보기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><div class="mgrab" id="mapGrab" aria-hidden="true"></div><div id="mapCard"></div></div>
@@ -4449,11 +4459,15 @@ const kmFind = () => kmLoad ||= Promise.race([new Promise(r => setTimeout(r, 400
     const base = GEO.m[k.split('/')[0]];                                                // 원래 자리에서 30km 안의 결과만 믿는다 (다른 지방 같은 이름 거르기)
     const x = st === 'OK' && base && d.find(x => kmDist(base, [+x.y, +x.x]) < 30);
     if (x) KM.set(k, [+x.y, +x.x]); ok(); }))))]);
-const loadKakao = () => window.kakao?.maps?.Map ? Promise.resolve() : new Promise((ok, no) => {
+let kkLoad = null;
+const loadKakao = () => window.kakao?.maps?.Map ? Promise.resolve() : kkLoad ||= new Promise((ok, no) => {
   const s = document.createElement('script'); s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(window.JARI.kakaoMap)}&autoload=false&libraries=services`;
   s.onload = () => window.kakao?.maps ? kakao.maps.load(ok) : no(); s.onerror = no;
   setTimeout(no, 8000);                                                                    // 키 · 사이트 주소가 틀리면 끝내 준비되지 않는다 → OpenStreetMap 으로
-  document.head.append(s); });
+  document.head.append(s); }).catch(e => { kkLoad = null; throw e; });
+// 찾기 화면에 1초 머물면 지도 코드를 미리 받아 둔다 → 「지도」를 누르면 바로 그린다 (데이터 절약 모드면 안 받음)
+const kmPre = () => setTimeout(() => { if (location.hash === '#find' && window.JARI?.kakaoMap && !navigator.connection?.saveData) loadKakao().catch(() => {}); }, 1000);
+addEventListener('hashchange', kmPre); kmPre();
 // + 표시는 svg 라 .hidden 속성이 듣지 않는다 → hidden 속성을 직접 붙였다 뗀다.
 const aim = on => $('mapAim').toggleAttribute('hidden', !on), aimOn = () => !$('mapAim').hasAttribute('hidden');
 const pinHtml = p => `<span class="pin${p.t ? ' t' : ''}"><i>${p.t ? p.t + '팀' : p.n}</i><b>${p.name}</b></span>`;
@@ -4514,7 +4528,7 @@ function kmPic(ts) {                                                            
   return {cv, x, y, w, h};
 }
 function kmFly(go, pin) {
-  const el = $('mapc'), box = $('mapZoom'), run = ++kmRun; if (still || matchMedia('(pointer: coarse)').matches) return go();   // 휴대폰: 중간 지도 여러 장을 받아 그리는 확대는 느려서 바로 옮긴다
+  const el = $('mapc'), box = $('mapZoom'), run = ++kmRun; if (still) return go(); if (matchMedia('(pointer: coarse)').matches) return kmDive(go, pin);
   const W = el.clientWidth, H = el.clientHeight, T = [W / 2, aimY()], L0 = kmap.getLevel();
   const at = (x, y) => kmap.getProjection().coordsFromContainerPoint(new kakao.maps.Point(x, y)), xy = (x, y) => { const c = at(x, y).toCoords(); return [c.getX(), c.getY()]; };
   const a = xy(0, 0), b = xy(W, H), first = kmPic(kmTiles(el, L0)); if (!first) return go();
@@ -4552,6 +4566,50 @@ function kmFly(go, pin) {
     draw(N * ease(u)); if (u >= 1 || now - t0 > 4000) return end(); requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
+// 휴대폰에서 핀 · 내 위치로 갈 때: 중간 지도를 여러 장 받으면 느리다 → 지금 화면 한 장만 갈 자리 쪽으로 키우며(멀어지면 줄이며) 걷어 내고, 그 밑에서 새 지도가 준비된다
+function kmDive(go, p) {
+  const el = $('mapc'), box = $('mapZoom'), run = kmRun, L0 = kmap.getLevel(), pic = kmPic(kmTiles(el, L0)), [x, y] = p ? toPx(p.ll) : [el.clientWidth / 2, aimY()];
+  box.getAnimations().forEach(x => x.cancel()); box.replaceChildren(); kmAux.length = 0; box.style.visibility = 'hidden'; kmU = null; $('mapUnder').firstChild.style.visibility = 'hidden';
+  let got = 0; const on = () => { got = 1; kakao.maps.event.removeListener(kmap, 'tilesloaded', on); }; kakao.maps.event.addListener(kmap, 'tilesloaded', on); go(); if (!pic) return;
+  const cv = pic.cv, k = Math.max(.6, Math.min(2.2, 2 ** (L0 - kmap.getLevel()))), to = `translate(${el.clientWidth / 2 - x}px,${aimY() - y}px) scale(${k})`;
+  cv.className = 'mzcv'; cv.style.cssText = `inset:auto;left:${pic.x}px;top:${pic.y}px;width:${pic.w}px;height:${pic.h}px;transform-origin:${x - pic.x}px ${y - pic.y}px`;
+  box.append(cv); box.style.visibility = 'visible';
+  cv.animate([{transform: 'none'}, {transform: to}], {duration: 420, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards'});
+  const t0 = performance.now(), off = async () => { if (run !== kmRun) return; const t = performance.now() - t0;
+    if (t < 160 || t < 1500 && !(got && kmFull())) return setTimeout(off, 30);
+    await Promise.all([...kmLayer()?.querySelectorAll(':scope>img') || []].map(i => i.decode().catch(() => 0))); if (run !== kmRun) return;
+    box.animate([{opacity: 1}, {opacity: 0}], {duration: 240, easing: 'ease-out'}).onfinish = () => { if (run === kmRun) { box.style.visibility = 'hidden'; cv.remove(); } }; };
+  off();
+}
+// 주변 지도(#mapUnder): 카카오는 두 손가락을 대면 지금 그림 한 층만 줄이고 나머지를 감춰서 바깥이 비어 보인다.
+// 지도가 멈출 때마다 두 단계 넓은 지도를 같은 자리에 맞춰 두고, 움직이는 동안 위 지도 그림 층의 배율 · 위치를 그대로 따라 한다.
+// ponytail: 카카오 내부 div 구조(그림 층의 transform: scale)에 기댄다. 바뀌면 바깥이 바탕색으로 보일 뿐 깨지지는 않는다
+let km2 = null, kmU = null, kmUT = 0, kmLive = 0, kmTouch = 0;
+const kmPane = () => document.querySelector('#mapc>div:first-child>div:first-child');
+const kmLayer = () => [...kmPane()?.children || []].find(d => d.style.zIndex === '1' && d.querySelector(':scope>img'));
+const kmFull = () => { const im = [...kmLayer()?.querySelectorAll(':scope>img') || []]; return im.length > 0 && im.every(i => i.complete); };
+function kmFollow() {
+  const P = kmPane(), u = kmU, box = $('mapUnder').firstChild; if (!u || !P) return;
+  const at = () => { const s = +/scale\(([\d.]+)\)/.exec(u.layer.style.transform)?.[1] || 1, [ox, oy] = u.layer.style.transformOrigin.split(' ').map(parseFloat), pl = parseFloat(P.style.left) || 0, pt = parseFloat(P.style.top) || 0;
+    return {k: u.k * s, x: pl + (ox || 0) + s * (u.x - u.pl - (ox || 0)), y: pt + (oy || 0) + s * (u.y - u.pt - (oy || 0)), pl, pt}; };
+  let m = at(); if (u.layer.style.zIndex !== '1') { const n = kmLayer(); if (!n) return; Object.assign(u, m, {layer: n}); m = at(); }   // 확대가 끝나면 새 그림 층으로 갈아탄다
+  box.style.transform = `translate(${m.x}px,${m.y}px) scale(${m.k})`;
+}
+function kmRoll(ms = 1500) { const go = !kmLive; kmLive = performance.now() + ms; if (go) requestAnimationFrame(function f(t) { if ($('mapv').hidden || !kmTouch && t > kmLive) return void (kmLive = 0); kmFollow(); requestAnimationFrame(f); }); }
+function kmUnder() {
+  clearTimeout(kmUT); kmUT = setTimeout(() => {
+    if ($('mapv').hidden || mapKind !== 'kakao' || navigator.connection?.saveData) return; if (kmTouch || !kmFull()) return kmUnder();
+    const W = $('mapc').clientWidth, H = $('mapc').clientHeight, d = $('mapUnder').firstChild, L = kmap.getLevel(), U = Math.min(14, L + 2), c = kmap.getCenter(), P = kmPane(), layer = kmLayer();
+    if (U === L || !layer) { kmU = null; d.style.visibility = 'hidden'; return; }
+    d.style.width = W * 2 + 'px'; d.style.height = H + 'px'; d.style.visibility = 'visible';
+    if (!km2) { d.className = 'km'; km2 = new kakao.maps.Map(d, {center: c, level: U, draggable: false, scrollwheel: false, disableDoubleClick: true, keyboardShortcuts: false}); }
+    else { km2.relayout(); km2.setLevel(U); km2.setCenter(c); }
+    const q = km2.getProjection().containerPointFromCoords(c), o = kmap.getProjection().containerPointFromCoords(c), k = 2 ** (U - L);
+    kmU = {layer, k, x: o.x - k * q.x, y: o.y - k * q.y, pl: parseFloat(P.style.left) || 0, pt: parseFloat(P.style.top) || 0}; kmFollow();
+  }, 120);
+}
+['touchstart', 'touchend', 'touchcancel'].forEach(n => $('mapc').addEventListener(n, e => { kmTouch = e.touches.length; kmRoll(); if (!kmTouch) kmUnder(); }, {passive: true, capture: true}));
+['pointerdown', 'pointermove', 'wheel', 'dblclick'].forEach(n => $('mapc').addEventListener(n, e => { if (n !== 'pointermove' || e.buttons) kmRoll(); }, {passive: true, capture: true}));
 // 창을 기본 높이로: 높이를 조금씩 줄이면 지도 준비와 겹쳐 멈칫한다 → 높이는 바로 바꾸고 위치만 미끄러뜨린다 (아래 빈 곳은 .drop::after 가 채운다)
 function sheetDrop() {
   const sh = $('mapSheet'), d = sheetH - sheetStops()[1]; sh.classList.add('drag'); sheetTo(sheetStops()[1]);
@@ -4611,7 +4669,7 @@ function drawKakao(ps) {
     const zc = () => $('mapc').classList.toggle('zlo', kmap.getLevel() >= 9);
     kakao.maps.event.addListener(kmap, 'zoom_changed', zc); zc();
     kakao.maps.event.addListener(kmap, 'click', mapOff);
-    kakao.maps.event.addListener(kmap, 'idle', mapIdle);
+    kakao.maps.event.addListener(kmap, 'idle', mapIdle); kakao.maps.event.addListener(kmap, 'idle', kmUnder); kakao.maps.event.addListener(kmap, 'tilesloaded', kmUnder);
   }
   kmap.relayout(); kover.forEach(o => o.setMap(null));
   kover = ps.map(p => { const el = document.createElement('div'); el.className = 'kpin'; el.innerHTML = pinHtml(p); p.el = () => el.firstChild;
@@ -4669,9 +4727,10 @@ function goMe() {
   const b = $('mapMe'); b.classList.add('busy');
   navigator.geolocation.getCurrentPosition(g => { b.classList.remove('busy'); if ($('mapv').hidden) return;
     const ll = meLL = [g.coords.latitude, g.coords.longitude];
-    if (mapKind === 'kakao') { meMk?.setMap?.(null); meMk = new kakao.maps.CustomOverlay({map: kmap, position: new kakao.maps.LatLng(ll[0], ll[1]), content: '<div class="medot"></div>', zIndex: 3}); kmap.setLevel(9); }
+    if (mapKind === 'kakao') { meMk?.setMap?.(null); meMk = new kakao.maps.CustomOverlay({map: kmap, position: new kakao.maps.LatLng(ll[0], ll[1]), content: '<div class="medot"></div>', zIndex: 3}); }
     else { meMk?.remove?.(); meMk = L.marker(ll, {interactive: false, icon: L.divIcon({className: '', iconSize: null, html: '<div class="medot"></div>'})}).addTo(lmap); lmap.setZoom(11, {animate: false}); }
-    document.querySelector('#mapc .pin.on')?.classList.remove('on'); centerAt(ll); mapList(); },
+    document.querySelector('#mapc .pin.on')?.classList.remove('on');
+    if (mapKind === 'kakao') kmFly(() => { kmap.setLevel(9); centerAt(ll); }); else centerAt(ll); mapList(); },
     () => { b.classList.remove('busy'); toast('내 위치를 알 수 없어요. 위치 권한을 확인해 주세요'); }, {timeout: 10000, maximumAge: 60000});
 }
 $('mapMe').addEventListener('click', goMe);
@@ -4699,11 +4758,12 @@ async function openMap() {
   if (!mapSrc) return;
   $('mapv').hidden = false; $('mapSheet').hidden = true; if ($('mapZoom').style.visibility !== 'hidden') { kmRun++; $('mapZoom').style.visibility = 'hidden'; } aim(false); sheetTo(sheetStops()[1]); history.pushState({map: MAPTOK}, '');
   // 빠르게 열기: 제보 위치 · 카카오 지도 코드는 함께 받고, 봉우리 이름 검색(81곳, 최대 4초)은 기다리지 않는다. 검색이 끝나면 그 표시만 옮긴다
+  $('mapv').classList.add('wait'); const show = (n = 0) => mapKind === 'kakao' && n < 40 && !kmFull() ? setTimeout(show, 30, n + 1) : $('mapv').classList.remove('wait');   // 지도 그림이 다 오면 (늦어도 1.2초) 보인다
   const rp = rpFind(), kOn = window.JARI?.kakaoMap && mapKind !== 'osm', kl = kOn && loadKakao().then(() => true, () => false);
   await rp; const ps = mapPins();
   mapCapSet(ps);
   if (kOn) {
-    try { if (!await kl) throw 0; mapKind = 'kakao'; const kp = mapPs = mapPins(); drawKakao(kp); mapList(); focusPin(kp); kmFind().then(kmMove); return; } catch { mapKind = 'osm'; console.warn('카카오맵을 불러오지 못해 OpenStreetMap 으로 보여요 (키 · 사이트 주소 등록을 확인)'); }
+    try { if (!await kl) throw 0; mapKind = 'kakao'; const kp = mapPs = mapPins(); drawKakao(kp); mapList(); focusPin(kp); show(); kmFind().then(kmMove); return; } catch { mapKind = 'osm'; console.warn('카카오맵을 불러오지 못해 OpenStreetMap 으로 보여요 (키 · 사이트 주소 등록을 확인)'); }
   }
   try { await loadLeaflet(); } catch { $('mapv').hidden = true; return toast('지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요'); }
   if (!lmap) {
@@ -4712,7 +4772,7 @@ async function openMap() {
     const zc = () => $('mapc').classList.toggle('zlo', lmap.getZoom() < 10); lmap.on('zoomend', zc); zc();
     lmap.on('click', mapOff); lmap.on('moveend', mapIdle);
   }
-  drawLeaf(ps); mapPs = ps; mapList(); focusPin(ps);
+  drawLeaf(ps); mapPs = ps; mapList(); focusPin(ps); show();
 }
 function drawLeaf(ps) {
   lmap.invalidateSize(); mlayer?.remove();
