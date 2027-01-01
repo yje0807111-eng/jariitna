@@ -1982,6 +1982,13 @@ html.big :is(.routes,#dTeams):has([data-trep]) .route:not(:has(.dots)) .cnt{marg
 .dnews b{flex:1;min-width:0;font-weight:700} .dnews i{display:block;font-style:normal;line-height:1.5}
 .dnews small{flex:none;color:var(--sub);font-size:.83rem}
 #dNews .note{margin-top:0}
+/* 이번 주말 바위 */
+.wkr{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;text-align:left;box-shadow:inset 0 -1px 0 var(--rule)} .wkr:active{opacity:.6}
+.wkr b{flex:none;display:flex;align-items:baseline;gap:6px;min-width:3.8em;font-size:1rem;font-weight:800} .wkr b small{font-size:.83rem;font-weight:500;color:var(--sub);font-variant-numeric:tabular-nums}
+.wkw{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:1rem;font-weight:500} .wkw .ic{flex:none} .wkw em{font-style:normal;font-weight:700;color:var(--mid)}
+.wkr>em{flex:none;font-style:normal;font-size:1.11rem;font-weight:800;white-space:nowrap} .wkr>em.none{color:var(--sub);font-weight:700}
+.wki{margin:12px 0 0} .wki div{display:flex;gap:16px;padding:4px 0;font-size:.83rem;line-height:1.5} .wki dt{flex:none;min-width:5em;color:var(--sub)} .wki dd{margin:0;flex:1;min-width:0;font-weight:700;word-break:keep-all}
+#wkBox .wkc{margin:8px 0 16px}
 /* 일정 초대에 답하기 */
 .ivl{margin:16px 0 0} .ivl:empty,.ivl[hidden]{display:none} .ivl div{display:flex;gap:16px;padding:12px 0;box-shadow:inset 0 -1px 0 var(--rule)} .ivl dt{flex:none;min-width:4.6em;white-space:nowrap;color:var(--sub)} .ivl dd{margin:0;flex:1;min-width:0;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
 #ivDlg .askb button{min-height:56px} .askb button:disabled{color:var(--ph)}
@@ -2045,6 +2052,7 @@ html.big :is(.routes,#dTeams):has([data-trep]) .route:not(:has(.dots)) .cnt{marg
     <!-- 내 다음 일정 한 줄 (있을 때만): 원본은 내 일정 탭 -->
     <div class="askc" data-askbox aria-live="polite" hidden></div>   <!-- 다녀온 뒤 한 번 묻기 (내 일정 맨 위에도 같은 칸) -->
     <div class="nextc" id="nextChip" hidden></div>
+    <div class="blk" id="wkBox" hidden></div>   <!-- 이번 주말 바위: 주말까지 내 일정이 없을 때만 -->
     <div class="hot" id="hot" hidden></div>
 
     <!-- 내 바위: 즐겨찾는 구역 → 다녀온 길 → 최근 본 길, 3줄. 줄마다 고른 날 N팀 -->
@@ -2930,6 +2938,18 @@ function drawHot(next) {
     + `<div class="hotl"${open ? '' : ' inert'}><div>${hotList.map(([k, t], i) => `<button class="hr" data-r="${k}" style="--i:${i}">${row(k, t, i)}</button>`).join('')}</div></div>`;
   if (next && !still) el.querySelector('.hotm .hr').animate([{opacity: 0, transform: 'translateY(14px)'}, {opacity: 1, transform: 'none'}], {duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)'});
 }
+// ── 이번 주말 바위 ── 주말까지 내 일정이 없을 때 홈에 토 · 일 날씨와 팀 수, 마지막 비, 통제를 한 칸으로. 「가기 좋아요」 같은 판정은 하지 않는다 (24단계 라)
+const weekend = () => { const w = today0.getDay(), n = w === 0 ? 6 : 6 - w; return [addDay(today0, n), addDay(today0, n + 1)]; };   // 일요일이면 다음 주말
+const wkMt = () => [...favs.map(f => f.mountain), ...pastAll().map(r => r.m), 'bukhan'].find(m => byId(m) && !byId(m).art);   // 즐겨찾는 바위 → 최근 간 바위 → 북한산
+function lastWet(m) { const o = wx?.[m]; if (!o || !o[iso(addDay(today0, -7))]) return '';   // 지난 날씨를 못 받았으면 말하지 않는다
+  for (let i = 1; i <= 7; i++) { const d = addDay(today0, -i), v = o[iso(d)], w = i === 1 ? '어제' : WD[d.getDay()] + '요일'; if (v?.sn >= 1) return ['마지막 눈', `${w} 약 ${Math.round(v.sn)}cm`]; if (v?.mm >= 1) return ['마지막 비', `${w} 약 ${Math.round(v.mm)}mm`]; }
+  return ['마지막 비', '7일 동안 없었어요']; }
+function drawWk() { const el = $('wkBox'), [sa, su] = weekend(), m = wkMt(); el.hidden = artOn() || !m || mineAll().some(r => r.date <= iso(su)); if (el.hidden) return;
+  const day = d => { const k = iso(d), w = wxOf(m, k), t = regs.filter(r => r.date === k && r.m === m).reduce((s, r) => s + r.teams, 0), on = gotDay(k);
+    return `<button class="wkr" data-wk="${k}|${m}"><b>${WD[d.getDay()]}<small>${d.getMonth() + 1}/${d.getDate()}</small></b><span class="wkw">${w ? w.ic + w.txt : '<span>날씨를 못 받았어요</span>'}</span><em class="${t ? '' : 'none'}">${on ? t + '팀' : ''}</em><i class="go" aria-hidden="true"></i></button>`; };
+  const wet = lastWet(m), fire = fireNotes({m}, sa)[0], ctl = ntcLive().find(n => n.mountain === m && n.source !== 'kma' && n.ends >= iso(sa));
+  const info = [wet, ctl && ['통제 · 소식', ctl.title], fire && ['산불조심', `${fire.title} · ${KNPS[m] ? '탐방로 일부 통제' : '불씨 · 흡연 금지'}`]].filter(Boolean);
+  el.innerHTML = `<div class="sec"><h2>${today0.getDay() === 0 ? '다음' : '이번'} 주말 ${esc(byId(m).name)}</h2></div>${day(sa)}${day(su)}${info.length ? `<dl class="wki">${info.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}${wx ? '<p class="cap wkc">Open-Meteo 추정이라 실제와 다를 수 있어요</p>' : ''}`; }
 let mineOpen = false;                                          // 등록 관리: 내 등록을 여섯 건 넘게 펼쳤는지
 let pend = null;                                               // 팀을 고르는 창을 띄운 길
 const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -3359,7 +3379,7 @@ function render() {
       for (const r of regs) if (r.date >= t0) sum.set(r.m + '/' + r.route, (sum.get(r.m + '/' + r.route) || 0) + r.teams);
       hotList = [...sum].filter(([k]) => { const [m, ...n] = k.split('/'); const r = routeOf(m, n.join('/')); return r && inMode(r); }).sort((a, b) => b[1] - a[1]).slice(0, 5);
     }
-    drawNtc();
+    drawNtc(); drawWk();
     { // 내 바위 3줄: 즐겨찾는 구역 → 다녀온 길(최근 먼저) → 최근 본 길. 같은 길은 한 번, 지금 모드 것만, 순서는 날짜와 상관없다
       const fv = favs.filter(f => byId(f.mountain) && !!byId(f.mountain).art === artOn()).slice(0, 3), got = new Set(), rs = [];
       for (const k of [...pastAll().map(p => p.m + '/' + p.route), ...seen]) { if (fv.length + rs.length >= 3) break; const r = !got.has(k) && rsM.find(x => x.m + '/' + x.name === k); got.add(k); if (r) rs.push(r); }
@@ -4509,6 +4529,7 @@ document.addEventListener('click', async e => {
   if (el = hit('[data-fz]')) { const [m, zn] = el.dataset.fz.split('|'), z = zonesOf(m).find(x => zoneName(m, x) === zn);
     if (byId(m)?.art) { cur = routesOn(sel).find(v => v.m === m); return cur && (location.hash = 'detail'); }
     pickMountain(m); F.fz = z ? [z] : []; return render(); }
+  if (el = hit('[data-wk]')) { const [k, m] = el.dataset.wk.split('|'), [y, mo, d] = k.split('-').map(Number); goDate(new Date(y, mo - 1, d)); return pickMountain(m); }   // 주말 줄: 그날 그 산의 길 목록으로
   if (el = hit('[data-m]')) return el.dataset.m ? pickMountain(el.dataset.m) : (location.hash = 'find');
   if (hit('[data-pastgo]')) { pastWant = true; location.hash = 'go'; return; }   // 내 정보 → 내 일정 지난 일정을 펼친 채로
   if (el = hit('[data-pastadd]')) return paOpen(el.dataset.pastadd);
@@ -5077,9 +5098,9 @@ document.addEventListener('click', e => { for (const id of ['ntc', 'dNtc', 'rNtc
 // 그래서 가장 일렀던 날부터 알리고, 정해진 날(마지막 숫자 · 월일) 전에는 시작일이 바뀔 수 있다고 함께 적는다.
 // ponytail: 날짜를 손으로 적었다. 더 앞당기거나 늘리면 여기만 고친다.
 const FIRE = [['봄', 1, 20, 5, 15, 201], ['가을', 10, 20, 12, 15, 1101]];
-function fireNotes(r) {
-  if (sel == null || !dates[sel]) return [];
-  const d = dates[sel], md = (d.getMonth() + 1) * 100 + d.getDate();
+function fireNotes(r, d = dates[sel]) {
+  if (!d) return [];
+  const md = (d.getMonth() + 1) * 100 + d.getDate();
   const f = FIRE.find(([, m1, d1, m2, d2]) => md >= m1 * 100 + d1 && md <= m2 * 100 + d2); if (!f) return [];
   const park = r ? KNPS[r.m] : '';
   return [{level: 'fire', id: `fire-${d.getFullYear()}-${f[0]}`, updated_at: '', title: `${f[3]}/${f[4]}까지`,
@@ -5107,7 +5128,7 @@ async function loadNotices() {
   const {data, error} = await sb.from('notices').select('id,level,title,body,mountain,zone,ends,created_at,updated_at,approved,source').gte('ends', iso(addDay(today0, isAdmin ? -30 : 0))).order('created_at', {ascending: false});
   if (!error) notices = data || [];                                                  // 표가 아직 없으면 조용히 넘어간다
 }
-// ── 날씨 공지 ── Open-Meteo(무료, 키 없음)에서 지도 핀 자리마다 16일 예보를 한 번에 받는다. 한 시간 동안은 다시 받지 않는다.
+// ── 날씨 공지 ── Open-Meteo(무료, 키 없음)에서 지도 핀 자리마다 16일 예보를 한 번에 받는다. 지난 7일(마지막 비)도 함께 받는다.
 // 받는 것: 비 올 확률(하루 최고) · 강수량 · 최대 돌풍(m/s) · 최저 · 최고 기온 · 적설.
 // 고른 날에 아래 기준을 넘는 산이 있으면 알린다. 홈은 그날 팀이 가는 산(없으면 서울의 산)과 내 일정의 산, 길 화면은 그 산만.
 // 기준: 비 60% 이상 · 눈 1cm 이상 · 돌풍 초속 14m 이상 · 최저 영하 5도 이하(바위 결빙) · 최고 33도 이상.
@@ -5119,16 +5140,16 @@ const HZ = [   // [이름, 맞는지, 짧은 말, 세기(지역 묶을 때 큰 �
   ['heat', v => v.hi >= 33, v => `낮 ${Math.round(v.hi)}도`, v => v.hi],
 ];
 async function loadWx() {
-  try { const c = JSON.parse(sessionStorage.getItem('wx2') || 'null'); if (c && Date.now() - c.at < 36e5) { wx = c.wx; return render(); } } catch {}
+  try { const c = JSON.parse(localStorage.getItem('wx3') || 'null'), old = c ? Date.now() - c.at : 1e12; if (old < 432e5) { wx = c.wx; render(); } if (old < 108e5) return; } catch {}   // 3시간은 다시 받지 않는다(무료 횟수가 산 수만큼 줄어든다). 못 받으면 12시간 안의 것을 쓴다
   const G = window.GEO?.m || {}, ids = MOUNTAINS.filter(m => !m.indoor).map(m => m.id).filter(id => G[id]);   // 실내 암장은 날씨를 안 본다
   if (!ids.length) return;
   try {
     const u = `https://api.open-meteo.com/v1/forecast?latitude=${ids.map(id => G[id][0]).join(',')}&longitude=${ids.map(id => G[id][1]).join(',')}`
-      + `&daily=precipitation_probability_max,precipitation_sum,wind_gusts_10m_max,temperature_2m_min,temperature_2m_max,snowfall_sum&wind_speed_unit=ms&timezone=Asia%2FSeoul&forecast_days=16`;
+      + `&daily=precipitation_probability_max,precipitation_sum,wind_gusts_10m_max,temperature_2m_min,temperature_2m_max,snowfall_sum&wind_speed_unit=ms&timezone=Asia%2FSeoul&forecast_days=16&past_days=7`;
     const j = await (await fetch(u)).json(), arr = Array.isArray(j) ? j : [j]; if (j.error) return;
     wx = {}; arr.forEach((o, i) => { const d = o?.daily; if (d) wx[ids[i]] = Object.fromEntries(d.time.map((t, k) => [t, {p: d.precipitation_probability_max?.[k], mm: d.precipitation_sum?.[k],
       g: d.wind_gusts_10m_max?.[k], lo: d.temperature_2m_min?.[k], hi: d.temperature_2m_max?.[k], sn: d.snowfall_sum?.[k]}])); });
-    try { sessionStorage.setItem('wx2', JSON.stringify({at: Date.now(), wx})); } catch {}
+    try { localStorage.setItem('wx3', JSON.stringify({at: Date.now(), wx})); } catch {}
     render();
   } catch {}                                                                          // 못 받으면 날씨 공지 없이 그대로
 }
