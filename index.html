@@ -1982,6 +1982,8 @@ html.big :is(.routes,#dTeams):has([data-trep]) .route:not(:has(.dots)) .cnt{marg
 .dnews b{flex:1;min-width:0;font-weight:700} .dnews i{display:block;font-style:normal;line-height:1.5}
 .dnews small{flex:none;color:var(--sub);font-size:.83rem}
 #dNews .note{margin-top:0}
+.dans .dnum{flex:none;white-space:nowrap} .okkey{align-items:flex-start;line-height:1.5} .okkey i{flex:none;margin-top:.4em}
+.nbi.sure{background:color-mix(in srgb,var(--ok) 14%,var(--card));color:var(--ink)}
 /* 이번 주말 바위 */
 .wkr{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;text-align:left;box-shadow:inset 0 -1px 0 var(--rule)} .wkr:active{opacity:.6}
 .wkr b{flex:none;display:flex;align-items:baseline;gap:6px;min-width:3.8em;font-size:1rem;font-weight:800} .wkr b small{font-size:.83rem;font-weight:500;color:var(--sub);font-variant-numeric:tabular-nums}
@@ -2700,11 +2702,23 @@ function demoFor(k) {
   const NAMES = ['바위사랑', '새벽등반대', '하늘길', '인수친구들', '한울산악회', '돌잡이', '', '', '청솔', '오름', '산너머', '둥지'];
   return Array.from({length: busyDay ? 90 : dt.getDay() === 5 ? 30 : 9}, (_, i) => { const r = pool[Math.floor(rnd() * pool.length)];
     return {id: `demo-${k}-${i}`, date: k, m: r.m, route: r.name, people: 2 + Math.floor(rnd() * 7), teams: 1 + Math.floor(rnd() * rnd() * 3), level: LEVELS[Math.floor(rnd() * 4)],
-      start: 5 + Math.floor(rnd() * rnd() * 13), newbie: rnd() < .2, edu: rnd() < .12, confirmed: rnd() > .25, name: NAMES[Math.floor(rnd() * NAMES.length)], mine: false}; });
+      start: 5 + Math.floor(rnd() * rnd() * 13), newbie: rnd() < .2, edu: rnd() < .12, confirmed: rnd() > .25, name: NAMES[Math.floor(rnd() * NAMES.length)], mine: false}; }).map((r, i) => ({...r, sure: r.confirmed && i % 3 > 0 && near(k)}));
 }                                              // 서버를 쓸 때: 화면의 2주와 상관없이 내 다가오는 등록 전부
 const finT = r => r.date === iso(today0) && (logs.has(String(r.id)) || skips.has(String(r.id)));   // 오늘 일정도 답하면 바로 지난 일정으로
 const mineAll = () => myRegs.filter(r => !finT(r)), pastAll = () => [...myRegs.filter(finT), ...myPast];
 
+// ── 확인된 팀 ── 가기 전날부터 당일 시작 시각까지 「그대로 가세요?」를 한 번 묻는다. 가요 = registrations.sure (migrate-sure.sql), 못 가요 = 일정 지우기.
+// 답이 없어도 팀 수에서 빼지 않는다. 실제로 오는 팀을 빼는 쪽이 더 위험하다.
+let sureCol = true;
+const near = k => k === iso(today0) || k === iso(addDay(today0, 1));
+const sureNext = () => sureCol && mineAll().filter(r => !isMem(r) && !r.sure && near(r.date) && (r.date > iso(today0) || new Date().getHours() < (r.start ?? 9))).sort((a, b) => a.date < b.date ? -1 : 1)[0];
+const sureSum = (k, ok) => near(k) ? regs.filter(r => r.date === k && r.sure && ok(r)).reduce((s, r) => s + r.teams, 0) : 0;   // 확인한 팀 수: 오늘 · 내일만
+async function sureYes(id) { const r = mineAll().find(x => String(x.id) === String(id)); if (!r || busy) return;
+  if (!DEMO) { busy = true; const {data, error} = await sb.from('registrations').update({sure: true, confirmed: true}).eq('id', r.id).select('id'); busy = false; if (error || !data.length) return toast('저장하지 못했어요. 잠시 뒤 다시 눌러 주세요'); }
+  for (const x of [...myRegs, ...regs, ...dayRegs]) if (String(x.id) === String(r.id)) x.sure = x.confirmed = true;
+  render(); toast('확인했어요. 다른 팀에게도 보여요'); }
+async function sureNo(id) { const r = mineAll().find(x => String(x.id) === String(id)); if (!r) return; const n = replies.get(String(r.id))?.going.length || 0;
+  if (await ask('일정을 지울까요?', n ? `같이 가기로 한 ${n}명의 내 일정에서도 사라져요. 단톡방에도 알려 주세요` : '그날 가는 팀 수에서 빠져요', '닫기', '지우기', 'yes')) await delReg(r.id); }
 // ── 다녀온 뒤 한 번 묻기 ── 등반한 날 저녁 6시부터 7일 동안, 아직 답하지 않은 가장 가까운 일정 하나. 답이 없으면 조용히 내린다.
 // 「못 갔어요」는 climb_skips(기록 · 업적에 안 셈), 바위 상태 · 기다림은 crag_reports (migrate-after-climb.sql). 표가 없으면 카드를 숨긴다.
 let skips = new Set(), skipOff = false, askc = null;   // askc = 답하는 중인 카드 {id, st: rock → wait → done, rock}
@@ -2717,6 +2731,8 @@ const noAns = r => !logs.has(String(r.id)) && !skips.has(String(r.id));
 const askNext = () => { if (skipOff || logOff || !(user || DEMO)) return; const t = iso(today0), lo = iso(addDay(today0, -7)), eve = new Date().getHours() >= 18;
   return [...mineAll(), ...pastAll()].filter(r => r.date >= lo && (r.date < t || r.date === t && eve) && noAns(r)).sort((a, b) => a.date < b.date ? 1 : -1)[0]; };
 function askHtml() {
+  const sr = !askc && (user || DEMO) && sureNext();   // 전날 물음이 먼저: 때를 놓치면 쓸모가 없다
+  if (sr) return `<p class="askq">${sr.date === iso(today0) ? '오늘' : '내일'} ${esc(fullOf(sr.m, sr.route))}, 그대로 가세요?</p><p class="asks">누르면 다른 팀이 보는 팀 수가 더 정확해져요</p><div class="askb"><button data-sure="no/${sr.id}">못 가요</button><button data-sure="yes/${sr.id}">그대로 가요</button></div>`;
   const r = askc ? pastAll().find(x => String(x.id) === askc.id) : askNext(); if (!r) { askc = null; return ''; }
   const b = (k, t) => `<button data-ask="${k}">${t}</button>`, box = (q, sub, btns, cls = '') => `<p class="askq">${q}</p>${sub ? `<p class="asks">${sub}</p>` : ''}<div class="askb ${cls}">${btns}</div>`;
   if (!askc) return box(`${agoTx(r.date)} ${esc(fullOf(r.m, r.route))}, 다녀오셨어요?`, '', b('skip/' + r.id, '못 갔어요') + b('went/' + r.id, '다녀왔어요'));
@@ -3065,7 +3081,7 @@ const hLv = n => !n ? '' : n < 2 ? 'b-ok' : n < 4 ? 'b-mid' : 'b-full';      // 
 const blkd = x => !!x.uid && !!chatBlocks?.has(x.uid);   // 차단한 사람의 팀: 수는 그대로 세고 이름만 가린다
 const teamRow = x => `
       <div class="route${x.confirmed === false ? '' : ' okrow'}" aria-label="${x.confirmed === false ? '아직 몰라요' : '가기로 했어요'}"><span class="info"><strong>${blkd(x) ? '차단한 팀' : x.name ? esc(x.name) : '다른 팀'}${x.mine ? ' (우리)' : ''}</strong>
-        <small class="tl"><span>${teamLine({...x, newbie: false, edu: false})}</span>${x.edu ? '<i class="nbi edu">교육 팀</i>' : ''}${x.newbie ? '<i class="nbi">처음 오는 사람</i>' : ''}</small></span>
+        <small class="tl"><span>${teamLine({...x, newbie: false, edu: false})}</span>${x.sure && near(x.date) ? '<i class="nbi sure">확인</i>' : ''}${x.edu ? '<i class="nbi edu">교육 팀</i>' : ''}${x.newbie ? '<i class="nbi">처음 오는 사람</i>' : ''}</small></span>
         <span class="cnt">${x.teams}팀<small>${x.people}명</small></span>${x.mine ? '' : `<button class="dots" data-trep="${x.id}" aria-label="신고 · 차단"></button>`}</div>`;
 // 남의 일정 ⋯: 신고 까닭 고르기 · 차단. 「전체 보기」와 같은 아래 창을 쓴다
 const RRS = {noshow: '안 가는 일정 같아요', name: '팀 이름이 불편해요', privacy: '남의 정보가 들어 있어요'};
@@ -3228,6 +3244,7 @@ function render() {
   daySc = sc;
   const tOn = i => sc.rt ? [countOn('teams', i, sc.m, sc.rt)] : mts.map(m => teams(m, i));
   const tSum = tOn(sel).reduce((a, b) => a + b, 0);
+  const tSure = sureSum(dkey(sel), r => mts.some(m => m.id === r.m) && (!sc.rt || r.route === sc.rt));
   const dayLv = dates.map((_, i) => level(Math.max(0, ...tOn(i))));     // 날짜별 [낱말, 색 이름]
   const selInfo = `${d.getFullYear() === today0.getFullYear() ? '' : d.getFullYear() + '년 '}${d.getMonth() + 1}월 ${hol(d) || WD[d.getDay()] + '요일'}${fromToday(d) === 0 ? ' · 오늘' : ''}`;
   // 홈 판만 따로: 주인공은 날짜가 아니라 「그날 거기 몇 팀?」의 답. 길 · 등록 화면은 아래 detDay · regDay.
@@ -3239,7 +3256,7 @@ function render() {
   const lv = level(tSum), nOn = tOn(sel).filter(Boolean).length;
   const why = past ? '내 일정만 보여요'
     : netBad ? `${gotDay(dkey(sel)) ? `${got.at.getHours()}시 ${got.at.getMinutes()}분 기준 · ` : ''}<button class="retry" data-retry>다시 시도</button>`
-    : '앱에 올린 팀만 세요';   // 숫자가 전부가 아니라는 말은 숨기지 않는다
+    : tSure ? `${tSure >= tSum ? '모두' : `${tSure}팀`} 확인 · 앱에 올린 팀만 세요` : '앱에 올린 팀만 세요';   // 숫자가 전부가 아니라는 말은 숨기지 않는다
   const ans = tSum && !past
     ? `<b class="dnum">${tSum}<small>팀</small></b><span class="dlvs">${one ? lv[0] && `<em class="dlv ${lv[1]}">${lv[0]}</em>` : `<em class="dmany">${nOn === 1 ? `${mts[tOn(sel).findIndex(Boolean)]?.name || (art ? '암장 1곳' : '산 1곳')}에 가요` : `${art ? '암장' : '산'} ${nOn}곳에 나눠 가요`}</em>`}<span class="dbasis">${why}</span></span>`
     : `<b class="dnone">${past ? '지난 날이에요' : noTeam() === '아직 올린 팀이 없어요' ? '0팀' : sk(noTeam())}</b><span class="dbasis">${why}</span>`;
@@ -3257,7 +3274,7 @@ function render() {
   // 길 정보: 판 하나에 날짜 줄 + 큰 팀 수 + 「확정 N · 아직 모름 N」 (팀 수는 여기와 팀 줄 두 곳에만)
   const dTbd = view === 'detail' && cur ? regs.filter(x => x.date === dkey(sel) && x.m === cur.m && x.route === cur.name && x.confirmed === false).reduce((t, x) => t + x.teams, 0) : 0;
   const detDay = `<div class="dhero"><div class="dfield"><button class="dstep" data-dstep="-1" aria-label="전날">‹</button><button class="dmain" data-cal aria-label="${selInfo} ${d.getDate()}일. 누르면 달력이 열려요"><span><strong>${d.getMonth() + 1}월 ${d.getDate()}일 ${hol(d) || WD[d.getDay()] + '요일'}${fromToday(d) === 0 ? ' · 오늘' : ''}</strong></span></button><button class="dstep" data-dstep="1" aria-label="다음 날">›</button></div>`
-    + `<div class="dans">${tSum ? `<b class="dnum">${tSum}<small>팀</small></b><span class="dlvs">${dayLv[sel][0] && `<em class="dlv ${dayLv[sel][1]}">${dayLv[sel][0]}</em>`}<span class="dbasis">${!dTbd ? '앱에 올린 팀만 세요' : dTbd >= tSum ? '모두 아직 정하지 않았어요' : `확정 ${tSum - dTbd}팀 · 아직 모름 ${dTbd}팀`}</span></span>` : `<b class="dnone">${dkey(sel) < iso(today0) ? '지난 날이에요' : noTeam() === '아직 올린 팀이 없어요' ? '0팀' : sk(noTeam())}</b><span class="dbasis">앱에 올린 팀만 세요</span>`}</div></div>`;
+    + `<div class="dans">${tSum ? `<b class="dnum">${tSum}<small>팀</small></b><span class="dlvs">${dayLv[sel][0] && `<em class="dlv ${dayLv[sel][1]}">${dayLv[sel][0]}</em>`}<span class="dbasis">${tSure ? (tSure >= tSum ? '모두 그대로 간다고 확인했어요' : `${tSure}팀 확인 · 나머지는 아직 답이 없어요`) : !dTbd ? '앱에 올린 팀만 세요' : dTbd >= tSum ? '모두 아직 정하지 않았어요' : `확정 ${tSum - dTbd}팀 · 아직 모름 ${dTbd}팀`}</span></span>` : `<b class="dnone">${dkey(sel) < iso(today0) ? '지난 날이에요' : noTeam() === '아직 올린 팀이 없어요' ? '0팀' : sk(noTeam())}</b><span class="dbasis">앱에 올린 팀만 세요</span>`}</div></div>`;
   document.querySelectorAll('.days').forEach(el => { el.innerHTML = el.closest('#vHome') ? homeHtml : el.closest('#vReg') ? regDay : el.closest('#vFind') ? findDay : detDay; });
   const ms = MTS().map(m => ({...m, t: teams(m, sel), p: countOn('people', sel, m.id)}));
   const rs = routesOn(sel), rsM = rs.filter(inMode);   // rsM = 지금 고른 쪽(자연 · 인공)의 길만
@@ -3293,7 +3310,7 @@ function render() {
       $('dCap').textContent = edu ? `교육 ${edu}팀` : ''; void tbd; }   // 아직 모르는 팀 수는 위 판에   // 팀 수 · 인원은 위 날짜 칸과 목록에 이미 있어서 되풀이하지 않는다
     $('dTeams').innerHTML = list.slice(0, 6).map(teamRow).join('')                         // 여섯 팀까지만. 나머지는 '전체 보기' 창에서 시각별로
       + (list.length > 6 ? `<button class="tmore" id="teamsAll">전체 ${list.reduce((t, x) => t + x.teams, 0)}팀 시각별로 보기<i class="go" aria-hidden="true"></i></button>` : '')
-      + (list.some(x => x.confirmed === false) && list.some(x => x.confirmed !== false) ? `<p class="okkey"><i></i>초록 점은 확정한 팀, 나머지는 아직 미정이에요</p>` : '')
+      + (list.some(x => x.confirmed === false) && list.some(x => x.confirmed !== false) ? `<p class="okkey"><i></i>초록 점은 확정한 팀, 나머지는 아직 미정이에요${list.some(x => x.sure && near(x.date)) ? '<br>「확인」은 가기 전날 다시 확인한 팀이에요' : ''}</p>` : '')
       || `<p class="empty">${dkey(sel) < iso(today0) ? '지난 날의 다른 팀은 보여 주지 않아요' : gotDay(dkey(sel)) ? '아직 올린 팀이 없어요' : sk(noTeam())}</p>`;
     $('dShare').innerHTML = SHARE_SVG;
     $('dRpt').lastElementChild.textContent = r.gym ? '사고나 시설 문제를 봤다면 알려 주세요' : '낙석이나 사고를 봤다면 알려 주세요';
@@ -3649,13 +3666,14 @@ async function load() {
   if (!sb) return render();
   const from = dkey(0), to = dkey(dates.length - 1);
   const first = !got, seq = ++loadSeq, old = () => seq !== loadSeq;
-  const cols = 'id,climb_date,mountain,route,people,teams,level,start_hour,newbie,edu,confirmed,team_name' + (user ? ',user_id' : '');   // 사용자 번호는 로그인한 사람에게만 온다 (쪽지에 쓴다)
-  const row = r => ({id: r.id, uid: r.user_id, date: r.climb_date, m: r.mountain, route: RENAMED[r.mountain + '/' + r.route] || r.route, people: r.people, teams: r.teams, level: OLDLV[r.level] || r.level, start: r.start_hour, newbie: !!r.newbie, edu: !!r.edu, confirmed: r.confirmed !== false, name: r.team_name, late: r.late || 0, mine: !!user && r.user_id === user.id});
+  const cols = 'id,climb_date,mountain,route,people,teams,level,start_hour,newbie,edu,confirmed,team_name' + (sureCol ? ',sure' : '') + (user ? ',user_id' : '');   // 사용자 번호는 로그인한 사람에게만 온다 (쪽지에 쓴다)
+  const row = r => ({id: r.id, uid: r.user_id, date: r.climb_date, m: r.mountain, route: RENAMED[r.mountain + '/' + r.route] || r.route, people: r.people, teams: r.teams, level: OLDLV[r.level] || r.level, start: r.start_hour, newbie: !!r.newbie, edu: !!r.edu, confirmed: r.confirmed !== false, sure: !!r.sure, name: r.team_name, late: r.late || 0, mine: !!user && r.user_id === user.id});
   const [win, mine] = await Promise.race([new Promise(r => setTimeout(r, 12000, [{error: 1}, {error: 1}])), Promise.all([   // 신호가 약해 답이 안 오면 12초 뒤 '못 불러왔어요'
     sb.from('registrations').select(cols).gte('climb_date', from).lte('climb_date', to),
     user ? sb.from('registrations').select(cols + ',late').eq('user_id', user.id).order('climb_date', {ascending: false}) : {data: []},   // ponytail: 내 등록 전부(한도 1000줄). 그보다 많아지면 해마다 나눠 받는다
   ])]);
   if (old()) return;
+  if (sureCol && win.error?.code === '42703') { sureCol = false; return load(); }   // 서버에 확인 칸(migrate-sure.sql)이 아직 없으면 그 칸만 빼고 다시 받는다
   if (win.error || mine.error) { netBad = true; render(); return toast('팀 수를 못 불러왔어요. 인터넷을 확인해 주세요'); }
   netBad = false; got = {from, to, at: new Date()}; myOk = true; calCnt.clear(); if ($('cal').open) drawCal(0, true);
   regs = win.data.map(row);
@@ -4533,6 +4551,7 @@ document.addEventListener('click', async e => {
   if (el = hit('[data-m]')) return el.dataset.m ? pickMountain(el.dataset.m) : (location.hash = 'find');
   if (hit('[data-pastgo]')) { pastWant = true; location.hash = 'go'; return; }   // 내 정보 → 내 일정 지난 일정을 펼친 채로
   if (el = hit('[data-pastadd]')) return paOpen(el.dataset.pastadd);
+  if (el = hit('[data-sure]')) { const [k, ...v] = el.dataset.sure.split('/'); return k === 'yes' ? sureYes(v.join('/')) : sureNo(v.join('/')); }
   if (el = hit('[data-ask]')) return askDo(...el.dataset.ask.split('/'));
   if (el = hit('[data-log]')) return logOpen(el.dataset.log);
   if (el = hit('[data-logday]')) { const ds = pastAll().filter(x => x.date === el.dataset.logday); const r = ds.find(x => logs.has(String(x.id))) || ds[0]; return r && logOpen(r.id); }
@@ -5358,7 +5377,7 @@ async function pushOn(ask) { if (!PUSH) return false;   // 로그인 전이면 �
   try { let p = (await PUSH.checkPermissions()).receive; if (p !== 'granted' && ask) p = (await PUSH.requestPermissions()).receive;
     pushOk = p === 'granted'; if (pushOk) await PUSH.register(); } catch { pushOk = false; }
   if (location.hash === '#me') render(); return pushOk; }
-// 알림을 눌렀을 때: 그 길 · 그날 화면으로. 전날 확인이면 '그대로 가요 / 일정 지우기'를 묻는다.
+// 알림을 눌렀을 때: 그 길 · 그날 화면으로. 전날 확인이면 '못 가요 / 그대로 가요'를 묻는다.
 async function pushOpen(d) { if (d?.kind === 'admin') { location.hash = 'me'; return load(); } if (!d?.r) return;
   const [m, ...ns] = d.r.split('/'), name = ns.join('/'), [y, mo, dd] = (d.d || '').split('-').map(Number), x = new Date(y, mo - 1, dd);
   if (x >= today0) goDate(x);
@@ -5367,7 +5386,8 @@ async function pushOpen(d) { if (d?.kind === 'admin') { location.hash = 'me'; re
   const r = routesOn(sel).find(v => v.m === m && v.name === name); if (!r) return;
   cur = r; if (location.hash === '#detail') render(); else location.hash = 'detail';
   const mine = d.kind === 'remind' && mineAll().find(v => v.date === d.d && v.m === m && v.route === name); if (!mine) return;
-  if (await ask(`${label(sel)} ${full(r)}, 그대로 가요?`, `못 가게 됐다면 일정을 지워 주세요. 그날 가는 팀 수가 맞게 보여요 · 지금 ${r.t}팀`, '닫기', '일정 지우기', 'yes') === true) delReg(mine.id);
+  if (isMem(mine) || mine.sure) return;
+  const a = await ask(`${label(sel)} ${full(r)}, 그대로 가세요?`, `누르면 다른 팀이 보는 팀 수가 더 정확해져요 · 지금 ${r.t}팀`, '못 가요', '그대로 가요'); if (a != null) a ? sureYes(mine.id) : sureNo(mine.id);
 }
 if (PUSH) {
   PUSH.addListener('registration', t => { pushTok = t.value; localStorage.setItem('pushTok', pushTok); pushSave(); });
