@@ -477,7 +477,7 @@ button.route:active,a.route:active{filter:brightness(.95)}
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5.5 11.5 12 5l6.5 6.5'/%3E%3C/svg%3E") center/contain no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5.5 11.5 12 5l6.5 6.5'/%3E%3C/svg%3E") center/contain no-repeat}
 #cForm button:active,.dmf button:active{transform:scale(.92)}
-:is(#cForm,.dmf):has(input:placeholder-shown) button,#cForm button:disabled{background:var(--hair);color:var(--ph)}
+:is(#cForm,.dmf):has(input:placeholder-shown) button,#cForm button:disabled{background:var(--fill);color:var(--ph)}   /* 17단계 나: 회색 칠은 card · bg · fill 세 단계, hair 는 선 · 눌림에만 */
 #cIn:disabled{opacity:.5}
 .tmore{display:block;width:100%;min-height:52px;margin-top:8px;border-radius:16px;background:var(--bg);font-weight:800;font-size:1rem;color:var(--ink);text-align:center}
 .tchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px;padding:2px 0 8px;position:sticky;top:0;background:var(--card);z-index:1}
@@ -839,7 +839,7 @@ html.dark .km>div:first-child>div:first-child>div:has(>img){filter:invert(1) hue
 .ntpill .ndot{margin:0;top:-.05em}
 .ntpill span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:700}
 .ntpill em{font-style:normal;font-weight:800;color:var(--c)}
-.ntpill .ntn{flex:none;padding:2px 5px;border-radius:999px;background:var(--hair);font-style:normal;font-size:.83rem;font-weight:800;color:var(--sub)}
+.ntpill .ntn{flex:none;padding:2px 5px;border-radius:999px;background:var(--fill);font-style:normal;font-size:.83rem;font-weight:800;color:var(--sub)}
 .hhead .logo{flex:none}
 .ntpill svg{flex:none;margin-left:-2px;color:var(--sub);transition:transform .2s}
 .ntpill[aria-expanded=true] svg{transform:rotate(180deg)}
@@ -1930,6 +1930,12 @@ html.nsm nav button{min-height:44px;font-size:0;gap:0;transition-duration:.175s}
 :is(#mapBtn,#_#_){transition:bottom .225s cubic-bezier(.2,.8,.2,1),opacity .2s}
 :is(html.nsm #mapBtn,#_#_){bottom:calc(82px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){nav button,:is(#mapBtn,#_#_){transition:none}}
+/* 17단계 가 · 누르는 칸 48 (WCAG 2.5.5 · HIG 44 · Material 48dp): 보이는 모양은 그대로, ::before 로 위아래만 넓힌다 (옆 칸과 겹치지 않게 가로는 그대로) */
+:is(.ntpill,.pts,.segc button,.mok,#_){position:relative}
+:is(.ntpill,.pts,.segc button,.mok,#_)::before{content:'';position:absolute;inset:-6px 0}
+:is(.pts,#_)::before{inset:-9px 0}
+:is(.segc button,#_)::before{inset:-3px 0}
+:is(.mok,#_)::before{inset:-2px 0}
 #regGo.off{background:var(--dim);box-shadow:none;color:var(--sub)}
 #regWhy{margin:0 0 8px;text-align:center}
 #vReg .rtbd{margin-top:16px}
