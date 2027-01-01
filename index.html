@@ -1836,6 +1836,15 @@ nav button[aria-current] svg{stroke-width:2.8}
 :is([data-d="1"],[data-cst$=":1"]){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M12 5v14'/%3E%3C/svg%3E");--icz:20px}
 :is(.back,#_){width:48px;padding:0}
 .favst svg{display:block;margin:auto}
+/* 칸 안 글이 칸 왼쪽 끝에 붙지 않게: 바탕 있는 빈 칸은 안쪽 여백 20 */
+:is(.routes .empty,#_){padding:20px}
+/* 길 요약: 가운데 벌려 놓지 않고 왼쪽 선(x=20)에 맞춘 표로 */
+:is(#vDetail #dInfo,#_){display:flex;gap:32px;text-align:left;justify-content:flex-start}
+:is(#vDetail #dInfo div,#_){align-items:flex-start;padding:0}
+:is(.pts,#_){grid-template-columns:repeat(var(--n,5),minmax(0,64px));justify-content:start;gap:0;margin-top:16px;padding-top:12px;border-top:1px solid var(--rule)}
+:is(.pt,.pt.top,#_){text-align:left;padding:4px 0}
+.pt small{font-weight:500}
+:is(.ptk,#_){margin-top:10px}
 #regGo.off{background:var(--dim);box-shadow:none;color:var(--sub)}
 #regWhy{margin:0 0 8px;text-align:center}
 #vReg .rtbd{margin-top:16px}
