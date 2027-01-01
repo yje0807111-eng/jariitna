@@ -1228,8 +1228,8 @@ html.demo #vFind .rhead{scroll-margin-top:112px}
 #cal .cald .we i{color:var(--full-ink)}
 #cal .cald em{font-style:normal;font-size:.83rem;font-weight:700;line-height:1.1;color:var(--sub);min-height:.7rem}
 #cal .cald .past{opacity:.4} #cal .cald .past i{opacity:1}
-#cal .cald .b-ok{background:var(--ok-bg)} #cal .cald .b-mid{background:var(--mid-bg)} #cal .cald .b-full{background:var(--full-bg)}
-#cal .cald .b-ok em{color:var(--ok)} #cal .cald .b-mid em{color:var(--mid)} #cal .cald .b-full em{color:var(--full-ink)}
+#cal .cald .b-lo{background:var(--well)} #cal .cald .b-mid{background:var(--mid-bg)} #cal .cald .b-full{background:var(--full-bg)}
+#cal .cald .b-mid em{color:var(--mid)} #cal .cald .b-full em{color:var(--full-ink)}
 #cal .cald .today i::after{content:"";position:absolute;left:50%;bottom:3px;width:14px;height:2.5px;margin-left:-7px;border-radius:2px;background:var(--brand)}
 #cal .cald .on{box-shadow:inset 0 0 0 2.5px var(--brand)}
 #cal .cald u{position:absolute;top:3px;right:3px;width:13px;height:13px;border-radius:50%;background:var(--brand)}   /* 칸 안쪽 모서리: 달력 판 바깥에서 잘리지 않게 */
@@ -1961,6 +1961,12 @@ html.nsm nav button{min-height:44px;font-size:0;gap:0;transition-duration:.175s}
 .crhead{margin-bottom:8px}   /* + 아래 줄 안쪽 8 = 16 */
 .origbtn{margin:4px 0 16px}
 .origbtn+.thead{margin-bottom:12px}
+/* 남의 일정 ⋯ 이 있는 목록: 내 팀 줄의 수도 같은 세로줄에 */
+.routes:has([data-trep]) .route:not(:has(.dots)) .cnt,#dTeams:has([data-trep]) .route:not(:has(.dots)) .cnt{margin-right:44px}
+.route .dots{margin-left:-10px}
+html.big :is(.routes,#dTeams):has([data-trep]) .route:not(:has(.dots)) .cnt{margin-right:40px}
+:is(#dTeams,#sheetList) .route .info small.tl{flex-wrap:wrap;white-space:normal;row-gap:4px}   /* ⋯ 만큼 좁아져서 긴 설명은 다음 줄로 */
+#dTeams .route .info small.tl>span{white-space:normal}
 #regGo.off{background:var(--dim);box-shadow:none;color:var(--sub)}
 #regWhy{margin:0 0 8px;text-align:center}
 #vReg .rtbd{margin-top:16px}
@@ -2803,7 +2809,7 @@ function hol(d) {
   holMemo.set(k, name); return name;
 }
 const teams = (m, i) => countOn('teams', i, m.id);
-const level = t => t >= 10 ? ['붐벼요','b-full'] : t >= 5 ? ['조금 붐벼요','b-mid'] : t ? ['한산해요','b-ok'] : ['','b-no'];   // 「여유」는 무엇이 여유인지 몰라서 문장으로   // 0팀은 '비었다'가 아니라 '모른다' → 속 빈 회색 점
+const level = t => t >= 10 ? ['붐벼요','b-full'] : t >= 5 ? ['조금 붐벼요','b-mid'] : t ? ['','b-lo'] : ['','b-no'];   // 1~4팀은 수만: 안 올린 팀이 더 있을 수 있어 「한산해요」라고 하지 않는다   // 0팀은 '비었다'가 아니라 '모른다' → 속 빈 회색 점
 // 가까운 날은 '오늘 · 내일 · 토요일', 일주일 넘게 떨어진 날은 '12월 19일'처럼 부른다.
 const label = i => { const d = dates[i], n = fromToday(d); return n === 0 ? '오늘' : n === 1 ? '내일' : n > 1 && n < 7 ? WD[d.getDay()] + '요일' : `${d.getMonth() + 1}월 ${d.getDate()}일`; };
 const MT = new Map(MOUNTAINS.map(m => [m.id, m])), byId = id => MT.get(id);
@@ -2884,10 +2890,20 @@ const sortName = k => SORTS[k][0].endsWith('순') ? SORTS[k][0] : SORTS[k][0] + 
 const hourCnt = () => { const c = {}; if (cur) for (const r of regs) if (r.date === dkey(sel) && r.m === cur.m && r.route === cur.name && r.start != null && r.id !== editing?.id) { const h = Math.min(17, Math.max(5, r.start)); c[h] = (c[h] || 0) + r.teams; } return c; };
 const hLv = n => !n ? '' : n < 2 ? 'b-ok' : n < 4 ? 'b-mid' : 'b-full';      // 길 하나의 한 시각: 1팀 여유 · 2~3팀 보통 · 4팀부터 붐빔
 // 길 정보의 가는 팀 한 줄 (목록 · 전체 보기 창에서 함께 쓴다)
+const blkd = x => !!x.uid && !!chatBlocks?.has(x.uid);   // 차단한 사람의 팀: 수는 그대로 세고 이름만 가린다
 const teamRow = x => `
-      <div class="route${x.confirmed === false ? '' : ' okrow'}" aria-label="${x.confirmed === false ? '아직 몰라요' : '가기로 했어요'}"><span class="info"><strong>${x.name ? esc(x.name) : '다른 팀'}${x.mine ? ' (우리)' : ''}</strong>
+      <div class="route${x.confirmed === false ? '' : ' okrow'}" aria-label="${x.confirmed === false ? '아직 몰라요' : '가기로 했어요'}"><span class="info"><strong>${blkd(x) ? '차단한 팀' : x.name ? esc(x.name) : '다른 팀'}${x.mine ? ' (우리)' : ''}</strong>
         <small class="tl"><span>${teamLine({...x, newbie: false, edu: false})}</span>${x.edu ? '<i class="nbi edu">교육 팀</i>' : ''}${x.newbie ? '<i class="nbi">처음 오는 사람</i>' : ''}</small></span>
-        <span class="cnt">${x.teams}팀<small>${x.people}명</small></span></div>`;
+        <span class="cnt">${x.teams}팀<small>${x.people}명</small></span>${x.mine ? '' : `<button class="dots" data-trep="${x.id}" aria-label="신고 · 차단"></button>`}</div>`;
+// 남의 일정 ⋯: 신고 까닭 고르기 · 차단. 「전체 보기」와 같은 아래 창을 쓴다
+const RRS = {noshow: '안 가는 일정 같아요', name: '팀 이름이 불편해요', privacy: '남의 정보가 들어 있어요'};
+function drawTrep(x) {
+  $('sheet').dataset.key = 'trep'; $('sheetDone').hidden = false; $('sheetDone').textContent = '닫기'; $('sheetList').className = '';
+  $('sheetTitle').innerHTML = `이 일정을 신고할까요?<small style="display:block;margin:4px 0 0">${blkd(x) || !x.name ? '다른 팀' : esc(x.name)} · ${esc(x.route)}</small>`;
+  $('sheetList').innerHTML = Object.entries(RRS).map(([k, t]) => `<button class="opt" data-trs="${x.id}/${k}"><span>${t}</span></button>`).join('')
+    + (x.uid && !blkd(x) ? `<button class="opt" data-cblk="${x.uid}"><span>이 팀 차단하기<small>팀 이름과 글, 쪽지가 안 보여요</small></span></button>` : '');
+  $('sheetList').scrollTop = 0;
+}
 // 가는 팀 전체 보기: 위에 시각 칩(누르면 그 시각만), 아래는 시각별로 묶은 목록
 function drawTeams(only) {
   const list = regs.filter(x => x.date === dkey(sel) && x.m === cur.m && x.route === cur.name).sort((a, b) => (a.start ?? 99) - (b.start ?? 99));
@@ -3040,12 +3056,7 @@ function render() {
   const tSum = tOn(sel).reduce((a, b) => a + b, 0);
   const dayLv = dates.map((_, i) => level(Math.max(0, ...tOn(i))));     // 날짜별 [낱말, 색 이름]
   const selInfo = `${d.getFullYear() === today0.getFullYear() ? '' : d.getFullYear() + '년 '}${d.getMonth() + 1}월 ${hol(d) || WD[d.getDay()] + '요일'}${fromToday(d) === 0 ? ' · 오늘' : ''}`;
-  // 날짜: 칩 줄 대신 한 칸. 가운데를 누르면 달력이 열리고, 양옆 ‹ › 는 하루씩 옮긴다.
-  const daysHtml = `<div class="dhero"><p class="dq">${artOn() ? '언제, 어느 암장 가세요?' : '언제, 어디로 가세요?'}</p><div class="dfield"><button class="dstep" data-dstep="-1" aria-label="전날">‹</button>
-    <button class="dmain" data-cal aria-label="${selInfo} ${d.getDate()}일, ${tSum ? tSum + '팀 예정' : noTeam()}. 누르면 달력이 열려요"><span><strong>${d.getMonth() + 1}월 ${d.getDate()}일 ${hol(d) || WD[d.getDay()] + '요일'}${fromToday(d) === 0 ? ' · 오늘' : ''}</strong>
-      <small><i class="bdot ${dayLv[sel][1]}"></i><span class="dnm">${(sc.rt && !byId(sc.m)?.art && sc.rt) || (sc.m ? byId(sc.m).name : sc.r || '전체')}</span><span class="dct">${tSum ? `${tSum}팀${sc.rt || sc.m ? ' · ' + dayLv[sel][0] : ''}` : sk(noTeam())}</span></small></span></button>
-    <button class="dstep" data-dstep="1" aria-label="다음 날">›</button></div><p class="dnote">${netNote()}</p></div>`;
-  // 홈 판만 따로: 주인공은 날짜가 아니라 「그날 거기 몇 팀?」의 답. 길 · 등록 화면은 위 daysHtml 그대로.
+  // 홈 판만 따로: 주인공은 날짜가 아니라 「그날 거기 몇 팀?」의 답. 길 · 등록 화면은 아래 detDay · regDay.
   const one = sc.m || sc.rt, art = artOn(), past = dkey(sel) < iso(today0), now = fromToday(d) === 0;
   const fresh = !mineAll().length && !seen.length;   // 처음 쓰는 사람: 범위 대신 질문
   const scopeTx = fresh ? (art ? '어느 암장 가세요?' : '어디로 가세요?') : sc.rt && !byId(sc.m)?.art ? `${byId(sc.m).name} · ${sc.rt}` : sc.m ? byId(sc.m).name : `${sc.r || (art ? '인공 암장' : '자연 암벽')} 전체`;
@@ -3056,7 +3067,7 @@ function render() {
     : netBad ? `${gotDay(dkey(sel)) ? `${got.at.getHours()}시 ${got.at.getMinutes()}분 기준 · ` : ''}<button class="retry" data-retry>다시 시도</button>`
     : '앱에 올린 팀만 세요';   // 숫자가 전부가 아니라는 말은 숨기지 않는다
   const ans = tSum && !past
-    ? `<b class="dnum">${tSum}<small>팀</small></b><span class="dlvs">${one ? `<em class="dlv ${lv[1]}">${lv[0]}</em>` : `<em class="dmany">${nOn === 1 ? `${mts[tOn(sel).findIndex(Boolean)]?.name || (art ? '암장 1곳' : '산 1곳')}에 가요` : `${art ? '암장' : '산'} ${nOn}곳에 나눠 가요`}</em>`}<span class="dbasis">${why}</span></span>`
+    ? `<b class="dnum">${tSum}<small>팀</small></b><span class="dlvs">${one ? lv[0] && `<em class="dlv ${lv[1]}">${lv[0]}</em>` : `<em class="dmany">${nOn === 1 ? `${mts[tOn(sel).findIndex(Boolean)]?.name || (art ? '암장 1곳' : '산 1곳')}에 가요` : `${art ? '암장' : '산'} ${nOn}곳에 나눠 가요`}</em>`}<span class="dbasis">${why}</span></span>`
     : `<b class="dnone">${past ? '지난 날이에요' : noTeam() === '아직 올린 팀이 없어요' ? '0팀' : sk(noTeam())}</b><span class="dbasis">${why}</span>`;
   // 단추는 적힌 일을 바로 한다: 길까지 골랐으면 등록, 산이면 그 산의 길 목록, 지역 · 전체면 산 목록
   const goTx = `${now ? '오늘' : '이날'} ${sc.rt ? '일정 올리기' : sc.m ? '갈 길 고르기' : '갈 곳 고르기'}`;
@@ -3072,7 +3083,7 @@ function render() {
   // 길 정보: 판 하나에 날짜 줄 + 큰 팀 수 + 「확정 N · 아직 모름 N」 (팀 수는 여기와 팀 줄 두 곳에만)
   const dTbd = view === 'detail' && cur ? regs.filter(x => x.date === dkey(sel) && x.m === cur.m && x.route === cur.name && x.confirmed === false).reduce((t, x) => t + x.teams, 0) : 0;
   const detDay = `<div class="dhero"><div class="dfield"><button class="dstep" data-dstep="-1" aria-label="전날">‹</button><button class="dmain" data-cal aria-label="${selInfo} ${d.getDate()}일. 누르면 달력이 열려요"><span><strong>${d.getMonth() + 1}월 ${d.getDate()}일 ${hol(d) || WD[d.getDay()] + '요일'}${fromToday(d) === 0 ? ' · 오늘' : ''}</strong></span></button><button class="dstep" data-dstep="1" aria-label="다음 날">›</button></div>`
-    + `<div class="dans">${tSum ? `<b class="dnum">${tSum}<small>팀</small></b><span class="dlvs"><em class="dlv ${dayLv[sel][1]}">${dayLv[sel][0]}</em><span class="dbasis">${!dTbd ? '앱에 올린 팀만 세요' : dTbd >= tSum ? '모두 아직 정하지 않았어요' : `확정 ${tSum - dTbd}팀 · 아직 모름 ${dTbd}팀`}</span></span>` : `<b class="dnone">${dkey(sel) < iso(today0) ? '지난 날이에요' : noTeam() === '아직 올린 팀이 없어요' ? '0팀' : sk(noTeam())}</b><span class="dbasis">앱에 올린 팀만 세요</span>`}</div></div>`;
+    + `<div class="dans">${tSum ? `<b class="dnum">${tSum}<small>팀</small></b><span class="dlvs">${dayLv[sel][0] && `<em class="dlv ${dayLv[sel][1]}">${dayLv[sel][0]}</em>`}<span class="dbasis">${!dTbd ? '앱에 올린 팀만 세요' : dTbd >= tSum ? '모두 아직 정하지 않았어요' : `확정 ${tSum - dTbd}팀 · 아직 모름 ${dTbd}팀`}</span></span>` : `<b class="dnone">${dkey(sel) < iso(today0) ? '지난 날이에요' : noTeam() === '아직 올린 팀이 없어요' ? '0팀' : sk(noTeam())}</b><span class="dbasis">앱에 올린 팀만 세요</span>`}</div></div>`;
   document.querySelectorAll('.days').forEach(el => { el.innerHTML = el.closest('#vHome') ? homeHtml : el.closest('#vReg') ? regDay : el.closest('#vFind') ? findDay : detDay; });
   const ms = MTS().map(m => ({...m, t: teams(m, sel), p: countOn('people', sel, m.id)}));
   const rs = routesOn(sel), rsM = rs.filter(inMode);   // rsM = 지금 고른 쪽(자연 · 인공)의 길만
@@ -3133,9 +3144,9 @@ function render() {
     { const b = user ? [...chatBlocks || []] : []; $('meBlk').hidden = !b.length; $('meBlkN').innerHTML = `${b.length}명<i class="go" aria-hidden="true"></i>`;
       $('meBlkL').innerHTML = b.map(u => `<div class="srow"><span>${esc(blkNick.get(u) || '이름 없는 팀')}</span><button class="chip" data-unblk="${u}">차단 풀기</button></div>`).join(''); }
     $('meFlag').hidden = !flags; $('meFlagN').textContent = flags?.length ? `${flags.length}건` : '';
-    if (flags) $('meFlagL').innerHTML = flags.map(x => `<div class="srow ntrow"><span><strong>${x.kind === 'dm' ? '쪽지' : '채팅'} · ${esc(x.nick || '회원')}</strong>
+    if (flags) $('meFlagL').innerHTML = flags.map(x => `<div class="srow ntrow"><span><strong>${{dm: '쪽지', reg: '일정'}[x.kind] || '채팅'} · ${esc(x.nick || '회원')}</strong>
       <small>${esc(x.body)}</small><small>${fullOf(x.mountain, x.route)} ${mmdd(x.climb_date)} · 신고 ${x.reports}명${x.hidden ? ' · 숨겨짐' : ''}</small></span>
-      <span style="display:flex;flex-direction:column;gap:4px"><button class="chip" data-flag="${x.kind}/${x.id}">그대로 두기</button><button class="del" data-flag="${x.kind}/${x.id}/del">글 지우기</button></span></div>`).join('') || '<p class="cap" style="padding:18px 0">확인할 신고가 없어요</p>';
+      <span style="display:flex;flex-direction:column;gap:4px"><button class="chip" data-flag="${x.kind}/${x.id}">그대로 두기</button><button class="del" data-flag="${x.kind}/${x.id}/del">${x.kind === 'reg' ? '일정' : '글'} 지우기</button></span></div>`).join('') || '<p class="cap" style="padding:18px 0">확인할 신고가 없어요</p>';
     $('pushBlk').hidden = !(PUSH && user);
     document.querySelectorAll('[data-push]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === '1') === !!(pushOk && pushPref[b.dataset.push])));
     // 위치 제보 확인 (관리자만). 지금 핀에서 얼마나 떨어졌는지 보고, 제보한 자리는 카카오맵에서 확인한다.
@@ -3513,10 +3524,10 @@ async function load() {
   await loadNotices();
   const rp = adm
     ? (await sb.from('spot_reports').select('id,key,lat,lng,created_at').eq('approved', false).order('created_at')).data || [] : null;
-  const fl = adm ? (await sb.rpc('admin_reports')).data : null;   // 신고된 글 (관리자만). 서버에 기능이 아직 없으면 null 이라 칸을 숨긴다
+  const fl = adm ? (await sb.rpc('admin_reports')).data : null, rl = adm ? (await sb.rpc('admin_reg_reports')).data : null;   // 신고된 글 (관리자만). 서버에 기능이 아직 없으면 null 이라 칸을 숨긴다
   if (user && rulesFor !== user.id) { const {data} = await sb.from('agreements').select('version').eq('version', RULES).maybeSingle(); if (data) rulesFor = user.id; }
   if (old()) return;
-  isAdmin = adm; reps = rp; flags = fl;
+  isAdmin = adm; reps = rp; flags = fl || rl ? [...(rl || []).map(x => ({...x, kind: 'reg', body: x.reasons.map(r => RRS[r]).join(' · ')})), ...fl || []] : null;
   render();
 }
 // ── 친구 ── 내 초대 링크(?f=코드)를 받은 사람이 「친구 되기」를 누르면 서로 친구 (supabase/migrate-friends.sql).
@@ -3554,11 +3565,16 @@ async function frResume() { const c = localStorage.getItem('frWant'); if (!c || 
   if (!p) return toast('바뀌었거나 없는 초대 링크예요. 새 링크를 받아 주세요');
   if (p.id === user.id) return toast('내 초대 링크예요. 친구에게 보내 주세요');
   if (p.already && !sl) return toast(`이미 ${p.nick}님과 친구예요`);
+  const slot = async () => (await sb.rpc('slot_state', {s: sl})).data;   // open 빈 자리 · mine 내가 들어간 자리 · taken 남이 쓴 링크 · gone 없어진 링크 · null 서버에 아직 없음
+  const s0 = sl && await slot();
+  if (s0 === 'mine') return toast('이미 들어간 팀이에요. 같이 가는 일정은 내 일정에 있어요');
+  if (['taken', 'gone'].includes(s0)) return toast(`이미 쓴 초대 링크예요. ${p.nick}님에게 새 링크를 받아 주세요`);
   if (!p.already && !await ask(sl ? `${p.nick}님 팀에 들어갈까요?` : `${p.nick}님과 친구가 될까요?`, sl ? '친구가 되고, 같이 가기로 한 일정이 내 일정에 들어와요' : '친구끼리는 앞으로 가는 날과 곳이 서로 보여요', '닫기', sl ? '들어가기' : '친구 되기')) return;
   let r = sl ? await sb.rpc('friend_add_slot', {c, s: sl}) : await sb.rpc('friend_add', {c});
   if (sl && ['PGRST202', '42883'].includes(r.error?.code)) r = await sb.rpc('friend_add', {c});   // 서버에 자리 함수가 아직 없으면 친구만
   if (r.error) return toast({blocked: '이 사람과는 친구가 될 수 없어요', full: '친구는 300명까지예요', nocode: '바뀌었거나 없는 초대 링크예요'}[r.error.message] || '친구가 되지 못했어요. 잠시 뒤 다시 해 주세요');
-  toast(sl ? `${p.nick}님 팀에 들어갔어요. 같이 가는 일정은 내 일정에 있어요` : `${p.nick}님과 친구가 됐어요`); load(); }
+  const s1 = sl && await slot();   // 묻는 사이에 남이 먼저 들어갔을 수 있어 한 번 더 본다
+  toast(s1 === 'mine' ? `${p.nick}님 팀에 들어갔어요. 같이 가는 일정은 내 일정에 있어요` : s1 === 'taken' ? `${p.nick}님과 친구가 됐어요. 팀 자리는 다른 사람이 먼저 들어갔어요` : sl ? `${p.nick}님과 친구가 됐어요. 팀에 들어갔는지는 내 일정에서 확인해 주세요` : `${p.nick}님과 친구가 됐어요`); load(); }
 // ── 팀에게 쪽지 ── 같은 날 같은 길에 둘 다 등록한 사람끼리만 (supabase/migrate-dm.sql). 내 일정 카드 아래에 펼친다.
 let dms = [], dmOpen = new Set(), dmSub = null, dmOff = false;   // 1:1 대화는 친구 탭의 방(room)에서 연다
 const hm = s => { const d = new Date(s); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
@@ -3872,7 +3888,7 @@ function openCal() { $('calOk').textContent = location.hash === '#reg' ? '이 �
 // 달력 아래 요약: 고른 날 · 그날 팀 수 · 이 날 보기
 function drawCalSum() {
   const [y, mo, d] = calPick.split('-').map(Number), x = new Date(y, mo - 1, d), c = calDay(calPick);
-  const sub = calPick < iso(today0) ? '지난 날' : c.t ? `${calMtName()} ${c.t}팀 예정 · ${level(c.top)[0]}` : `${calMtName()} · ${calNo()}`;
+  const sub = calPick < iso(today0) ? '지난 날' : c.t ? `${calMtName()} ${c.t}팀 예정${level(c.top)[0] && ' · ' + level(c.top)[0]}` : `${calMtName()} · ${calNo()}`;
   $('calSum').innerHTML = `<span><strong>${mo}월 ${d}일 ${hol(x) || WD[x.getDay()] + '요일'}</strong><small>${sub}</small></span>`;
 }
 // dir: 달을 넘길 때 판이 들어오는 방향(-1 왼쪽에서, 1 오른쪽에서, 0 그냥)
@@ -3892,7 +3908,7 @@ function drawCal(dir, quiet) {
       if (h && x.getMonth() === calM) hols.push(`${x.getDate()}일 ${h}`);
       const c = x.getMonth() === calM && k >= todayKey ? calDay(k) : {t: 0};
       const cls = [x.getMonth() !== calM && 'out', (isWe(x) || h) && 'we', k < todayKey && 'past', k === todayKey && 'today', k === calPick && 'on', c.t && level(c.top)[1]].filter(Boolean).join(' ');
-      return `<button data-cd="${k}" class="${cls}" aria-label="${x.getDate()}일${h ? ', ' + h : ''}${c.t ? `, ${c.t}팀 예정 ${level(c.top)[0]}` : mon && x.getMonth() === calM && k >= todayKey ? ', 아직 등록 없음' : ''}${mine.has(k) ? ', 내 일정 있음' : ''}"><i>${x.getDate()}</i><em>${c.t ? c.t + '팀' : ''}</em>${mine.has(k) ? '<u></u>' : ''}</button>`; }).join('')}</div><p class="calhol">${hols.join(' · ')}</p></div>`;
+      return `<button data-cd="${k}" class="${cls}" aria-label="${x.getDate()}일${h ? ', ' + h : ''}${c.t ? `, ${c.t}팀 예정${level(c.top)[0] && " " + level(c.top)[0]}` : mon && x.getMonth() === calM && k >= todayKey ? ', 아직 등록 없음' : ''}${mine.has(k) ? ', 내 일정 있음' : ''}"><i>${x.getDate()}</i><em>${c.t ? c.t + '팀' : ''}</em>${mine.has(k) ? '<u></u>' : ''}</button>`; }).join('')}</div><p class="calhol">${hols.join(' · ')}</p></div>`;
   }
   if (calMode === 'd') drawCalSum();
   if (!old) return;
@@ -4178,18 +4194,18 @@ document.addEventListener('click', async e => {
   if (el = hit('[data-crep]')) { if (!confirm('이 글을 신고할까요?\n운영자가 확인하고, 5명이 신고하면 바로 안 보이게 돼요')) return;
     const {error} = await sb.from('chat_reports').insert({message_id: +el.dataset.crep});
     return toast(error ? (error.code === '23505' ? '이미 신고한 글이에요' : '신고하지 못했어요') : '신고했어요'); }
-  if (el = hit('[data-cblk]')) { if (!confirm('이 사람을 차단할까요?\n이 사람의 글과 쪽지가 안 보이고, 이 사람은 나에게 쪽지를 보낼 수 없어요')) return;
+  if (el = hit('[data-cblk]')) { if (!confirm('이 사람을 차단할까요?\n이 사람의 팀 이름과 글, 쪽지가 안 보이고, 이 사람은 나에게 쪽지를 보낼 수 없어요')) return;
     const {error} = await sb.from('chat_blocks').insert({blocked: el.dataset.cblk});
     if (error && error.code !== '23505') return toast('차단하지 못했어요');
-    { const u = el.dataset.cblk; blkNick.set(u, dms.findLast(x => x.sender === u)?.sender_nick || chatMsgs.findLast(x => x.user_id === u)?.nick || dayRegs.find(x => x.uid === u)?.name); }
-    (chatBlocks ||= new Set()).add(el.dataset.cblk); friends = friends.filter(f => f.id !== el.dataset.cblk); toast('차단했어요. 내 정보에서 풀 수 있어요'); if (chatKey) chatDraw();
+    { const u = el.dataset.cblk; blkNick.set(u, dms.findLast(x => x.sender === u)?.sender_nick || chatMsgs.findLast(x => x.user_id === u)?.nick || [...dayRegs, ...regs].find(x => x.uid === u)?.name); }
+    (chatBlocks ||= new Set()).add(el.dataset.cblk); friends = friends.filter(f => f.id !== el.dataset.cblk); toast('차단했어요. 내 정보에서 풀 수 있어요'); if ($('sheet').dataset.key === 'trep' && $('sheet').open) { $('sheet').close(); render(); } if (chatKey) chatDraw();
     if (location.hash === '#room' && room?.u === el.dataset.cblk) return location.replace('#talk'); return dmRedraw(); }
   if (hit('#rulesOpen')) return rulesShow(false);
   if (el = hit('[data-unblk]')) { const u = el.dataset.unblk; if ((await sb.from('chat_blocks').delete().eq('blocked', u)).error) return toast('풀지 못했어요. 잠시 뒤 다시 눌러 주세요');
     chatBlocks.delete(u); toast('차단을 풀었어요'); return render(); }
-  if (el = hit('[data-flag]')) { const [k, id, del] = el.dataset.flag.split('/'); if (del && !confirm('이 글을 지울까요?\n지운 글은 되살릴 수 없어요')) return;
-    if ((await sb.rpc('admin_report_done', {k, i: +id, del: !!del})).error) return toast('처리하지 못했어요. 잠시 뒤 다시 눌러 주세요');
-    flags = flags.filter(x => !(x.kind === k && x.id === +id)); toast(del ? '글을 지웠어요' : '신고를 지우고 글은 두었어요'); return render(); }
+  if (el = hit('[data-flag]')) { const [k, id, del] = el.dataset.flag.split('/'); const rg = k === 'reg'; if (del && !confirm(rg ? '이 일정을 지울까요?\n지운 일정은 되살릴 수 없어요' : '이 글을 지울까요?\n지운 글은 되살릴 수 없어요')) return;
+    if ((await (rg ? sb.rpc('admin_reg_report_done', {reg: id, del: !!del}) : sb.rpc('admin_report_done', {k, i: +id, del: !!del}))).error) return toast('처리하지 못했어요. 잠시 뒤 다시 눌러 주세요');
+    flags = flags.filter(x => !(x.kind === k && String(x.id) === id)); toast(rg ? del ? '일정을 지웠어요' : '신고를 지우고 일정은 두었어요' : del ? '글을 지웠어요' : '신고를 지우고 글은 두었어요'); return rg && del ? load() : render(); }
   if (hit('[data-retry]')) { if (!sb) return location.reload(); netBad = false; render(); return load(); }
   if (hit('[data-why]')) return toast('앱에 올린 팀만 세요. 실제로는 더 있을 수 있어요');
   if (hit('[data-cal]')) return openCal();
@@ -4243,6 +4259,11 @@ document.addEventListener('click', async e => {
     $('sheet').close(); return render(); }
   if (hit('#sheetDone')) return $('sheet').close();
   if (hit('#dPitch')) { const d = document.querySelector('#dMore details'); if (d) { d.open = true; d.scrollIntoView({behavior: still ? 'auto' : 'smooth', block: 'start'}); } return; }
+  if (el = hit('[data-trep]')) { const x = regs.find(r => String(r.id) === el.dataset.trep); if (!x || needLogin()) return;
+    drawTrep(x); if (!$('sheet').open) $('sheet').showModal(); return $('sheet').focus(); }
+  if (el = hit('[data-trs]')) { const [id, reason] = el.dataset.trs.split('/'), {error} = await sb.from('reg_reports').insert({reg_id: id, reason});
+    if (error && !['23505', 'JR429'].includes(error.code)) return toast('신고하지 못했어요. 잠시 뒤 다시 눌러 주세요');
+    $('sheet').close(); return toast(!error ? '신고했어요. 운영자가 확인할게요' : error.code === '23505' ? '이미 신고한 일정이에요' : '오늘은 더 신고할 수 없어요. 내일 다시 해 주세요'); }
   if (hit('#teamsAll')) { drawTeams(); $('sheet').showModal(); return $('sheet').focus(); }
   if (el = hit('[data-th]')) { const v = el.dataset.th; drawTeams(v === '' ? undefined : v === 'x' ? null : +v); $('sheetList').scrollTop = 0;
     if (!still) { $('sheetList').querySelector('.tchips [aria-pressed=true]')?.animate([{transform: 'scale(.9)'}, {transform: 'scale(1.05)'}, {transform: 'none'}], {duration: 240, easing: 'ease-out'});
@@ -4835,16 +4856,17 @@ const ntcShow = (el, open) => { ntcOpen[el.id] = open; el.hidden = !open; $(el.d
 for (const id of ['ntPill', 'dPill', 'rPill']) $(id).addEventListener('click', e => { const el = $(e.currentTarget.getAttribute('aria-controls')); ntcShow(el, el.hidden && !!el.innerHTML); });
 // 펼친 공지 칸 바깥을 누르면 닫는다
 document.addEventListener('click', e => { for (const id of ['ntc', 'dNtc', 'rNtc']) { const el = $(id); if (!el.hidden && !e.target.closest(`#${id},#${el.dataset.pill}`)) ntcShow(el, false); } }, true);
-// 산불조심기간: 산림청이 해마다 같은 날로 정한다(봄 2/1~5/15, 가을 11/1~12/15). 고른 날이 그 안이면 알린다.
-// ponytail: 날짜를 손으로 적었다. 산림청이 기간을 늘리거나 바꾸면 여기만 고친다.
-const FIRE = [['봄', 2, 1, 5, 15], ['가을', 11, 1, 12, 15]];
+// 산불조심기간: 정해진 날은 봄 2/1~5/15 · 가을 11/1~12/15 지만 산림청이 앞당기곤 한다(봄 2025년 1/24, 2026년 1/20 · 가을 2025년 10/20 시작).
+// 그래서 가장 일렀던 날부터 알리고, 정해진 날(마지막 숫자 · 월일) 전에는 시작일이 바뀔 수 있다고 함께 적는다.
+// ponytail: 날짜를 손으로 적었다. 더 앞당기거나 늘리면 여기만 고친다.
+const FIRE = [['봄', 1, 20, 5, 15, 201], ['가을', 10, 20, 12, 15, 1101]];
 function fireNotes(r) {
   if (sel == null || !dates[sel]) return [];
   const d = dates[sel], md = (d.getMonth() + 1) * 100 + d.getDate();
   const f = FIRE.find(([, m1, d1, m2, d2]) => md >= m1 * 100 + d1 && md <= m2 * 100 + d2); if (!f) return [];
   const park = r ? KNPS[r.m] : '';
   return [{level: 'fire', id: `fire-${d.getFullYear()}-${f[0]}`, updated_at: '', title: `${f[3]}/${f[4]}까지`,
-    body: '불씨 · 버너 · 흡연 금지' + (!r || park ? '\n국립공원 탐방로 일부 통제' : ''), short: `~${f[3]}/${f[4]}`}];
+    body: '불씨 · 버너 · 흡연 금지' + (!r || park ? '\n국립공원 탐방로 일부 통제' : '') + (md < f[5] ? '\n시작일은 해마다 달라요. 가기 전에 산림청 공고를 확인해 주세요' : ''), short: `~${f[3]}/${f[4]}`}];
 }
 function kmaGroup(l) {
   const g = new Map();
