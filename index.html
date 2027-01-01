@@ -1982,6 +1982,10 @@ html.big :is(.routes,#dTeams):has([data-trep]) .route:not(:has(.dots)) .cnt{marg
 .dnews b{flex:1;min-width:0;font-weight:700} .dnews i{display:block;font-style:normal;line-height:1.5}
 .dnews small{flex:none;color:var(--sub);font-size:.83rem}
 #dNews .note{margin-top:0}
+/* 일정 초대에 답하기 */
+.ivl{margin:16px 0 0} .ivl:empty,.ivl[hidden]{display:none} .ivl div{display:flex;gap:16px;padding:12px 0;box-shadow:inset 0 -1px 0 var(--rule)} .ivl dt{flex:none;min-width:4.6em;white-space:nowrap;color:var(--sub)} .ivl dd{margin:0;flex:1;min-width:0;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+#ivDlg .askb button{min-height:56px} .askb button:disabled{color:var(--ph)}
+.mrp{display:block;line-height:1.5} .mrp b{color:var(--ink);font-weight:700}
 /* 지난 등반 적기 */
 .paq{margin-top:24px;font-size:1rem;font-weight:800} .paq small{margin-left:8px;font-size:.83rem;font-weight:500;color:var(--sub)}
 #pastDlg .field{margin-top:8px} #pastDlg .field[hidden]{display:none} #pastDlg textarea.field{height:auto;padding:14px 16px;resize:none;line-height:1.5}
@@ -2005,7 +2009,7 @@ html.big :is(.routes,#dTeams):has([data-trep]) .route:not(:has(.dots)) .cnt{marg
 </div>
 <script>
 (() => { const el = document.getElementById('intro');
-  if (/[?&]r=/.test(location.search)) sessionStorage.setItem('intro', 1);   // 공유 링크로 온 사람에게는 로고 화면 없이 바로 보여 준다
+  if (/[?&][rg]=/.test(location.search)) sessionStorage.setItem('intro', 1);   // 공유 링크로 온 사람에게는 로고 화면 없이 바로 보여 준다
   if (sessionStorage.getItem('intro') || matchMedia('(prefers-reduced-motion: reduce)').matches) return el.remove();   // 한 번 켤 때 한 번만. 플레이 스토어 앱에서도 보인다: 앱의 시스템 시작 화면은 로고 없는 같은 색 바탕(#070A09)이라 이어진다
   sessionStorage.setItem('intro', 1);
   el.addEventListener('animationend', e => { if (e.animationName === 'introOut' || e.animationName === 'introSkip') el.remove(); });
@@ -2313,7 +2317,8 @@ html.big :is(.routes,#dTeams):has([data-trep]) .route:not(:has(.dots)) .cnt{marg
   <span class="grab"></span>
   <h2 id="moreH"></h2>
   <p id="moreSub"></p>
-  <div id="moreA" class="mrow"><button class="srow" id="moreEdit"><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></i>일정 고치기</button><button class="srow red" id="moreDel"><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></i>일정 지우기</button>
+  <dl class="ivl" id="moreP"></dl>
+  <div id="moreA" class="mrow"><button class="srow" id="moreInv"><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M18 8v6M15 11h6"/></svg></i>같이 갈 사람 부르기</button><button class="srow" id="moreOff"><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7L12 7M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7L12 17M3 3l18 18"/></svg></i>보낸 링크 멈추기</button><button class="srow" id="moreEdit"><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></i>일정 고치기</button><button class="srow red" id="moreDel"><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></i>일정 지우기</button>
     <button class="close" onclick="this.closest('dialog').close()">닫기</button></div>
   <div id="moreB" class="two" hidden><button id="moreNo">닫기</button><button class="red" id="moreYes">지우기</button></div>
 </dialog>
@@ -2385,6 +2390,14 @@ html.big :is(.routes,#dTeams):has([data-trep]) .route:not(:has(.dots)) .cnt{marg
   <label class="check" id="rulesOkBox"><input type="checkbox" id="rulesAge"><span>만 14세 이상이고, 약속을 지킬게요</span></label>
   <button class="close ntsave" id="rulesYes" disabled>동의하고 계속하기</button>
   <button class="close" onclick="this.closest('dialog').close()">닫기</button>
+</dialog>
+<dialog id="ivDlg" aria-labelledby="ivH" tabindex="-1">
+  <span class="grab"></span>
+  <h2 id="ivH"></h2>
+  <p class="asks" id="ivSub"></p>
+  <dl class="ivl" id="ivL"></dl>
+  <div class="askb"><button data-iv="no">이번엔 못 가요</button><button data-iv="yes">같이 가요</button></div>
+  <button class="askno" data-iv="later">나중에 답할게요</button>
 </dialog>
 <dialog id="askDlg" aria-labelledby="askH" tabindex="-1">
   <span class="grab"></span>
@@ -3109,6 +3122,7 @@ const mineRows = (max = Infinity, dm = false) => (lastMo = 0, [...mineAll()]).so
         <span class="cnt${all >= 10 ? ' hf' : all >= 5 ? ' hm' : ''}">${all}팀<small>그날 전체</small></span>
       </button><button class="dots" data-more="${r.id}" aria-label="고치기 · 지우기"></button></div>
       ${tags.length ? `<div class="mtags">${dotRow(tags)}</div>` : ''}
+      ${(x => x && (x.going.length || x.declined.length) ? `<p class="mwx mrp">${[x.going.length && `<b>${esc(hname(x.going.slice(0, 2)))}${x.going.length > 2 ? ` 외 ${x.going.length - 2}명` : ''}이 같이 가요</b>`, x.declined.length && `못 가요 ${x.declined.length}명`].filter(Boolean).join(' · ')}</p>` : '')(!isMem(r) && replies.get(String(r.id)))}
       ${w?.bad ? `<p class="mwx">${w.ic}${w.txt}</p>` : ''}
       ${tbd && !isMem(r) ? `<button class="mok" data-confirm="${r.id}">가기로 했어요</button>` : ''}
       ${tbd ? ''
@@ -3651,6 +3665,7 @@ async function load() {
   if (user) { const {data, error} = await sb.rpc('my_friends'); if (old()) return;   // 서버에 친구 기능이 아직 없으면(PGRST202) 칸을 숨긴다
     frOff = ['PGRST202', '42883'].includes(error?.code); if (!error) friends = data || []; } else friends = [];
   if (DEMO) friends = [...friends, ...DEMOFR];
+  await repLoad(); if (old()) return;
   { const to = iso(new Date(today0.getFullYear(), today0.getMonth() + 1, today0.getDate())), ids = friends.map(f => f.id).filter(id => !String(id).startsWith('demo-'));
     const {data} = user && ids.length ? await sb.from('registrations').select(cols).in('user_id', ids).gte('climb_date', iso(today0)).lte('climb_date', to) : {}; if (old()) return;
     frWin = (data || []).map(row); if (DEMO) frWin.push(...demoFr()); }
@@ -3717,6 +3732,54 @@ async function frResume() { const c = localStorage.getItem('frWant'); if (!c || 
   if (r.error) return toast({blocked: '이 사람과는 친구가 될 수 없어요', full: '친구는 300명까지예요', nocode: '바뀌었거나 없는 초대 링크예요'}[r.error.message] || '친구가 되지 못했어요. 잠시 뒤 다시 해 주세요');
   const s1 = sl && await slot();   // 묻는 사이에 남이 먼저 들어갔을 수 있어 한 번 더 본다
   toast(s1 === 'mine' ? `${p.nick}님 팀에 들어갔어요. 같이 가는 일정은 내 일정에 있어요` : s1 === 'taken' ? `${p.nick}님과 친구가 됐어요. 팀 자리는 다른 사람이 먼저 들어갔어요` : sl ? `${p.nick}님과 친구가 됐어요. 팀에 들어갔는지는 내 일정에서 확인해 주세요` : `${p.nick}님과 친구가 됐어요`); load(); }
+// ── 일정 하나에 링크 하나 ── ?g=표시 를 연 여러 명이 「같이 가요 · 이번엔 못 가요」로 답한다 (supabase/migrate-reg-links.sql). 같이 가요 = 그 일정의 팀원이라 팀 수는 그대로다.
+let replies = new Map(), lnkOff = false, ivTok = '', ivCur = null;   // replies: 내 일정 id → {linked, going, declined}
+const hname = l => l.map(n => n + '님').join(', '), dayKo = ds => { const d = new Date(ds + 'T00:00'); return `${d.getMonth() + 1}월 ${d.getDate()}일(${WD[d.getDay()]})`; };
+async function repLoad() {
+  if (DEMO) { const r = myRegs.find(x => x.people > 3 && !isMem(x)); replies = new Map(r ? [[String(r.id), {linked: true, going: ['민지', '준호'], declined: ['서연']}]] : []); return; }
+  if (!user) { replies = new Map(); return; }
+  const {data, error} = await sb.rpc('reg_replies'); lnkOff = !!error; if (error) return;   // 서버에 아직 없으면 부르기를 숨긴다
+  replies = new Map(data.map(x => [String(x.reg), x]));
+  const seen = JSON.parse(localStorage.getItem('repSeen') || '{}'), now = {}; let msg = '';   // 지난번 본 뒤에 온 답을 한 번 알린다
+  for (const [id, x] of replies) { const s = seen[id] || [[], []], r = myRegs.find(y => String(y.id) === id); now[id] = [x.going, x.declined]; if (!x.linked || !r) continue;
+    const g = x.going.filter(n => !s[0].includes(n)), d = x.declined.filter(n => !s[1].includes(n));
+    if (g.length) msg = `${dayKo(r.date)} ${fullOf(r.m, r.route)}에 ${hname(g)}이 같이 가요`; else if (d.length) msg ||= `${dayKo(r.date)} ${fullOf(r.m, r.route)}에 ${hname(d)}은 못 간대요`; }
+  localStorage.setItem('repSeen', JSON.stringify(now)); if (msg) toast(msg); }
+async function regCall(id) { const r = mineAll().find(x => String(x.id) === String(id)); if (!r) return;
+  if (DEMO) return toast('예시라 링크는 만들지 않아요');
+  if (needLogin()) return; const n = 1 + (replies.get(String(r.id))?.going.length || 0);
+  if (n >= r.people) return await ask(r.people > 1 ? `${r.people}명이 다 찼어요` : '혼자 가는 일정이에요', '인원을 늘리면 그만큼 더 부를 수 있어요', '닫기', '인원 고치기') && editOpen(r.id);
+  const {data, error} = await sb.rpc('reg_link', {reg: r.id}); if (error || !data) return toast('링크를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요');
+  const x = replies.get(String(r.id)); x ? x.linked = true : replies.set(String(r.id), {linked: true, going: [], declined: []});
+  return shareOut(`${dayKo(r.date)} ${fullOf(r.m, r.route)}\n${r.start != null ? clock(r.start) + ' 시작 · ' : ''}지금 ${n}명 가요 (${r.people}명까지)\n같이 갈 수 있는지 눌러 주세요`, `${location.origin}${location.pathname}?g=${data}`, '같이 갈 사람 부르기'); }
+async function ivOpen(t, want) {
+  const {data, error} = await sb.rpc('reg_invite', {t}), x = data?.[0];
+  if (error) return toast('초대를 열지 못했어요. 잠시 뒤 링크를 다시 눌러 주세요');
+  if (!x) return toast('지났거나 멈춘 초대 링크예요. 보낸 사람에게 물어봐 주세요');
+  ivCur = {...x, t}; const [y, mo, d] = x.climb_date.split('-').map(Number), name = RENAMED[x.mountain + '/' + x.route] || x.route, left = x.people - x.going;
+  goDate(new Date(y, mo - 1, d)); cur = routesOn(sel).find(r => r.m === x.mountain && r.name === name) || null; if (cur) location.hash = 'detail';   // 창 뒤에는 그날 그 길 화면
+  if (x.mine === 'own') return toast('내가 올린 일정의 링크예요. 같이 갈 사람에게 보내 주세요');
+  if (user && want != null) return ivSend(want);
+  $('ivH').textContent = `${x.nick}님이 불렀어요`;
+  $('ivSub').textContent = {in: '같이 가기로 한 일정이에요. 답을 바꿀 수도 있어요', no: '못 간다고 답한 일정이에요. 답을 바꿀 수도 있어요'}[x.mine] || '누르면 바로 알려 줘요. 이유는 묻지 않아요';
+  $('ivL').innerHTML = [['언제', dayKo(x.climb_date) + (x.start_hour != null ? ' ' + clock(x.start_hour) : '') + (x.confirmed ? '' : ' · 아직 미정')], ['어디', fullOf(x.mountain, name)], ['인원', `${x.going}명 가요 · ${left > 0 ? left + '자리 남았어요' : '다 찼어요'}`]].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  $('ivDlg').querySelector('[data-iv=yes]').disabled = left < 1 || x.mine === 'in'; $('ivDlg').querySelector('[data-iv=no]').disabled = x.mine === 'no';
+  $('ivDlg').showModal(); $('ivDlg').focus(); }
+async function ivSend(yes) { if (busy) return; const x = ivCur; busy = true; const {data, error} = await sb.rpc('reg_answer', {t: x.t, yes}); busy = false;
+  if (error) return toast('답을 보내지 못했어요. 잠시 뒤 다시 눌러 주세요');
+  $('ivDlg').close();
+  if (data === 'gone') return toast('지났거나 멈춘 초대 링크예요. 보낸 사람에게 물어봐 주세요');
+  if (data === 'full') return toast(`${x.people}명이 다 찼어요. ${x.nick}님에게 자리가 있는지 물어봐 주세요`);
+  await load(); if (data !== 'in') return toast(`${x.nick}님에게 알렸어요`);
+  toast('내 일정에 넣었어요', ['내 일정 보기', () => { location.hash = 'go'; }]);
+  const o = myRegs.find(r => !isMem(r) && r.date === x.climb_date && r.m === x.mountain && r.route === (RENAMED[x.mountain + '/' + x.route] || x.route));   // 같은 팀이 두 번 세어지지 않게
+  if (o && !replies.get(String(o.id))?.going.length && await ask('따로 올린 내 일정은 지울까요?', '같은 날 같은 길에 둘 다 있으면 그날 팀 수가 하나 더 많게 보여요', '그대로 두기', '지우기', 'yes')) await delReg(o.id); }
+$('ivDlg').addEventListener('click', e => { const k = e.target.closest('[data-iv]')?.dataset.iv; if (!k) return; if (k === 'later') return $('ivDlg').close();
+  if (!user) { localStorage.setItem('ivWant', JSON.stringify({t: ivCur.t, yes: k === 'yes', at: Date.now()})); $('ivDlg').close(); if (needLogin()) $('loginSub').textContent = '로그인하면 누른 답을 바로 보낼게요'; return; }
+  ivSend(k === 'yes'); });
+// 링크로 들어왔거나, 답을 누르고 로그인하고 돌아왔을 때
+async function ivResume() { const w = user && JSON.parse(localStorage.getItem('ivWant') || 'null'); if (w) localStorage.removeItem('ivWant');
+  const t = ivTok; ivTok = ''; if (t) return ivOpen(t); if (w && Date.now() - w.at < 6e5) return ivOpen(w.t, w.yes); }
 // ── 팀에게 쪽지 ── 같은 날 같은 길에 둘 다 등록한 사람끼리만 (supabase/migrate-dm.sql). 내 일정 카드 아래에 펼친다.
 let dms = [], dmOpen = new Set(), dmSub = null, dmOff = false;   // 1:1 대화는 친구 탭의 방(room)에서 연다
 const hm = s => { const d = new Date(s); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
@@ -4155,13 +4218,21 @@ async function rulesOk() {
   if (error && !['23505', 'PGRST205', '42P01'].includes(error.code)) return toast('저장하지 못했어요. 잠시 뒤 다시 눌러 주세요'), false;   // 23505 = 이미 동의함, 나머지 둘 = 서버에 표가 아직 없음
   rulesFor = user.id; return true; }
 let moreId = null;
-const moreStep = ask => { const mem = isMem(mineAll().find(x => x.id === moreId) || {}); $('moreA').hidden = ask; $('moreB').hidden = !ask; $('moreEdit').hidden = mem;
+const moreStep = ask => { const mem = isMem(mineAll().find(x => x.id === moreId) || {}); $('moreA').hidden = ask; $('moreB').hidden = !ask; $('moreEdit').hidden = mem; $('moreP').hidden = ask; const rp = replies.get(String(moreId)); $('moreInv').hidden = mem || lnkOff; $('moreOff').hidden = mem || lnkOff || !rp?.linked;
   $('moreDel').lastChild.textContent = mem ? '이 일정에서 빠지기' : '일정 지우기'; $('moreYes').textContent = mem ? '빠지기' : '지우기';
   if (ask) { $('moreH').textContent = mem ? '이 일정에서 빠질까요?' : '이 일정을 지울까요?'; $('moreSub').textContent = mem ? '같이 가는 다른 사람의 일정은 그대로예요' : '지우면 다른 팀에게도 더는 보이지 않아요'; } };
 $('moreDel').addEventListener('click', () => moreStep(true));
 $('moreNo').addEventListener('click', () => $('moreDlg').close());
 $('moreYes').addEventListener('click', () => { $('moreDlg').close(); delReg(moreId); });
-$('moreEdit').addEventListener('click', () => { $('moreDlg').close(); const b = document.createElement('button'); b.dataset.edit = moreId; b.hidden = true; document.body.append(b); b.click(); b.remove(); });
+const editOpen = id => { const b = document.createElement('button'); b.dataset.edit = id; b.hidden = true; document.body.append(b); b.click(); b.remove(); };
+$('moreEdit').addEventListener('click', () => { $('moreDlg').close(); editOpen(moreId); });
+$('moreInv').addEventListener('click', () => { $('moreDlg').close(); regCall(moreId); });
+$('moreOff').addEventListener('click', async () => { $('moreDlg').close(); if (DEMO) return toast('예시라 바뀌지 않아요');
+  if (!await ask('보낸 링크를 멈출까요?', '이미 답한 사람은 그대로 있어요. 다시 부르면 새 링크가 생겨요', '닫기', '멈추기')) return;
+  const {error} = await sb.rpc('reg_link', {reg: moreId, off: true}); if (error) return toast('멈추지 못했어요. 잠시 뒤 다시 해 주세요');
+  const x = replies.get(String(moreId)); if (x) x.linked = false; toast('링크를 멈췄어요'); });
+// ⋯ 창의 사람들: 올린 사람은 답을 모두, 같이 가는 사람은 누가 가는지만 본다
+const morePpl = (g, d = []) => { $('moreP').innerHTML = [['같이 가요', g], ['못 가요', d]].filter(x => x[1].length).map(([k, l]) => `<div><dt>${k}</dt><dd>${esc(l.join(', '))}</dd></div>`).join(''); };
 // ── 내 프로필: 채팅 · 쪽지에 보일 이름(2~12자)과 그림 ──
 const myNick = () => { const m = user?.user_metadata || {}; return myProf?.nick || m.name || m.nickname || '회원'; };
 // 이름 규칙: 한글 · 영문 · 숫자 · 띄어쓰기 · . _ - 만. 운영자 사칭 · 욕설 · 전화번호는 막는다. 서버(migrate-nick-rule.sql)도 같은 규칙으로 한 번 더 막는다.
@@ -4473,6 +4544,8 @@ document.addEventListener('click', async e => {
   if (el = hit('[data-more]')) { const r = mineAll().find(x => String(x.id) === el.dataset.more); if (!r) return;
     const [, mo, dd] = r.date.split('-').map(Number); moreId = r.id; moreStep(false);
     $('moreH').textContent = fullOf(r.m, r.route); $('moreSub').textContent = `${mo}월 ${dd}일 ${WD[new Date(r.date + 'T00:00').getDay()]}요일 · ${byId(r.m).name}`;
+    { const x = replies.get(String(r.id)); morePpl(x?.going || [], x?.declined); }
+    if (isMem(r) && !DEMO) sb.rpc('reg_people', {reg: r.id}).then(({data}) => { if (moreId === r.id && data) morePpl(data.map(p => p.nick)); });
     $('moreDlg').showModal(); return $('moreDlg').focus(); }
   if (el = hit('[data-edit]')) {                                                       // 내 등록 고치기: 등록 화면을 그 등록 내용으로 연다
     const r = mineAll().find(x => String(x.id) === el.dataset.edit); if (!r) return;
@@ -4516,8 +4589,8 @@ document.addEventListener('click', async e => {
     // 알림 허락은 첫 등록을 마친 바로 뒤에 한 번만 묻는다 (이유를 먼저 보여 주고, 좋다고 하면 휴대폰의 허락 창을 띄운다)
     if (!editing && PUSH && !localStorage.getItem('pushAsked') && !pushOk) { localStorage.setItem('pushAsked', 1);
       if (await ask('전날 저녁에 알려 드릴까요?', '가기 전날 7시에 「그대로 가요?」 하고 한 번, 등록한 산에 낙석 · 통제 공지가 뜨면 바로 알려 드려요', '다음에', '알림 받기')) pushOn(true); }
-    { const day = dkey(sel); toast(editing ? '일정을 고쳤어요' : `${label(sel)} ${full(cur)} 일정을 올렸어요`,
-      ['단톡방에 알리기', () => shareDay(r.m, r.route, day, countOn('teams', dates.findIndex((_, k) => dkey(k) === day), r.m, r.route) || r.teams)]); } editing = null;
+    { const day = dkey(sel), me = !editing && !lnkOff && r.people > 1 && mineAll().find(x => !isMem(x) && x.date === r.date && x.m === r.m && x.route === r.route); toast(editing ? '일정을 고쳤어요' : `${label(sel)} ${full(cur)} 일정을 올렸어요`,
+      me ? ['같이 갈 사람 부르기', () => regCall(me.id)] : ['단톡방에 알리기', () => shareDay(r.m, r.route, day, countOn('teams', dates.findIndex((_, k) => dkey(k) === day), r.m, r.route) || r.teams)]); } editing = null;
     return location.hash = '';
   }
   if (hit('#quickGo')) return pickMountain('');                                       // 길을 고르러 산 찾기로. 길에서 '등록'을 누르면 팀을 고른다
@@ -5285,12 +5358,13 @@ if (sb) {
   // 같은 사람의 알림(토큰 새로 받기 · 로그인 직후 두 번 오는 알림)은 다시 받지 않는다. 화면이 두 번 바뀌어 튀지 않게.
   let authUid;
   sb.auth.onAuthStateChange((_e, s) => { user = s?.user || null; if ((user?.id || '') === authUid) return; authUid = user?.id || '';
-    setTimeout(() => { load().finally(() => { document.documentElement.classList.remove('auth'); if (user) regResume(); frResume(); }); pushOn(false); }, 0); });
+    setTimeout(() => { load().finally(() => { document.documentElement.classList.remove('auth'); if (user) regResume(); frResume(); ivResume(); }); pushOn(false); }, 0); });
   addEventListener('online', () => load());   // 신호가 돌아오면 새로 받는다
   document.addEventListener('visibilitychange', () => document.hidden || load()); // 앱으로 돌아오면 새로 받는다
   if (new URLSearchParams(location.search).get('error')) setTimeout(() => toast('카카오 로그인이 안 됐어요. 다시 눌러 주세요'), 300);
 }
-{ const q = new URLSearchParams(location.search), k = q.get('r'), f = q.get('f');
+{ const q = new URLSearchParams(location.search), k = q.get('r'), f = q.get('f'), g = q.get('g');
+  if (g) { ivTok = g.slice(0, 40); history.replaceState(null, '', location.pathname); }   // 일정 초대 링크: 처음 불러온 뒤 ivResume 에서 연다
   if (f) { localStorage.setItem('frWant', f.slice(0, 20)); q.get('s') ? localStorage.setItem('frSlot', q.get('s').slice(0, 40)) : localStorage.removeItem('frSlot'); history.replaceState(null, '', location.pathname); }   // 친구 초대 링크: 로그인을 거쳐도 남게 적어 두고 frResume 에서 묻는다
   if (k) { const [m, ...n] = k.split('/'), [y, mo, d] = (q.get('d') || '').split('-').map(Number), x = new Date(y, mo - 1, d);
     if (x >= today0) goDate(x);
